@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import {
   Activity, ArrowLeftRight, ChevronRight, Database, Flag, Grid3x3, Info, Loader2, MapPin, Route as RouteIcon,
   Search, ShieldAlert, Tag, TriangleAlert,
@@ -21,7 +21,7 @@ import { Panel, EmptyState } from "@/components/dashboard/panel"
 import { parseUtc } from "@/components/dashboard/types"
 import { HIGH_RISK, riskColor, type LatLon } from "@/components/historical-route-map"
 import type { MapCell } from "@/components/analytics-cell-map"
-import { AXIS_TICK, CountryPicker, DataCompleteness, PeriodPicker, TOOLTIP_STYLE, useDates } from "@/components/exception-patterns/shared"
+import { AXIS_TICK, CountryPicker, DataCompleteness, PeriodPicker, PlaceChip, TOOLTIP_STYLE, placeFromParams, useDates } from "@/components/exception-patterns/shared"
 import {
   getHistHeatmap, getHistImports, getHistOverview, getHistTrends, getHistZones,
   type PatternFilters, type HistCell, type HistOverview, type HistTrend, type ImportBatch, type Period,
@@ -362,18 +362,23 @@ const COVERAGE_STYLE: Record<string, string> = {
  */
 function Historical() {
   const { t } = useI18n()
+  const router = useRouter()
   const sp = useSearchParams()
   const { date, dateTime, bucket } = useDates()
   const [period, setPeriod] = useState<Period>((sp.get("period") as Period) || "all")
   const [dateFrom, setDateFrom] = useState("")
   const [dateTo, setDateTo] = useState("")
   const [country, setCountry] = useState(sp.get("country") ?? "")
-  const center = useMemo<LatLon | null>(() => {
-    const lat = Number(sp.get("lat")), lon = Number(sp.get("lon"))
-    return sp.get("lat") && sp.get("lon") && Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null
-  }, [sp])
+  // ?lat=…&lon=…&r=… (from an Exception patterns place): every figure is limited to that place.
+  const place = useMemo(() => placeFromParams(sp), [sp])
+  const center = useMemo<LatLon | null>(() => (place ? [place.lat, place.lon] : null), [place])
+  const clearPlace = () => {
+    const q = new URLSearchParams(sp.toString())
+    ;["lat", "lon", "r", "name"].forEach((k) => q.delete(k))
+    router.replace(`/historical${q.size ? `?${q}` : ""}`)
+  }
   const filters = useMemo<PatternFilters>(() => ({ period, date_from: dateFrom || null, date_to: dateTo || null,
-    country: country || null }), [period, dateFrom, dateTo, country])
+    country: country || null, bbox: place?.bbox ?? null }), [period, dateFrom, dateTo, country, place])
 
   const [overview, setOverview] = useState<HistOverview | null>(null)
   const [cells, setCells] = useState<HistCell[] | null>(null)
@@ -426,6 +431,7 @@ function Historical() {
             {t("hist.m4.seeBehaviour")}<ChevronRight className="h-3.5 w-3.5" />
           </Link>
         </div>
+        {place && <div className="basis-full"><PlaceChip place={place} name={sp.get("name")} onClear={clearPlace} /></div>}
         {error && <p className="w-full text-sm text-destructive">{t("hist.m4.loadFailed")} ({error})</p>}
         <div className="basis-full"><DataCompleteness /></div>
       </section>
@@ -508,7 +514,7 @@ function Historical() {
                       <td className="px-4 py-2">
                         <p className="truncate text-foreground" title={`${z.center_latitude.toFixed(5)}, ${z.center_longitude.toFixed(5)}`}>{z.place || z.road_name || `${z.center_latitude.toFixed(4)}, ${z.center_longitude.toFixed(4)}`}</p>
                         <Link onClick={(e) => e.stopPropagation()}
-                          href={`/exception-patterns?lat=${z.center_latitude.toFixed(5)}&lon=${z.center_longitude.toFixed(5)}&period=all`}
+                          href={`/exception-patterns?lat=${z.center_latitude.toFixed(5)}&lon=${z.center_longitude.toFixed(5)}&r=${Math.round(size / 2)}&period=${period}${country ? `&country=${encodeURIComponent(country)}` : ""}&name=${encodeURIComponent(z.place || z.road_name || "")}`}
                           className="text-[11px] font-medium text-primary hover:underline">
                           {t("hist.m4.behaviourDetails")}
                         </Link>

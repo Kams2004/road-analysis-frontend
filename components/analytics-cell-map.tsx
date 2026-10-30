@@ -54,6 +54,17 @@ export default function AnalyticsCellMap({
   const props = useRef({ cells, circles, center, onSelect })
   props.current = { cells, circles, center, onSelect }
 
+  // A focus asked before its shape is drawn (layers are drawn asynchronously): applied after the next draw.
+  const pendingFocus = useRef<string | null>(null)
+  const zoomTo = (id: string) => {
+    const map = mapRef.current
+    const s = shapes.current.get(id)
+    if (!map || !s) return false
+    map.fitBounds(s.getBounds(), { maxZoom: 16, padding: [40, 40] })
+    s.openTooltip()
+    return true
+  }
+
   const draw = (L: typeof import("leaflet")) => {
     const map = mapRef.current
     const group = layerRef.current
@@ -92,6 +103,7 @@ export default function AnalyticsCellMap({
     } else if (!centeredRef.current && pts.length) {
       map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 15 })
     }
+    if (pendingFocus.current && zoomTo(pendingFocus.current)) pendingFocus.current = null
   }
 
   useEffect(() => {
@@ -136,12 +148,9 @@ export default function AnalyticsCellMap({
   }, [cells, circles, center])
 
   useEffect(() => {
-    const map = mapRef.current
-    if (!map || !focus) return
-    const s = shapes.current.get(focus.id)
-    if (!s) return
-    map.fitBounds(s.getBounds(), { maxZoom: 16, padding: [40, 40] })
-    s.openTooltip()
+    if (!focus) return
+    pendingFocus.current = zoomTo(focus.id) ? null : focus.id
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus])
 
   return (

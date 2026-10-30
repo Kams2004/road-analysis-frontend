@@ -43,6 +43,15 @@ interface DetectionMapProps {
   route?:                    [number, number][] | null
   alternatives?:             [number, number][][]
   routeLabels?:              { start: string; end: string }
+  /** Risk along the route: coloured sections over it and black-spot markers (tooltips are HTML). */
+  routeRisk?:                RouteRiskLayer | null
+  /** Zoom to a risk section / spot by id (n: bump to re-focus the same one). */
+  riskFocus?:                { id: string; n: number } | null
+}
+
+export interface RouteRiskLayer {
+  sections: { id: string; geometry: [number, number][]; color: string; dashed?: boolean; tooltip: string }[]
+  spots: { id: string; lat: number; lon: number; color: string; tooltip: string }[]
 }
 
 function haversineM(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -77,6 +86,8 @@ export default function DetectionMap({
   route = null,
   alternatives = NO_ALTERNATIVES,
   routeLabels,
+  routeRisk = null,
+  riskFocus = null,
 }: DetectionMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef       = useRef<import("leaflet").Map | null>(null)
@@ -84,6 +95,19 @@ export default function DetectionMap({
   const routeLayerRef = useRef<import("leaflet").LayerGroup | null>(null)
   const clusterLayerRef = useRef<import("leaflet").LayerGroup | null>(null)
   const detLayerRef = useRef<import("leaflet").LayerGroup | null>(null)
+  const riskLayerRef = useRef<import("leaflet").LayerGroup | null>(null)
+  const riskShapes = useRef(new Map<string, import("leaflet").Polyline | import("leaflet").CircleMarker>())
+  // A focus asked before the risk layer is drawn (it is drawn asynchronously): applied after the draw.
+  const pendingRiskFocus = useRef<string | null>(null)
+  const zoomToRisk = (id: string) => {
+    const map = mapRef.current
+    const s = riskShapes.current.get(id)
+    if (!map || !s) return false
+    if ("getRadius" in s) map.setView(s.getLatLng(), Math.max(map.getZoom(), 16))
+    else map.fitBounds(s.getBounds(), { padding: [40, 40], maxZoom: 16 })
+    s.openTooltip()
+    return true
+  }
   const [mapReady, setMapReady] = useState(false)
   const routeRef = useRef(route)
   routeRef.current = route
@@ -314,6 +338,44 @@ export default function DetectionMap({
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady, route, alternatives])
+
+  // Risk along the route: sections coloured by level over the blue line, black spots on top.
+  useEffect(() => {
+    if (!mapReady) return
+    import("leaflet").then((L) => {
+      const map = mapRef.current
+      if (!map) return
+      riskLayerRef.current?.remove()
+      riskLayerRef.current = null
+      riskShapes.current.clear()
+      if (!routeRisk) return
+      const group = L.layerGroup().addTo(map)
+      riskLayerRef.current = group
+      for (const sec of routeRisk.sections) {
+        if (sec.geometry.length < 2) continue
+        const line = L.polyline(sec.geometry, {
+          color: sec.color, weight: 6, opacity: 0.95, dashArray: sec.dashed ? "4 8" : undefined,
+        }).addTo(group)
+        line.bindTooltip(sec.tooltip, { sticky: true })
+        riskShapes.current.set(sec.id, line)
+      }
+      for (const sp of routeRisk.spots) {
+        const m = L.circleMarker([sp.lat, sp.lon], { radius: 6, color: "#ffffff", weight: 2, fillColor: sp.color, fillOpacity: 1 })
+          .addTo(group)
+        m.bindTooltip(sp.tooltip, { direction: "top" })
+        riskShapes.current.set(sp.id, m)
+      }
+      clusterLayerRef.current?.eachLayer((l) => (l as import("leaflet").Path).bringToFront?.())
+      if (pendingRiskFocus.current && zoomToRisk(pendingRiskFocus.current)) pendingRiskFocus.current = null
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReady, routeRisk])
+
+  useEffect(() => {
+    if (!riskFocus) return
+    pendingRiskFocus.current = zoomToRisk(riskFocus.id) ? null : riskFocus.id
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [riskFocus])
 
   return (
     <>

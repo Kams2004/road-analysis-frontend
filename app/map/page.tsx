@@ -22,6 +22,7 @@ import { subtypeText, useI18n, useT } from "@/lib/i18n"
 import { useAuth } from "@/components/auth-provider"
 import { RequirePermission } from "@/components/require-permission"
 import { RouteSearchBar, type RouteSearchResult } from "@/components/route-search-bar"
+import { PathRiskPanel, usePathRisk, usePathRiskLayer } from "@/components/path-risk-panel"
 import { filterAlongRoute, type LatLon } from "@/lib/routes-api"
 import { placeLabel, TypeTile } from "@/components/hazard-track/shared"
 import { useM6Labels } from "@/components/m6-shared"
@@ -204,6 +205,11 @@ export default function MapPage() {
 
   const mainRoute = routeRes?.routes[0]?.geometry ?? null
   const alternatives = useMemo(() => routeRes?.routes.slice(1).map((r) => r.geometry) ?? [], [routeRes])
+  // Risk along the searched route, section by section (fleet exceptions + validated hazards).
+  const pathRisk = usePathRisk(mainRoute, routeRes?.corridorM)
+  const [showRisk, setShowRisk] = useState(true)
+  const [riskFocus, setRiskFocus] = useState<{ id: string; n: number } | null>(null)
+  const riskLayer = usePathRiskLayer(pathRisk.risk, showRisk)
   // A cluster is "along the route" when its centre or any of its detections
   // lies within the corridor (Settings → Mobile app → route corridor).
   const viewData = useMemo<ClusteredDetectionsOut | null>(() => {
@@ -394,6 +400,10 @@ export default function MapPage() {
                 <span className="text-muted-foreground">{t("rt.corridor", { m: routeRes.corridorM })}</span>
               </div>
             )}
+            {routeRes && (
+              <PathRiskPanel {...pathRisk} show={showRisk} onShow={setShowRisk}
+                onFocus={(id) => { setShowRisk(true); setRiskFocus((f) => ({ id, n: (f?.n ?? 0) + 1 })) }} />
+            )}
           </div>
         </div>
 
@@ -416,6 +426,8 @@ export default function MapPage() {
               route={mainRoute}
               alternatives={alternatives}
               routeLabels={routeLabels}
+              routeRisk={riskLayer}
+              riskFocus={riskFocus}
               radiusM={viewData?.radius_m}
               onClusterClick={handleClusterClick}
               selectedCluster={selectedCluster}

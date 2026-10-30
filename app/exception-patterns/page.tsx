@@ -11,7 +11,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Activity, AlertTriangle, Gauge, Info, Loader2, MapPin, RotateCcw, ShieldCheck, TrendingUp } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { PageShell } from "@/components/dashboard/page-shell"
@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button"
 import type { MapCell, MapCircle, LatLon } from "@/components/analytics-cell-map"
 import {
   AXIS_TICK, CountryPicker, DataCompleteness, PeriodPicker, SEVERITY_COLOR, SeverityPicker, SourcePicker,
-  TOOLTIP_STYLE, intensityColor, useDates,
+  PlaceChip, TOOLTIP_STYLE, intensityColor, placeFromParams, useDates,
 } from "@/components/exception-patterns/shared"
 import { MethodologyPanel } from "@/components/exception-patterns/methodology"
 import {
@@ -64,6 +64,7 @@ function parseTypes(raw: string | null): ExceptionType[] {
 
 function ExceptionPatterns() {
   const { t } = useI18n()
+  const router = useRouter()
   const sp = useSearchParams()
   const { date, bucket } = useDates()
 
@@ -74,15 +75,19 @@ function ExceptionPatterns() {
   const [country, setCountry] = useState(sp.get("country") ?? "")
   const [source, setSource] = useState(sp.get("source") ?? "")
   const [severity, setSeverity] = useState<Severity | "">("")
-  const center = useMemo<LatLon | null>(() => {
-    const lat = Number(sp.get("lat")), lon = Number(sp.get("lon"))
-    return sp.get("lat") && sp.get("lon") && Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null
-  }, [sp])
+  // ?lat=…&lon=…&r=… (from a Historical risk zone): every statistic is limited to that place.
+  const place = useMemo(() => placeFromParams(sp), [sp])
+  const center = useMemo<LatLon | null>(() => (place ? [place.lat, place.lon] : null), [place])
+  const clearPlace = () => {
+    const q = new URLSearchParams(sp.toString())
+    ;["lat", "lon", "r", "name"].forEach((k) => q.delete(k))
+    router.replace(`/exception-patterns${q.size ? `?${q}` : ""}`)
+  }
 
   const filters = useMemo<PatternFilters>(() => ({
     period, date_from: dateFrom || null, date_to: dateTo || null, types,
-    country: country || null, source: source || null, severity: severity || null,
-  }), [period, dateFrom, dateTo, types, country, source, severity])
+    country: country || null, source: source || null, severity: severity || null, bbox: place?.bbox ?? null,
+  }), [period, dateFrom, dateTo, types, country, source, severity, place])
 
   const [overview, setOverview] = useState<Overview | null>(null)
   const [breakdowns, setBreakdowns] = useState<Breakdowns | null>(null)
@@ -184,6 +189,7 @@ function ExceptionPatterns() {
           })}
           {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
         </div>
+        {place && <div className="mt-3"><PlaceChip place={place} name={sp.get("name")} onClear={clearPlace} /></div>}
         {error && <p className="mt-2 text-sm text-destructive">{t("xp.loadFailed")} ({error})</p>}
         {overview && (
           <p className="mt-2 text-[11px] text-muted-foreground">
@@ -357,11 +363,11 @@ function ExceptionPatterns() {
                 <tbody>
                   {zones.items.map((z) => (
                     <tr key={z.cell_id} className="cursor-pointer border-b border-border last:border-0 hover:bg-muted/50"
-                      onClick={() => setFocus((f) => ({ id: `zone:${z.cell_id}`, n: (f?.n ?? 0) + 1 }))}>
+                      onClick={() => { setShowZones(true); setFocus((f) => ({ id: `zone:${z.cell_id}`, n: (f?.n ?? 0) + 1 })) }}>
                       <td className="px-4 py-2 tabular-nums text-muted-foreground">{z.rank}</td>
                       <td className="px-2 py-2">
                         <p className="truncate text-foreground" title={z.place && z.road_name ? z.road_name : undefined}>{z.place || z.road_name || `${z.latitude.toFixed(4)}, ${z.longitude.toFixed(4)}`}</p>
-                        <Link href={`/historical?lat=${z.latitude.toFixed(5)}&lon=${z.longitude.toFixed(5)}`}
+                        <Link href={`/historical?lat=${z.latitude.toFixed(5)}&lon=${z.longitude.toFixed(5)}&r=${Math.round(z.radius_m)}&name=${encodeURIComponent(z.place || z.road_name || "")}`}
                           onClick={(e) => e.stopPropagation()}
                           className="text-[11px] font-medium text-primary hover:underline">
                           {t("xp.zones.module4")}

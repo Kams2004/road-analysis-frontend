@@ -131,3 +131,34 @@ export function filterAlongRoute<T>(items: T[], route: LatLon[], corridorM: numb
     return distanceToPolylineM(p, route) <= corridorM
   })
 }
+
+// ── Risk along a path (POST /historical/risk/path — ARR method, section by section) ──
+
+export interface PathSection {
+  index: number; from_km: number; to_km: number; length_km: number
+  score: number; level: 1 | 2 | 3 | 4; has_data: boolean
+  events: number; events_by_type: Record<string, number>; hazards: Record<string, number>
+  black_spots: number; density_score: number; hotspot_score: number
+  geometry: LatLon[]
+}
+export interface PathHotspot { grid_cell_id: string; latitude: number; longitude: number; km: number; score: number; events: number; place: string | null }
+export interface PathHazard { type: string; code: string | null; latitude: number; longitude: number; km: number }
+export interface PathRisk {
+  length_km: number; score: number; level: 1 | 2 | 3 | 4; arr_score: number; arr_level: 1 | 2 | 3 | 4
+  events: number; hazards: number; black_spots: number; km_without_data: number
+  corridor_m: number; unit_m: number
+  sections: PathSection[]; hotspots: PathHotspot[]; hazard_list: PathHazard[]
+}
+
+export async function fetchPathRisk(waypoints: LatLon[], corridorM?: number, signal?: AbortSignal): Promise<PathRisk> {
+  const r = await fetch(`${P}/historical/risk/path`, {
+    method: "POST", cache: "no-store", signal, headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ waypoints, ...(corridorM ? { corridor_m: Math.min(500, Math.max(10, corridorM)) } : {}) }),
+  })
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  return r.json()
+}
+
+/** ARR levels: 1 low, 2 medium, 3 high, 4 very high. */
+export const LEVEL_COLORS: Record<number, string> = { 1: "#16a34a", 2: "#eab308", 3: "#ea580c", 4: "#dc2626" }
+export const NO_DATA_COLOR = "#94a3b8"

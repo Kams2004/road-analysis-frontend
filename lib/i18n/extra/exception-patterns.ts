@@ -5,6 +5,8 @@
  * Anonymous: no string names a driver or a vehicle identity.
  */
 export const en: Record<string, string> = {
+  "xp.place.only": "Only within ± {r} m of {place}",
+  "xp.place.clear": "Show everywhere",
   "xp.subtitle": "Anonymous statistics of the fleet exceptions: what happens, where, when, how fast and from which provider",
   "xp.anonymous": "Anonymous: no driver or vehicle is stored, ranked or shown — only the exceptions themselves.",
   "xp.reset": "Reset",
@@ -130,6 +132,8 @@ export const en: Record<string, string> = {
 }
 
 export const fr: Record<string, string> = {
+  "xp.place.only": "Uniquement à ± {r} m de {place}",
+  "xp.place.clear": "Tout afficher",
   "xp.subtitle": "Statistiques anonymes des exceptions de la flotte : ce qui se passe, où, quand, à quelle vitesse et chez quel fournisseur",
   "xp.anonymous": "Anonyme : aucun conducteur ni véhicule n'est enregistré, classé ou affiché — seulement les exceptions elles-mêmes.",
   "xp.reset": "Réinitialiser",
@@ -255,6 +259,8 @@ export const fr: Record<string, string> = {
 }
 
 export const es: Record<string, string> = {
+  "xp.place.only": "Solo a ± {r} m de {place}",
+  "xp.place.clear": "Mostrar todo",
   "xp.subtitle": "Estadísticas anónimas de las excepciones de la flota: qué ocurre, dónde, cuándo, a qué velocidad y de qué proveedor",
   "xp.anonymous": "Anónimo: no se guarda, clasifica ni muestra ningún conductor ni vehículo — solo las excepciones.",
   "xp.reset": "Restablecer",

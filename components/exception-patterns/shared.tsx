@@ -2,7 +2,7 @@
 
 /** Shared bits of the analytics pages (Module 4 historical, Module 9 exception patterns). */
 import { useEffect, useState } from "react"
-import { AlertTriangle, Calendar, CheckCircle2, Database, Globe, Signal } from "lucide-react"
+import { AlertTriangle, Calendar, CheckCircle2, Database, Globe, MapPin, Signal, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { parseUtc } from "@/components/dashboard/types"
@@ -70,6 +70,33 @@ export function DataCompleteness() {
         )
       })}
     </div>
+  )
+}
+
+/** A place given in the URL (?lat=…&lon=…&r=metres): the square around it, as the API's `bbox`. */
+export interface PlaceFilter { lat: number; lon: number; r: number; bbox: string }
+
+export function placeFromParams(sp: { get(k: string): string | null }, defaultR = 250): PlaceFilter | null {
+  const lat = Number(sp.get("lat")), lon = Number(sp.get("lon"))
+  if (!sp.get("lat") || !sp.get("lon") || !Number.isFinite(lat) || !Number.isFinite(lon)) return null
+  const r = Math.min(5000, Math.max(50, Number(sp.get("r")) || defaultR))
+  const dLat = r / 111_320, dLon = r / (111_320 * Math.max(Math.cos((lat * Math.PI) / 180), 1e-6))
+  const f = (v: number) => v.toFixed(5)
+  return { lat, lon, r, bbox: `${f(lat - dLat)},${f(lon - dLon)},${f(lat + dLat)},${f(lon + dLon)}` }
+}
+
+/** "Only around <place> (± r m)" with a button back to everything. */
+export function PlaceChip({ place, name, onClear }: { place: PlaceFilter; name?: string | null; onClear: () => void }) {
+  const { t } = useI18n()
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 py-1 pl-3 pr-1 text-xs text-primary">
+      <MapPin className="h-3.5 w-3.5" />
+      {t("xp.place.only", { place: name || `${place.lat.toFixed(4)}, ${place.lon.toFixed(4)}`, r: place.r })}
+      <button type="button" onClick={onClear} title={t("xp.place.clear")}
+        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium hover:bg-primary/10">
+        <X className="h-3.5 w-3.5" />{t("xp.place.clear")}
+      </button>
+    </span>
   )
 }
 
