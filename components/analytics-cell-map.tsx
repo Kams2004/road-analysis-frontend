@@ -34,8 +34,10 @@ export interface MapCircle {
 
 const DOUALA: LatLon = [4.0511, 9.7679]
 
+const NO_CIRCLES: MapCircle[] = []
+
 export default function AnalyticsCellMap({
-  cells, circles = [], center = null, focus = null, onSelect,
+  cells, circles = NO_CIRCLES, center = null, focus = null, onSelect,
 }: {
   cells: MapCell[]
   circles?: MapCircle[]
@@ -49,6 +51,9 @@ export default function AnalyticsCellMap({
   const layerRef = useRef<import("leaflet").LayerGroup | null>(null)
   const shapes = useRef<Map<string, import("leaflet").Rectangle | import("leaflet").Circle>>(new Map())
   const centeredRef = useRef(false)
+  // The cells the view was last fitted to: a redraw of the same data (a click, a re-render) keeps
+  // the user's zoom; only new data (another period / country) is fitted again.
+  const fittedRef = useRef<MapCell[] | null>(null)
   const tiles = useMapTiles()
   const tilesRef = useRef<LeafletTiles>(tiles)
   const props = useRef({ cells, circles, center, onSelect })
@@ -100,7 +105,8 @@ export default function AnalyticsCellMap({
     if (center && !centeredRef.current) {
       centeredRef.current = true
       map.setView(center, 15)
-    } else if (!centeredRef.current && pts.length) {
+    } else if (!centeredRef.current && pts.length && fittedRef.current !== cells) {
+      fittedRef.current = cells
       map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 15 })
     }
     if (pendingFocus.current && zoomTo(pendingFocus.current)) pendingFocus.current = null
