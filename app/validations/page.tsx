@@ -54,6 +54,10 @@ import { SignPicker } from "@/components/sign-picker"
 import { KIND_BADGE, kindOf } from "@/components/settings/hazards/rejection-reasons"
 
 const PAGE_SIZE = 20
+/** Background refresh while the tab is visible (other validators' decisions). */
+const LIVE_MS = 30_000
+/** A row someone else decided since it was loaded: shown greyed, in place, until the next real reload. */
+interface GoneRow { status: string; by: string | null; at: string | null }
 /** "Validated" tab: accepted as detected or after a correction. */
 const VALIDATED_STATUSES = "validated,corrected"
 type Tab = "pending" | "location" | "validated" | "rejected"
@@ -103,6 +107,12 @@ export default function ValidationsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
+  // Background refresh: `tick` moves every LIVE_MS while the tab is visible (and on coming back to it).
+  const [tick, setTick] = useState(0)
+  const [gone, setGone] = useState<Record<string, GoneRow>>({})
+  const [newCount, setNewCount] = useState(0)
+  const itemsRef = useRef<M6Detection[]>([])
+  const loadingRef = useRef(true)
   const [counts, setCounts] = useState<Record<Tab, number | null>>({ pending: null, location: null, validated: null, rejected: null })
   const [reasons, setReasons] = useState<RejectionReason[]>([])
   const [selected, setSelected] = useState<M6Detection | null>(null)
@@ -137,13 +147,10 @@ export default function ValidationsPage() {
       validated: v.status === "fulfilled" ? v.value.total : null,
       rejected: r.status === "fulfilled" ? r.value.total : null,
     }))
-  }, [reload])
+  }, [reload, tick])
 
-  // List.
-  useEffect(() => {
-    let alive = true
-    setLoading(true)
-    setError(null)
+  // List (the same request serves the normal load and the silent background refresh).
+  const fetchList = useCallback(() => {
     const f = debounced
     const common = {
       type: f.type,
@@ -175,12 +182,67 @@ export default function ValidationsPage() {
           search: f.search.trim() || undefined,
           sort,
         })
-    req
-      .then((r) => { if (alive) { setItems(r.items); setTotal(r.total) } })
+    return req
+  }, [tab, page, pageSize, sort, debounced]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let alive = true
+    setLoading(true)
+    loadingRef.current = true
+    setError(null)
+    fetchList()
+      .then((r) => { if (alive) { setItems(r.items); setTotal(r.total); setGone({}); setNewCount(0) } })
       .catch((err) => { if (alive) { setError(errorText(t, err, "m6")); setItems([]); setTotal(0) } })
-      .finally(() => alive && setLoading(false))
+      .finally(() => { if (alive) { setLoading(false); loadingRef.current = false } })
     return () => { alive = false }
-  }, [tab, page, pageSize, sort, debounced, reload]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fetchList, reload]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { itemsRef.current = items }, [items])
+
+  // Live: tick every LIVE_MS while the tab is visible, and at once when coming back to it.
+  useEffect(() => {
+    const bump = () => { if (document.visibilityState === "visible") setTick((n) => n + 1) }
+    const iv = setInterval(bump, LIVE_MS)
+    document.addEventListener("visibilitychange", bump)
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", bump) }
+  }, [])
+
+  // Silent refresh: no spinner, nothing moves. Rows still in the list are updated in place; rows
+  // that left it (decided by someone else) stay greyed with who decided; new rows are only counted.
+  useEffect(() => {
+    if (!tick || loadingRef.current) return
+    let alive = true
+    fetchList().then(async (r) => {
+      if (!alive) return
+      const fresh = new Map(r.items.map((x) => [x.id, x]))
+      const shown = itemsRef.current
+      const shownIds = new Set(shown.map((x) => x.id))
+      setItems((cur) => cur.map((x) => fresh.get(x.id) ?? x))
+      setTotal(r.total)
+      setNewCount(r.items.filter((x) => !shownIds.has(x.id)).length)
+      const left = shown.filter((x) => !fresh.has(x.id)).map((x) => x.id)
+      const unknown = left.filter((id) => !(id in gone)).slice(0, 10)
+      const looked = await Promise.allSettled(unknown.map((id) => getDetection(id)))
+      if (!alive) return
+      setGone((g) => {
+        const next = { ...g }
+        looked.forEach((res, i) => {
+          if (res.status === "fulfilled") {
+            const v = res.value
+            next[unknown[i]] = { status: v.review_status, by: v.reviewed_by ?? null, at: v.reviewed_at ?? null }
+          } else {
+            next[unknown[i]] = { status: "deleted", by: null, at: null }
+          }
+        })
+        return next
+      })
+    }).catch(() => { /* background refresh: try again at the next tick */ })
+    return () => { alive = false }
+  }, [tick]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** "by Alex · 02/11 10:42" for a row someone else decided (system when no reviewer). */
+  const goneText = (g: GoneRow) => g.status === "deleted" ? t("m6.live.deleted")
+    : g.status === "pending" || g.status === "location_pending" ? t("m6.live.reopened")
+    : t("m6.live.decidedBy", { who: g.by ?? t("m6.hist.system"), at: g.at ? L.fmtShort(g.at) : "—" })
 
   const open = (d: M6Detection, mode: Mode = "idle") => { setNotice(null); setInitialMode(mode); setSelected(d) }
 
@@ -253,6 +315,13 @@ export default function ValidationsPage() {
                   </TabsList>
                 </Tabs>
                 <p className="text-xs text-muted-foreground">{t(`m6.tab.${tab}Hint`)}</p>
+                {(newCount > 0 || Object.keys(gone).length > 0) && (
+                  <button type="button" onClick={refresh}
+                    className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10">
+                    <RotateCcw className="h-3 w-3" />
+                    {newCount > 0 ? t("m6.live.newRows", { n: newCount }) : t("m6.live.refreshList")}
+                  </button>
+                )}
               </div>
 
               {/* Filters */}
@@ -396,8 +465,11 @@ export default function ValidationsPage() {
                       <Loader2 className="mx-auto h-5 w-5 animate-spin" />
                     </TableCell></TableRow>
                   )}
-                  {!loading && items.map((d) => (
-                    <TableRow key={d.id} className={cn("h-11 cursor-pointer", selected?.id === d.id && "bg-muted/40")} onClick={() => open(d)}>
+                  {!loading && items.map((d) => {
+                    const g = gone[d.id]
+                    return (
+                    <TableRow key={d.id} className={cn("h-11 cursor-pointer", selected?.id === d.id && "bg-muted/40", g && "opacity-55")}
+                      title={g ? goneText(g) : undefined} onClick={() => open(d)}>
                       <TableCell className="py-1.5 pl-4"><Thumb url={d.crop_url ?? d.image_url} className="h-7 w-10" /></TableCell>
                       <TableCell className="py-1.5">
                         <div className="flex items-center gap-2">
@@ -447,13 +519,22 @@ export default function ValidationsPage() {
                           </TableCell>
                         </>
                       )}
-                      {(isQueue || isValidated) && <TableCell className="py-1.5"><Pill tone={m6Tone(d.review_status)}>{L.statusLabel(d.review_status)}</Pill></TableCell>}
+                      {(isQueue || isValidated) && (
+                        <TableCell className="py-1.5">
+                          {g ? (
+                            <div>
+                              <Pill tone={m6Tone(g.status)}>{g.status === "deleted" ? t("m6.live.deleted") : L.statusLabel(g.status)}</Pill>
+                              <div className="mt-0.5 max-w-[160px] truncate text-[11px] text-muted-foreground">{goneText(g)}</div>
+                            </div>
+                          ) : <Pill tone={m6Tone(d.review_status)}>{L.statusLabel(d.review_status)}</Pill>}
+                        </TableCell>
+                      )}
                       <TableCell className="py-1.5 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8" title={t("pmap.val.view")} aria-label={t("pmap.val.view")} onClick={() => open(d)}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          {tab === "pending" && canEdit && d.review_status === "pending" && (
+                          {tab === "pending" && canEdit && d.review_status === "pending" && !g && (
                             <>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-success hover:bg-success/10"
                                 title={t("m6.act.accept")} aria-label={t("m6.act.accept")} onClick={() => quickAccept(d)}>
@@ -465,12 +546,12 @@ export default function ValidationsPage() {
                               </Button>
                             </>
                           )}
-                          {tab === "location" && canEdit && (
+                          {tab === "location" && canEdit && !g && (
                             <Button variant="ghost" size="icon" className="h-8 w-8" title={t("m6.act.fixLocation")} aria-label={t("m6.act.fixLocation")} onClick={() => open(d)}>
                               <MapPin className="h-4 w-4" />
                             </Button>
                           )}
-                          {(tab === "rejected" || tab === "validated") && can("validations", "delete") && (
+                          {(tab === "rejected" || tab === "validated") && can("validations", "delete") && !g && (
                             <Button variant="ghost" size="icon" className="h-8 w-8" title={t("m6.act.reopen")} aria-label={t("m6.act.reopen")} onClick={() => open(d, "reopen")}>
                               <RotateCcw className="h-4 w-4" />
                             </Button>
@@ -478,7 +559,8 @@ export default function ValidationsPage() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    )
+                  })}
                   {!loading && !items.length && (
                     <TableRow>
                       <TableCell colSpan={colCount} className="h-28 text-center">
@@ -515,6 +597,7 @@ export default function ValidationsPage() {
               autoNext={autoNext}
               onAutoNext={setAutoNext}
               onChanged={refresh}
+              tick={tick}
               onReasonAdded={(r) => setReasons((xs) => [...xs, r])}
             />
           )}
@@ -545,7 +628,7 @@ type Mode = "idle" | "correct" | "reject" | "reopen" | "location"
 const AUTO_NEXT_KEY = "validations.autoNext"
 
 function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, onReasonAdded, notice, autoNext,
-  onAutoNext }: {
+  onAutoNext, tick }: {
   item: M6Detection
   initialMode: Mode
   reasonLabel: (code: string | null) => string
@@ -555,6 +638,8 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
   onAutoNext: (v: boolean) => void
   onChanged: () => void
   onReasonAdded: (r: RejectionReason) => void
+  /** Background refresh tick of the page: re-check whether someone else changed this detection. */
+  tick: number
 }) {
   const L = useM6Labels()
   const { t } = L
@@ -591,6 +676,21 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
   }, [item.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load])
 
+  // Someone else changed this detection while it was open: keep what is shown, say what happened,
+  // and lock the actions until "Refresh" (no decision on a state the reviewer has not seen).
+  const [external, setExternal] = useState<DetectionDetail | null>(null)
+  const busyRef = useRef(false)
+  const sig = (x: DetectionDetail) => `${x.review_status}|${x.reviewed_at ?? ""}|${x.location_status ?? ""}`
+  useEffect(() => {
+    if (!tick || !d || busyRef.current) return
+    let alive = true
+    getDetection(item.id)
+      .then((fresh) => { if (alive && !busyRef.current && sig(fresh) !== sig(d)) setExternal(fresh) })
+      .catch(() => { /* next tick */ })
+    return () => { alive = false }
+  }, [tick]) // eslint-disable-line react-hooks/exhaustive-deps
+  const applyExternal = () => { if (external) { setD(external); setMode("idle") } setExternal(null) }
+
   const type = d?.type ?? item.type
   useEffect(() => {          // loaded when the detection opens (once per type, then from the cache)
     if (reasons) return
@@ -604,16 +704,22 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
 
   const run = async (fn: () => Promise<unknown>, msg: string, decided = true) => {
     setBusy(true)
+    busyRef.current = true
     try {
       await fn()
       toast.success(msg)
       if (decided) onDecided(msg)
-      else { load(); onChanged() }
+      else {
+        // Own change: reload before the background check may run again (else it looks like someone else's).
+        await getDetection(item.id).then(setD).catch(() => load())
+        onChanged()
+      }
     } catch (err) {
       toast.error(errorText(t, err, "m6"))
       load()
     } finally {
       setBusy(false)
+      busyRef.current = false
     }
   }
 
@@ -684,7 +790,23 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
         </SheetDescription>
       </SheetHeader>
 
-      <div className="space-y-5 p-4 sm:p-6">
+      {external && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm sm:px-6">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+          <span className="flex-1">
+            {external.review_status === "pending" || external.review_status === "location_pending"
+              ? t("m6.live.panelReopened", { status: L.statusLabel(external.review_status) })
+              : t("m6.live.panelChanged", {
+                  status: L.statusLabel(external.review_status),
+                  who: external.reviewed_by ?? t("m6.hist.system"),
+                  at: external.reviewed_at ? L.fmtShort(external.reviewed_at) : "—",
+                })}
+          </span>
+          <Button size="sm" variant="outline" onClick={applyExternal}><RotateCcw className="h-3.5 w-3.5" />{t("m6.live.refresh")}</Button>
+        </div>
+      )}
+      <fieldset disabled={!!external} className="contents">
+      <div className={cn("space-y-5 p-4 sm:p-6", external && "opacity-60")}>
         {loadError && <p className="text-sm text-destructive">{loadError}</p>}
 
         {/* Evidence */}
@@ -989,6 +1111,7 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
           {d ? <HistoryTimeline items={d.history ?? []} /> : <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
         </section>
       </div>
+      </fieldset>
     </>
   )
 }
