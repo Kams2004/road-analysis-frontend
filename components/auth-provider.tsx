@@ -5,6 +5,10 @@
  * plus `can(module, action)`, to the whole console. It also applies the
  * user's language, records screen views for the audit trail and sends the
  * visitor to /login when the session is gone.
+ *
+ * The last profile is kept in localStorage so the console frame (menu, user
+ * chip, page) shows at once on a reload while /auth/me confirms it in the
+ * background — display only: the API checks every permission itself.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
@@ -12,6 +16,21 @@ import { ApiError, getMe, logActivity, logout as apiLogout, type Action, type Me
 import { useI18n, type Lang } from "@/lib/i18n"
 
 const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password"]
+const CACHE_KEY = "viasafe.me"
+
+function readCachedUser(): Me | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY)
+    return raw ? (JSON.parse(raw) as Me) : null
+  } catch { return null }
+}
+
+function writeCachedUser(u: Me | null) {
+  try {
+    if (u) localStorage.setItem(CACHE_KEY, JSON.stringify(u))
+    else localStorage.removeItem(CACHE_KEY)
+  } catch { /* storage unavailable: no instant frame, nothing else */ }
+}
 
 interface AuthCtx {
   user: Me | null
@@ -34,6 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const setUser = useCallback((u: Me) => {
     setUserState(u)
+    writeCachedUser(u)
     setLang(u.language as Lang)
   }, [setLang])
 
@@ -42,6 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(await getMe())
     } catch (e) {
       setUserState(null)
+      writeCachedUser(null)
       if (e instanceof ApiError && e.status === 401) {
         const next = window.location.pathname + window.location.search
         router.replace(next && next !== "/" ? `/login?next=${encodeURIComponent(next)}` : "/login")
@@ -53,7 +74,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isPublic) { setLoading(false); return }
-    if (!user) refresh()
+    if (!user) {
+      // Show the console at once with the last known profile; /auth/me confirms or replaces it.
+      const cached = readCachedUser()
+      if (cached) { setUserState(cached); setLoading(false) }
+      refresh()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPublic])
 
@@ -64,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     try { await apiLogout() } finally {
+      writeCachedUser(null)
       setUserState(null)
       window.location.href = "/login"
     }

@@ -210,7 +210,14 @@ export function Sidebar() {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
+          <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-busy={!user}>
+            {/* Profile still loading: placeholder rows instead of an empty rail. */}
+            {!user && Array.from({ length: 9 }, (_, i) => (
+              <div key={i} className="flex items-center gap-3 px-3 py-2">
+                <span className="h-[18px] w-[18px] shrink-0 animate-pulse rounded bg-sidebar-foreground/15" />
+                <span className="h-3 animate-pulse rounded bg-sidebar-foreground/15" style={{ width: `${55 + ((i * 37) % 35)}%` }} />
+              </div>
+            ))}
             {visibleNav.map(renderItem)}
             {visibleAdmin.length > 0 && (
               <div className="pt-2">

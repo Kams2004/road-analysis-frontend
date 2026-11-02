@@ -23,9 +23,19 @@ export function RequirePermission({
   const t = useT()
 
   if (loading || !user) {
+    // Page-shaped placeholder (title, cards, main panel) while the profile loads.
     return (
-      <div className="flex min-h-[40vh] items-center justify-center text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin" />
+      <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8" aria-busy>
+        <div className="space-y-2">
+          <div className="h-7 w-64 max-w-full animate-pulse rounded bg-muted" />
+          <div className="h-4 w-96 max-w-full animate-pulse rounded bg-muted/70" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-muted/40" />)}
+        </div>
+        <div className="flex h-[45vh] items-center justify-center rounded-xl border border-border bg-muted/30 text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin" />
+        </div>
       </div>
     )
   }

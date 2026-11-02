@@ -35,7 +35,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
-  adminSetPassword, createUser, deleteUser, errorText, listRoles, listUsers, resetUserMfa, unlockUser,
+  ApiError, adminSetPassword, createUser, deleteUser, errorText, listRoles, listUsers, resetUserMfa, unlockUser,
   updateUser, type MapProviderPref, type RoleRow, type UserInput, type UserRow,
 } from "@/lib/auth-api"
 import { LANGS, useI18n, type Lang } from "@/lib/i18n"
@@ -383,6 +383,7 @@ function UsersAdmin() {
           if (invite) setLink(invite)
           load()
         }}
+        onShowUser={(email) => { setAccountType("all"); setStatus("all"); setRoleId("all"); setSearch(email); setPage(0) }}
       />
 
       <PasswordDialog
@@ -444,13 +445,15 @@ const emptyForm = (lang: Lang): FormState => ({
 })
 
 function UserFormDialog({
-  open, user, roles, onOpenChange, onSaved,
+  open, user, roles, onOpenChange, onSaved, onShowUser,
 }: {
   open: boolean
   user: UserRow | null
   roles: RoleRow[]
   onOpenChange: (open: boolean) => void
   onSaved: (invite: { title: string; hint: string; url: string } | null) => void
+  /** E-mail already used: filter the list on the account holding it. */
+  onShowUser: (email: string) => void
 }) {
   const { t, lang } = useI18n()
   const [f, setF] = useState<FormState>(emptyForm(lang))
@@ -508,7 +511,18 @@ function UserFormDialog({
         }
       }
     } catch (err) {
-      toast.error(errorText(t, err, "users"))
+      const d = err instanceof ApiError && err.detail.code === "email_taken" ? err.detail : null
+      if (d && typeof d.email === "string") {
+        // Name the account holding the address (often a mobile-app sign-up) and offer to show it.
+        const holder = d.email
+        const kind = t(d.account_type === "mobile" ? "admin.users.accountMobile" : "admin.users.accountStaff")
+        toast.error(t("admin.users.emailTakenBy", { email: holder, name: String(d.full_name ?? ""), kind }), {
+          duration: 10_000,
+          action: { label: t("admin.users.showAccount"), onClick: () => { onOpenChange(false); onShowUser(holder) } },
+        })
+      } else {
+        toast.error(errorText(t, err, "users"))
+      }
     } finally {
       setBusy(false)
     }

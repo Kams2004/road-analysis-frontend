@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { Bell, Briefcase, FileWarning, CalendarDays, CheckCircle, LogOut, Moon, Search, Settings, Sun, UserCog } from "lucide-react"
+import { Bell, Briefcase, FileWarning, CalendarDays, CheckCircle, Loader2, LogOut, Moon, Search, Settings, Sun, UserCog } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +19,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { useAuth } from "@/components/auth-provider"
 import { LanguageSelect } from "@/components/language-select"
 import { adminNavigation, navigation } from "@/components/sidebar"
@@ -320,10 +324,27 @@ function ThemeToggle() {
 function UserMenu() {
   const t = useT()
   const { user, signOut } = useAuth()
-  if (!user) return null
+  const [confirmOut, setConfirmOut] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  // Profile still loading: a placeholder chip keeps the bar's layout.
+  if (!user) return (
+    <div className="flex items-center gap-2.5 px-1.5 py-1" aria-hidden>
+      <span className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-muted" />
+      <span className="hidden space-y-1.5 md:block">
+        <span className="block h-3 w-24 animate-pulse rounded bg-muted" />
+        <span className="block h-2.5 w-16 animate-pulse rounded bg-muted" />
+      </span>
+    </div>
+  )
   const role = user.roles[0]?.name
 
+  const doSignOut = async () => {
+    setSigningOut(true)
+    await signOut()     // navigates to /login; the dialog stays busy until then
+  }
+
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
@@ -350,12 +371,28 @@ function UserMenu() {
             <span>{t("nav.profile")}</span>
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => signOut()}>
+        <DropdownMenuItem onSelect={() => setConfirmOut(true)}>
           <LogOut className="h-4 w-4" />
           <span>{t("nav.signOut")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <AlertDialog open={confirmOut} onOpenChange={(o) => { if (!signingOut) setConfirmOut(o) }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("nav.signOutConfirm.title")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("nav.signOutConfirm.body")}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={signingOut}>{t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={(e) => { e.preventDefault(); doSignOut() }} disabled={signingOut}>
+            {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+            {signingOut ? t("nav.signingOut") : t("nav.signOut")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   )
 }
 

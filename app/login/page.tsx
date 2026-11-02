@@ -2,12 +2,13 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useAuth } from "@/components/auth-provider"
 import { AuthShell, BackToSignIn } from "@/components/auth-shell"
 import { CaptchaWidget, type CaptchaHandle } from "@/components/captcha-widget"
 import { MfaEnrol } from "@/components/mfa-enrol"
@@ -34,6 +35,8 @@ function ErrorText({ children }: { children: React.ReactNode }) {
 function LoginFlow() {
   const { t, lang } = useI18n()
   const params = useSearchParams()
+  const router = useRouter()
+  const { refresh } = useAuth()
   const [config, setConfig] = useState<AuthConfig | null>(null)
   const [step, setStep] = useState<Step>({ kind: "credentials" })
   const [identifier, setIdentifier] = useState("")
@@ -51,11 +54,15 @@ function LoginFlow() {
     getAuthConfig().then(setConfig).catch((e) => setError(errorText(t, e)))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const finish = (result: LoginResult) => {
+  const finish = async (result: LoginResult) => {
     if (result.status === "ok") {
       // Only same-site relative targets, never an open redirect.
       const next = params.get("next")
-      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/"
+      const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/"
+      // Load the profile first, then switch page in place: the console opens with its menu already
+      // drawn instead of a blank reload.
+      await refresh()
+      router.replace(target)
     } else if (result.challenge_token) {
       setCode("")
       setError(null)
@@ -74,7 +81,7 @@ function LoginFlow() {
     setBusy(true)
     setError(null)
     try {
-      finish(await login(identifier.trim(), password, token, remember))
+      await finish(await login(identifier.trim(), password, token, remember))
     } catch (err) {
       const message = errorText(t, err)
       const code = err instanceof ApiError ? err.detail.code : undefined
@@ -114,7 +121,7 @@ function LoginFlow() {
     setBusy(true)
     setError(null)
     try {
-      finish(await mfaVerify(step.token, value, remember))
+      await finish(await mfaVerify(step.token, value, remember))
     } catch (err) {
       const c = err instanceof ApiError ? err.detail.code : undefined
       if (c === "challenge_expired" || c === "account_locked") backToCredentials(errorText(t, err))
