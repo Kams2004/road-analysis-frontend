@@ -398,6 +398,8 @@ export interface DetectionFilters {
   audit_sample?: boolean
   /** Queue only: true = detections in a hazard, false = not in any hazard yet. */
   clustered?: boolean
+  /** Who decided contains this text (case-insensitive). */
+  reviewer?: string
   sort?: string
   skip?: number
   limit?: number

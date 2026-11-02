@@ -1,8 +1,8 @@
 "use client"
 
 /**
- * Validations (Module 6, RRAP-06-005…06-018): review queue with three tabs —
- * Pending review, Location review, Rejected — server-side filters and
+ * Validations (Module 6, RRAP-06-005…06-018): review queue with four tabs —
+ * Pending review, Location review, Validated, Rejected — server-side filters and
  * pagination, and a side panel with the evidence, location, cluster preview,
  * history and the Accept / Correct / Reject / Reopen actions.
  */
@@ -54,7 +54,9 @@ import { SignPicker } from "@/components/sign-picker"
 import { KIND_BADGE, kindOf } from "@/components/settings/hazards/rejection-reasons"
 
 const PAGE_SIZE = 20
-type Tab = "pending" | "location" | "rejected"
+/** "Validated" tab: accepted as detected or after a correction. */
+const VALIDATED_STATUSES = "validated,corrected"
+type Tab = "pending" | "location" | "validated" | "rejected"
 
 interface Filters {
   search: string
@@ -101,7 +103,7 @@ export default function ValidationsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
-  const [counts, setCounts] = useState<Record<Tab, number | null>>({ pending: null, location: null, rejected: null })
+  const [counts, setCounts] = useState<Record<Tab, number | null>>({ pending: null, location: null, validated: null, rejected: null })
   const [reasons, setReasons] = useState<RejectionReason[]>([])
   const [selected, setSelected] = useState<M6Detection | null>(null)
   const [initialMode, setInitialMode] = useState<Mode>("idle")
@@ -128,9 +130,11 @@ export default function ValidationsPage() {
       getQueue({ status: "pending", limit: 1 }),
       getQueue({ status: "location_pending", limit: 1 }),
       listRejected({ limit: 1 }),
-    ]).then(([p, l, r]) => setCounts({
+      getQueue({ status: VALIDATED_STATUSES, limit: 1 }),
+    ]).then(([p, l, r, v]) => setCounts({
       pending: p.status === "fulfilled" ? p.value.total : null,
       location: l.status === "fulfilled" ? l.value.total : null,
+      validated: v.status === "fulfilled" ? v.value.total : null,
       rejected: r.status === "fulfilled" ? r.value.total : null,
     }))
   }, [reload])
@@ -150,6 +154,16 @@ export default function ValidationsPage() {
     }
     const req = tab === "rejected"
       ? listRejected({ ...common, reason_code: f.reason, rejection_source: f.source, reviewer: f.reviewer.trim() || undefined })
+      : tab === "validated"
+      ? getQueue({
+          ...common,
+          status: VALIDATED_STATUSES,
+          reviewer: f.reviewer.trim() || undefined,
+          country: f.country.trim() || undefined,
+          city: f.city.trim() || undefined,
+          search: f.search.trim() || undefined,
+          sort,
+        })
       : getQueue({
           ...common,
           status: tab === "pending" ? "pending" : "location_pending",
@@ -194,11 +208,19 @@ export default function ValidationsPage() {
   const tabs: { key: Tab; label: string; Icon: typeof Clock; tone: Tone }[] = [
     { key: "pending", label: t("m6.tab.pending"), Icon: Clock, tone: "orange" },
     { key: "location", label: t("m6.tab.location"), Icon: MapPin, tone: "blue" },
+    { key: "validated", label: t("m6.tab.validated"), Icon: CheckCircle, tone: "green" },
     { key: "rejected", label: t("m6.tab.rejected"), Icon: XCircle, tone: "red" },
   ]
 
-  const isQueue = tab !== "rejected"
+  const isQueue = tab === "pending" || tab === "location"
+  const isValidated = tab === "validated"
   const colCount = tab === "rejected" ? 7 : 8
+  // Validated list: latest decisions first (to undo a recent mistake); the queues: newest detections.
+  const switchTab = (key: Tab) => {
+    setTab(key)
+    setPage(1)
+    setSort((s) => (key === "validated" ? "-reviewed_at" : s === "-reviewed_at" ? "-created_at" : s))
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -210,17 +232,17 @@ export default function ValidationsPage() {
             <PageHeader title={t("pmap.val.title")} description={t("m6.val.subtitle")} actions={<SettingsLinkButton anchor="validation" />} />
 
             {/* Counters (also act as tab switches) */}
-            <div className="mb-5 grid gap-3 sm:grid-cols-3">
+            <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {tabs.map(({ key, label, Icon, tone }) => (
                 <StatCard key={key} icon={Icon} tone={tone} value={counts[key] ?? "—"} label={label}
-                  onClick={() => { setTab(key); setPage(1) }}
+                  onClick={() => switchTab(key)}
                   className={cn(tab === key && "border-primary/60 ring-1 ring-primary/30")} />
               ))}
             </div>
 
             <DataCard>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 pt-3 pb-2">
-                <Tabs value={tab} onValueChange={(v) => { setTab(v as Tab); setPage(1) }}>
+                <Tabs value={tab} onValueChange={(v) => switchTab(v as Tab)}>
                   <TabsList className="h-auto flex-wrap">
                     {tabs.map(({ key, label }) => (
                       <TabsTrigger key={key} value={key} className="gap-2 text-sm">
@@ -236,7 +258,7 @@ export default function ValidationsPage() {
               {/* Filters */}
               <DataToolbar
                 search={filters.search}
-                onSearch={isQueue ? (v) => setF("search", v) : undefined}
+                onSearch={isQueue || isValidated ? (v) => setF("search", v) : undefined}
                 placeholder={t("m6.filter.searchDetections")}
                 actions={
                   <Button variant="ghost" size="sm" className="h-9" onClick={() => { setFilters(EMPTY); setPage(1) }}>
@@ -284,6 +306,22 @@ export default function ValidationsPage() {
                         <SelectItem value="type">{t("m6.sort.type")}</SelectItem>
                       </SelectContent>
                     </Select>
+                    <Input className="h-9 w-full sm:w-32" placeholder={t("m6.filter.country")} value={filters.country} onChange={(e) => setF("country", e.target.value)} aria-label={t("m6.filter.country")} />
+                    <Input className="h-9 w-full sm:w-32" placeholder={t("m6.filter.city")} value={filters.city} onChange={(e) => setF("city", e.target.value)} aria-label={t("m6.filter.city")} />
+                  </>
+                ) : isValidated ? (
+                  <>
+                    <Select value={sort} onValueChange={(v) => { setSort(v); setPage(1) }}>
+                      <SelectTrigger className={TOOLBAR_SELECT} aria-label={t("m6.filter.sort")}><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="-reviewed_at">{t("m6.sort.lastValidated")}</SelectItem>
+                        <SelectItem value="-created_at">{t("m6.sort.newest")}</SelectItem>
+                        <SelectItem value="-confidence">{t("m6.sort.confDesc")}</SelectItem>
+                        <SelectItem value="confidence">{t("m6.sort.confAsc")}</SelectItem>
+                        <SelectItem value="type">{t("m6.sort.type")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input className="h-9 w-full sm:w-40" placeholder={t("m6.filter.validatedBy")} value={filters.reviewer} onChange={(e) => setF("reviewer", e.target.value)} aria-label={t("m6.filter.validatedBy")} />
                     <Input className="h-9 w-full sm:w-32" placeholder={t("m6.filter.country")} value={filters.country} onChange={(e) => setF("country", e.target.value)} aria-label={t("m6.filter.country")} />
                     <Input className="h-9 w-full sm:w-32" placeholder={t("m6.filter.city")} value={filters.city} onChange={(e) => setF("city", e.target.value)} aria-label={t("m6.filter.city")} />
                   </>
@@ -337,13 +375,18 @@ export default function ValidationsPage() {
                         <TableHead className="hidden lg:table-cell">{t("m6.col.cluster")}</TableHead>
                         <SortHead className="hidden xl:table-cell" label={t("m6.col.detectedAt")} k="created_at" sort={sort} onSort={(s) => { setSort(s); setPage(1) }} />
                       </>
+                    ) : isValidated ? (
+                      <>
+                        <TableHead className="hidden lg:table-cell">{t("m6.col.hazard")}</TableHead>
+                        <SortHead label={t("m6.col.validatedBy")} k="reviewed_at" sort={sort} onSort={(s) => { setSort(s); setPage(1) }} />
+                      </>
                     ) : (
                       <>
                         <TableHead>{t("m6.col.reason")}</TableHead>
                         <TableHead className="hidden lg:table-cell">{t("m6.col.rejectedBy")}</TableHead>
                       </>
                     )}
-                    {isQueue && <TableHead>{t("common.status")}</TableHead>}
+                    {(isQueue || isValidated) && <TableHead>{t("common.status")}</TableHead>}
                     <TableHead className="pr-4 text-right">{t("common.actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -380,6 +423,14 @@ export default function ValidationsPage() {
                           <TableCell className="hidden py-1.5 lg:table-cell"><ClusterHintText d={d} /></TableCell>
                           <TableCell className="hidden py-1.5 text-xs text-muted-foreground xl:table-cell">{L.fmtShort(d.recorded_at ?? d.captured_at ?? d.created_at)}</TableCell>
                         </>
+                      ) : isValidated ? (
+                        <>
+                          <TableCell className="hidden py-1.5 lg:table-cell"><ClusterHintText d={d} /></TableCell>
+                          <TableCell className="py-1.5">
+                            <span className="max-w-[180px] truncate">{d.reviewed_by ?? (d.ai_decision === "auto_accept" ? t("m6.hist.system") : "—")}</span>
+                            <div className="text-xs text-muted-foreground">{L.fmtShort(d.reviewed_at ?? d.created_at)}</div>
+                          </TableCell>
+                        </>
                       ) : (
                         <>
                           <TableCell className="py-1.5">
@@ -396,7 +447,7 @@ export default function ValidationsPage() {
                           </TableCell>
                         </>
                       )}
-                      {isQueue && <TableCell className="py-1.5"><Pill tone={m6Tone(d.review_status)}>{L.statusLabel(d.review_status)}</Pill></TableCell>}
+                      {(isQueue || isValidated) && <TableCell className="py-1.5"><Pill tone={m6Tone(d.review_status)}>{L.statusLabel(d.review_status)}</Pill></TableCell>}
                       <TableCell className="py-1.5 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8" title={t("pmap.val.view")} aria-label={t("pmap.val.view")} onClick={() => open(d)}>
@@ -419,7 +470,7 @@ export default function ValidationsPage() {
                               <MapPin className="h-4 w-4" />
                             </Button>
                           )}
-                          {tab === "rejected" && can("validations", "delete") && (
+                          {(tab === "rejected" || tab === "validated") && can("validations", "delete") && (
                             <Button variant="ghost" size="icon" className="h-8 w-8" title={t("m6.act.reopen")} aria-label={t("m6.act.reopen")} onClick={() => open(d, "reopen")}>
                               <RotateCcw className="h-4 w-4" />
                             </Button>
