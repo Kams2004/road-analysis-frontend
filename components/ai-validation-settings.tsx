@@ -44,6 +44,8 @@ interface Form {
   auditPct: string
   agree: boolean
   osdMask: boolean
+  cabinMask: boolean
+  vehicleMask: boolean
   overrides: Record<string, Record<ThresholdField, string>>
   /** type → sign code → verifier thresholds (traffic_sign only). */
   perClass: Record<string, Record<string, Record<PcField, string>>>
@@ -63,6 +65,8 @@ function toForm(v: AiValidationSettings, types: string[]): Form {
     auditPct: str(Math.round(v.audit_sample_rate * 1000) / 10),
     agree: v.require_classifier_agreement,
     osdMask: v.ignore_osd_text_boxes ?? true,
+    cabinMask: v.ignore_cabin_boxes ?? true,
+    vehicleMask: v.ignore_boxes_on_vehicles ?? true,
     overrides: Object.fromEntries(all.map((ty) => [ty, Object.fromEntries(
       THRESHOLD_FIELDS.map((f) => [f, str(v.type_overrides?.[ty]?.[f])]),
     ) as Record<ThresholdField, string>])),
@@ -104,6 +108,8 @@ function fromForm(f: Form): AiValidationSettings {
     audit_sample_rate: pct == null ? 0 : Math.round(pct * 10) / 1000,
     require_classifier_agreement: f.agree,
     ignore_osd_text_boxes: f.osdMask,
+    ignore_cabin_boxes: f.cabinMask,
+    ignore_boxes_on_vehicles: f.vehicleMask,
     type_overrides,
   }
   const minFrames = num(f.minFrames)
@@ -286,6 +292,22 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                   onCheckedChange={(v) => patch({ osdMask: v })} />
               </div>
               <p className="text-xs text-muted-foreground">{t("ai.set.osdMaskHint")}</p>
+            </div>
+            <div className="space-y-1.5 rounded-lg border p-3">
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="ai-cabin-mask">{t("ai.set.cabinMask")}</Label>
+                <Switch id="ai-cabin-mask" checked={form.cabinMask} disabled={readOnly}
+                  onCheckedChange={(v) => patch({ cabinMask: v })} />
+              </div>
+              <p className="text-xs text-muted-foreground">{t("ai.set.cabinMaskHint")}</p>
+            </div>
+            <div className="space-y-1.5 rounded-lg border p-3">
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="ai-vehicle-mask">{t("ai.set.vehicleMask")}</Label>
+                <Switch id="ai-vehicle-mask" checked={form.vehicleMask} disabled={readOnly}
+                  onCheckedChange={(v) => patch({ vehicleMask: v })} />
+              </div>
+              <p className="text-xs text-muted-foreground">{t("ai.set.vehicleMaskHint")}</p>
             </div>
           </div>
 

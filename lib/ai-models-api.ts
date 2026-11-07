@@ -47,6 +47,8 @@ export interface AiValidationSettings {
   pothole_large_box_review_score?: number
   /** Ignore pothole / sign / bump boxes lying on the dashcam's text overlay (default on). */
   ignore_osd_text_boxes?: boolean
+  ignore_cabin_boxes?: boolean
+  ignore_boxes_on_vehicles?: boolean
 }
 
 export type PotholeOffRoadAction = "review" | "reject"
