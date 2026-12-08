@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/page-header"
 import { DataCard } from "@/components/data-toolbar"
 import { useAuth } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { errorText } from "@/lib/auth-api"
 import {
@@ -47,7 +48,8 @@ function TrainingData() {
   const [loading, setLoading] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [downloading, setDownloading] = useState<string | null>(null)
-  const [ls, setLs] = useState<LabelStudioStatus | null>(null)
+  // undefined: still loading (skeleton); null: not available (nothing shown)
+  const [ls, setLs] = useState<LabelStudioStatus | null | undefined>(undefined)
   const [lsBusy, setLsBusy] = useState<{ type: string; op: "send" | "fetch" } | null>(null)
 
   const loadLs = useCallback(async () => {
@@ -104,7 +106,8 @@ function TrainingData() {
     try {
       const r = await sendToLabelStudio(type)
       toast.success(t("td.ls.sent", { sent: r.sent, already: r.already_there, renewed: r.renewed }), {
-        description: r.not_ready > 0 ? t("td.ls.notReady", { n: r.not_ready }) : undefined,
+        description: [r.not_ready > 0 ? t("td.ls.notReady", { n: r.not_ready }) : "",
+          r.removed ? t("td.ls.removed", { n: r.removed }) : ""].filter(Boolean).join(" · ") || undefined,
         action: { label: t("td.ls.openProject"), onClick: () => window.open(r.project_url, "_blank", "noopener") },
       })
       await loadLs()
@@ -135,6 +138,14 @@ function TrainingData() {
 
   return (
     <div className="space-y-4">
+      {ls === undefined && (
+        <DataCard>
+          <div className="flex items-center justify-between gap-3 p-4" aria-busy="true">
+            <div className="space-y-2"><Skeleton className="h-4 w-48" /><Skeleton className="h-3 w-72" /></div>
+            <Skeleton className="h-8 w-40" />
+          </div>
+        </DataCard>
+      )}
       {ls && (
         <DataCard>
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -184,7 +195,17 @@ function TrainingData() {
             </TableHeader>
             <TableBody>
               {rows === null ? (
-                <TableRow><TableCell colSpan={7} className="py-8 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></TableCell></TableRow>
+                // loading: the table's shape (one row per detection type, two lines per cell)
+                Array.from({ length: 4 }, (_, i) => (
+                  <TableRow key={i} aria-busy="true">
+                    {Array.from({ length: 7 }, (_, c) => (
+                      <TableCell key={c} className="space-y-1.5 py-3">
+                        {c < 6 && <><Skeleton className="h-3.5 w-24" /><Skeleton className="h-3 w-32" /></>}
+                        {c === 6 && <div className="flex justify-end gap-2"><Skeleton className="h-8 w-24" /><Skeleton className="h-8 w-24" /></div>}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
               ) : rows.length === 0 ? (
                 <TableRow><TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">{t("td.empty")}</TableCell></TableRow>
               ) : rows.map((r) => (

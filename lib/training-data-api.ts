@@ -91,6 +91,7 @@ export interface LabelStudioSendResult {
   renewed: number
   already_there: number
   not_ready: number
+  removed?: number
 }
 
 export interface LabelStudioFetchResult {
