@@ -46,6 +46,9 @@ function LoginFlow() {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // signed in and on the way to the console: the button keeps turning until the page has changed
+  const leaving = useRef(false)
+  const stopBusy = () => { if (!leaving.current) setBusy(false) }
   const captcha = useRef<CaptchaHandle>(null)
   const onCaptcha = useCallback((tok: string | null) => setCaptchaToken(tok), [])
   const captchaEnabled = !!config && config.captcha.provider !== "disabled"
@@ -62,7 +65,10 @@ function LoginFlow() {
       // Load the profile first, then switch page in place: the console opens with its menu already
       // drawn instead of a blank reload.
       await refresh()
+      leaving.current = true
       router.replace(target)
+      // still here after a while (navigation failed): give the form back
+      setTimeout(() => { leaving.current = false; setBusy(false) }, 20_000)
     } else if (result.challenge_token) {
       setCode("")
       setError(null)
@@ -94,7 +100,7 @@ function LoginFlow() {
         backToCredentials(message)
       }
     } finally {
-      setBusy(false)
+      stopBusy()
     }
   }
 
@@ -127,7 +133,7 @@ function LoginFlow() {
       if (c === "challenge_expired" || c === "account_locked") backToCredentials(errorText(t, err))
       else { setError(errorText(t, err)); setCode("") }
     } finally {
-      setBusy(false)
+      stopBusy()
     }
   }
 
