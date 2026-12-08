@@ -7,7 +7,7 @@
  * zone / town) and path (road section or from → to, with a corridor). Each
  * generated PDF is kept (history: re-download, delete).
  */
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   AlertTriangle, ArrowLeftRight, Download, FileBarChart, FileText, Gauge, History, Loader2, Megaphone,
   Route, ShieldAlert, Trash2,
@@ -152,6 +152,21 @@ function Reports() {
       .finally(() => setHistoryLoading(false))
   }, [reload])
 
+  // The counts on the tiles and next to each type follow the period of the form (same rule as the PDF).
+  const countsQuery = period === "custom"
+    ? [dateFrom && `date_from=${dateFrom}`, dateTo && `date_to=${dateTo}`].filter(Boolean).join("&")
+    : period === "all" ? "" : `period=${period}`
+  const countsLoaded = useRef(false)
+  useEffect(() => {
+    if (!countsLoaded.current) { countsLoaded.current = true; return }     // first load: done above
+    let stale = false
+    api<ReportType[]>(`reports/types${countsQuery ? `?${countsQuery}` : ""}`)
+      .then((ty) => { if (!stale) setTypes(ty) })
+      .catch(() => {})
+    return () => { stale = true }
+  }, [countsQuery])
+  const inPeriod = countsQuery !== ""
+
   const current = types.find((x) => x.key === kind)
   useEffect(() => { setPicked([]); setStatuses([]) }, [kind])
   useEffect(() => {
@@ -273,8 +288,8 @@ function Reports() {
               </span>
               <span className="text-sm font-semibold text-foreground">{t(`rep.type.${rt.key}`)}</span>
               <span className="text-xs leading-snug text-muted-foreground">{t(`rep.type.${rt.key}.desc`)}</span>
-              <span className="mt-auto text-[11px] font-medium text-muted-foreground">
-                {rt.allowed ? t("rep.stored", { n: rt.total ?? 0 }) : t("rep.noRight")}
+              <span className="mt-auto text-xs font-medium text-muted-foreground">
+                {rt.allowed ? t(inPeriod && rt.key !== "collision" ? "rep.inPeriod" : "rep.stored", { n: rt.total ?? 0 }) : t("rep.noRight")}
               </span>
             </button>
           )
@@ -284,7 +299,10 @@ function Reports() {
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-5">
         {/* Filters */}
         <Panel title={current ? t("rep.form.title", { type: t(`rep.type.${current.key}`) }) : t("rep.form")} className="xl:col-span-3">
-          {!canAdd || allowedCount === 0 ? (
+          {!types.length && !loadErr ? (
+            // report types not loaded yet: never conclude "no right" from an empty list
+            <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-md bg-muted" />)}</div>
+          ) : !canAdd || allowedCount === 0 ? (
             <EmptyState>{t("rep.noAdd")}</EmptyState>
           ) : (
             <form onSubmit={generate} className="space-y-4">
@@ -321,7 +339,7 @@ function Reports() {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs">{t("rep.f.types")}</Label>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {picked.length ? t("rep.f.typesN", { n: picked.length }) : t("rep.f.typesAll")}
                     </span>
                   </div>
@@ -353,7 +371,7 @@ function Reports() {
                         {t(`rep.status.${s}`)}
                       </label>
                     ))}
-                    <span className="text-[11px] text-muted-foreground self-center">{statuses.length ? "" : t("rep.f.statusesAll")}</span>
+                    <span className="text-xs text-muted-foreground self-center">{statuses.length ? "" : t("rep.f.statusesAll")}</span>
                   </div>
                 </div>
               )}
@@ -393,7 +411,7 @@ function Reports() {
                       <Label className="text-xs" htmlFor="rep-corridor">{t("rep.f.corridor")}</Label>
                       <Input id="rep-corridor" type="number" min={5} max={5000} step={5} value={corridor}
                              onChange={(e) => setCorridor(e.target.value)} className="h-8 w-24" />
-                      <span className="text-[11px] text-muted-foreground">{t("rep.f.corridorHint")}</span>
+                      <span className="text-xs text-muted-foreground">{t("rep.f.corridorHint")}</span>
                     </div>
                   )}
                 </fieldset>
@@ -446,7 +464,7 @@ function Reports() {
                 </div>
               </div>
               {(kind === "hazards" || kind === "community") && (
-                <p className="text-[11px] text-muted-foreground">{t("rep.imagesNote")}</p>
+                <p className="text-xs text-muted-foreground">{t("rep.imagesNote")}</p>
               )}
 
               {formErr && <p className="text-sm text-destructive">{formErr}</p>}
@@ -474,7 +492,7 @@ function Reports() {
       </div>
 
       {/* History */}
-      <Panel title={t("rep.history", { n: historyTotal })} className="mt-4" bodyClassName="pb-1">
+      <Panel title={t("rep.history", { n: historyLoading ? "…" : historyTotal })} className="mt-4" bodyClassName="pb-1">
         {historyLoading ? (
           <EmptyState><Loader2 className="h-5 w-5 animate-spin" /></EmptyState>
         ) : history.length === 0 ? (
@@ -483,7 +501,7 @@ function Reports() {
           <div className="-mx-4 overflow-x-auto">
             <table className="w-full min-w-[46rem] text-sm">
               <thead>
-                <tr className="border-y border-border bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+                <tr className="border-y border-border bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
                   <th className="px-4 py-2 font-medium">{t("rep.col.report")}</th>
                   <th className="px-2 py-2 font-medium">{t("rep.col.filters")}</th>
                   <th className="px-2 py-2 text-right font-medium">{t("rep.col.items")}</th>
@@ -501,13 +519,13 @@ function Reports() {
                         <p className="flex items-center gap-1.5 font-medium text-foreground">
                           <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />{r.title}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">{t(`rep.type.${r.report_type}`)}</p>
+                        <p className="text-xs text-muted-foreground">{t(`rep.type.${r.report_type}`)}</p>
                       </td>
                       <td className="max-w-[22rem] px-2 py-2 text-xs text-muted-foreground">{describe(r)}</td>
                       <td className="px-2 py-2 text-right tabular-nums">{r.summary?.items ?? "—"}</td>
                       <td className="px-2 py-2 text-right tabular-nums">
                         {r.page_count ?? "—"}
-                        {r.size_bytes ? <span className="block text-[11px] text-muted-foreground">{(r.size_bytes / 1024).toFixed(0)} KB</span> : null}
+                        {r.size_bytes ? <span className="block text-xs text-muted-foreground">{(r.size_bytes / 1024).toFixed(0)} KB</span> : null}
                       </td>
                       <td className="whitespace-nowrap px-2 py-2 text-xs text-muted-foreground">
                         {when(r.created_at)}
