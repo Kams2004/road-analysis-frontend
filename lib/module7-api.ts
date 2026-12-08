@@ -445,6 +445,7 @@ export interface CloudSettings {
 export interface Module7Settings {
   processing: ProcessingSettings | null
   cloud: CloudSettings | null
+  road_analysis?: { enabled_by_default?: boolean } | null
 }
 
 export const DEFAULT_PROCESSING: ProcessingSettings = {
@@ -462,6 +463,7 @@ export async function getModule7Settings(): Promise<Module7Settings> {
   return {
     processing: (all?.processing as ProcessingSettings | undefined) ?? null,
     cloud: (all?.cloud as CloudSettings | undefined) ?? null,
+    road_analysis: (all?.road_analysis as { enabled_by_default?: boolean } | undefined) ?? null,
   }
 }
 export const saveProcessingSettings = (body: Partial<ProcessingSettings>) =>

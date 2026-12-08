@@ -102,11 +102,12 @@ export async function uploadInChunks(
 
 /** Creates the job from a finished upload (query options as POST /jobs/). */
 export async function completeUpload<T>(uploadId: string, models: string[], frameSkip?: number | null,
-                                        force = false): Promise<T> {
+                                        force = false, road?: boolean | null): Promise<T> {
   const q = new URLSearchParams()
   if (models.length) q.set("models", models.join(","))
   if (frameSkip != null) q.set("frame_skip", String(frameSkip))
   if (force) q.set("force", "true")
+  if (road != null) q.set("road", road ? "true" : "false")
   return json<T>(await fetch(`${P}/jobs/uploads/${uploadId}/complete?${q}`, { method: "POST" }))
 }
 

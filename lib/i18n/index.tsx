@@ -36,13 +36,14 @@ import * as rejectionReasons from "./extra/rejection-reasons"
 import * as clusters from "./extra/clusters"
 import * as exceptionPatterns from "./extra/exception-patterns"
 import * as reports from "./extra/reports"
+import * as roadRisk from "./extra/road-risk"
 
 export { signLabel, humanizeSign, subtypeText } from "./extra/traffic-signs"
 
 export type Lang = "en" | "fr" | "es"
 export const LANGS: Lang[] = ["en", "fr", "es"]
 
-const EXTRA = [admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports]
+const EXTRA = [admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk]
 const merge = (lang: Lang, core: Record<string, string>) =>
   Object.assign({}, core, ...EXTRA.map((m) => m[lang]))
 

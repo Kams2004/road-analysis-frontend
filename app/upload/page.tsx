@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   Upload, FileVideo, ImageIcon, Loader2, CheckCircle2, XCircle, Play, Trash2, Clock, Ban, ExternalLink, Film, TriangleAlert, Cpu,
-  Cloud, Copy,
+  Cloud, Copy, Route,
 } from "lucide-react"
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -106,9 +106,13 @@ export default function UploadPage() {
   const frameSkipNum = Number(frameSkip)
   const frameSkipValid = !overrideSkip || (Number.isInteger(frameSkipNum) && frameSkipNum >= 1 && frameSkipNum <= 60)
 
+  // Road analysis of the journey (ARR): bends, series, bridge after a bend, pictures — default from settings
+  const [roadAnalysis, setRoadAnalysis] = useState(true)
+
   useEffect(() => {
     getModule7Settings()
-      .then(({ processing }) => {
+      .then(({ processing, road_analysis }) => {
+        if (road_analysis && typeof road_analysis.enabled_by_default === "boolean") setRoadAnalysis(road_analysis.enabled_by_default)
         if (!processing) return
         const v = processing.frame_skip_by_source?.upload ?? processing.frame_skip_default
         if (typeof v === "number") { setDefaultSkip(v); setFrameSkip(String(v)) }
@@ -164,7 +168,7 @@ export default function UploadPage() {
   const createJob = async (uploadId: string, models: string[], frameSkipOverride: number | null,
                            force: boolean): Promise<JobOut> => {
     try {
-      return await completeUpload<JobOut>(uploadId, models, frameSkipOverride, force)
+      return await completeUpload<JobOut>(uploadId, models, frameSkipOverride, force, roadAnalysis)
     } catch (e) {
       const dup = e instanceof UploadHttpError && e.status === 409 ? asDuplicateVideo(e.detail) : null
       if (dup) throw new DuplicateVideoError(dup)
@@ -362,7 +366,7 @@ export default function UploadPage() {
                 <Clock className="h-4 w-4" />
                 {t("ops.upload.tab.queue")}
                 {activeQueue.length > 0 && (
-                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                  <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">
                     {activeQueue.length}
                   </Badge>
                 )}
@@ -371,7 +375,7 @@ export default function UploadPage() {
                 <ImageIcon className="h-4 w-4" />
                 {t("ops.upload.tab.results")}
                 {liveResults.length > 0 && (
-                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                  <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">
                     {liveResults.length}
                   </Badge>
                 )}
@@ -421,6 +425,19 @@ export default function UploadPage() {
                         </span>
                       </div>
                     )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500 text-white">
+                        <Route className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <Label htmlFor="road-analysis" className="text-sm font-medium">{t("m7.upload.road")}</Label>
+                        <p className="text-xs text-muted-foreground">{t("m7.upload.roadDesc")}</p>
+                      </div>
+                    </div>
+                    <Switch id="road-analysis" checked={roadAnalysis} onCheckedChange={setRoadAnalysis} />
                   </div>
 
                   <div

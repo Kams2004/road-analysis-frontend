@@ -39,6 +39,7 @@ import {
 import { useI18n } from "@/lib/i18n"
 import { useAuth } from "@/components/auth-provider"
 import { RequirePermission } from "@/components/require-permission"
+import { JobRoadAnalysis } from "@/components/road-risk/job-road"
 
 const PAGE_SIZE = 20
 const REFRESH_MS = 5000
@@ -331,7 +332,7 @@ export default function JobsPage() {
                           </div>
                           <div className="min-w-0">
                             <p className="max-w-[200px] truncate font-medium leading-tight" title={name}>{name}</p>
-                            <p className="font-mono text-[11px] leading-tight text-muted-foreground">{job.id.slice(0, 8)}</p>
+                            <p className="font-mono text-xs leading-tight text-muted-foreground">{job.id.slice(0, 8)}</p>
                           </div>
                         </div>
                       </TableCell>
@@ -359,7 +360,7 @@ export default function JobsPage() {
                               <Progress value={pct} className="h-1.5 flex-1" />
                               <span className="w-8 text-right text-xs tabular-nums">{pct}%</span>
                             </div>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               {t("ops.jobs.frames", {
                                 done: (job.processed ?? 0).toLocaleString(locale),
                                 total: (job.total_frames ?? 0).toLocaleString(locale),
@@ -394,7 +395,7 @@ export default function JobsPage() {
               </TableBody>
             </Table>
 
-            <TablePagination
+            <TablePagination loading={loading}
               page={page}
               pageSize={pageSize}
               total={total}
@@ -633,6 +634,8 @@ function JobDetailBody({ job, fmtDate, sourceLabel, actions, onAction }: {
           ? <Metric label={t("m7.jobs.detail.cancelledBy")} value={`${job.cancelled_by || "—"} · ${fmtDate(job.cancelled_at)}`} />
           : <Metric label={t("m7.jobs.detail.file")} value={<span title={job.filename}>{job.filename}</span>} />}
       </div>
+
+      <JobRoadAnalysis jobId={job.id} jobStatus={job.status} />
 
       <div>
         <h3 className="mb-2 text-sm font-semibold">{t("m7.jobs.detail.byModel")}</h3>
