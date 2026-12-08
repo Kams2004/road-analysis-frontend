@@ -4,7 +4,7 @@
  * Settings → Jobs → Dashcam overlay layouts (settings section `osd`, RRAP-05-014).
  * A profile mirrors the OSD configuration screen of a dashcam equipment: one row per
  * overlay field with its enabled flag and the X / Y of its top-left anchor on the
- * device's 0–1000 grid. Built-in profiles (`total`, `besafe`, `ola_energy`) can be
+ * device's 0–1000 grid. Built-in profiles (`total`, `besafe`, `ola_energy`, `besafe_mdvr`) can be
  * overridden (same name) or copied into a new one; the frame preview draws the OCR
  * regions derived from the anchors over an image the user picks (nothing uploaded).
  * See docs/OSD-LAYOUTS.md.
@@ -30,7 +30,7 @@ import {
 } from "@/lib/module7-api"
 
 const SCOPE = "m7.osd"
-const BUILTIN = ["total", "besafe", "ola_energy"]
+const BUILTIN = ["total", "besafe", "ola_energy", "besafe_mdvr"]
 const SELECT = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm disabled:opacity-60"
 const ROI_COLORS: Record<string, string> = {
   date_time: "#f59e0b", gps: "#ef4444", vehicle_no: "#3b82f6", user_def: "#8b5cf6", rpm: "#14b8a6",
