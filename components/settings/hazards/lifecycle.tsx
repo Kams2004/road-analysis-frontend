@@ -26,6 +26,7 @@ import {
 } from "@/components/settings/form-kit"
 import { useM6Labels } from "@/components/m6-shared"
 import { DETECTION_TYPES, SUBTYPES } from "@/lib/module6-api"
+import { offered } from "@/lib/hazard-kind"
 import {
   ALERT_PRIORITIES, DEFAULT_POLICIES, HAZARD_LIFECYCLE_DEFAULTS as D, POLICY_FIELDS, POLICY_FIELD_KIND, TYPE_POLICY_DEFAULTS,
   VEHICLE_CLASSES, same, saveSettingsSection, type HazardLifecycleSettings as S, type PolicyField, type TypePolicy,
@@ -180,7 +181,7 @@ export function HazardLifecycleSettingsForm({ readOnly }: { readOnly: boolean })
     if (type === DEFAULT_KEY) set("default_policy", p)
     else set("policies", { ...d.policies, [type]: p })
   }
-  const policyTypes = Object.keys(d.policies)
+  const policyTypes = Object.keys(d.policies).filter(offered)      // without the types not offered for the moment
   const missingTypes = DETECTION_TYPES.filter((ty) => !(ty in d.policies))
   const hours = (h: number | null | undefined) => (h == null ? t("set.hl.never") : t("set.hl.hoursN", { n: h }))
   const typeName = (ty: string) => (ty === DEFAULT_KEY ? t("set.hl.defaultPolicy") : L.typeLabel(ty))
@@ -230,7 +231,7 @@ export function HazardLifecycleSettingsForm({ readOnly }: { readOnly: boolean })
           </div>
           <FieldBlock label={t("set.hl.type_models")} help={t("set.hl.type_models.help")} error={err("type_models")}>
             <div className="grid gap-2 sm:grid-cols-2">
-              {Array.from(new Set([...DETECTION_TYPES, ...Object.keys(d.type_models ?? {})])).map((ty) => (
+              {Array.from(new Set([...DETECTION_TYPES, ...Object.keys(d.type_models ?? {})])).filter(offered).map((ty) => (
                 <label key={ty} className="flex items-center gap-2 text-xs">
                   <span className="w-36 shrink-0 truncate">{L.typeLabel(ty)}</span>
                   <Input className="h-8 font-mono text-xs" disabled={readOnly} placeholder={(D.type_models[ty] ?? []).join(", ")}

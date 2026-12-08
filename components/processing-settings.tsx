@@ -10,6 +10,7 @@
  * are an input source: /cloud-sources (components/cloud-sources/*).
  * Settings need settings:edit.
  */
+import { offered } from "@/lib/hazard-kind"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
@@ -79,7 +80,7 @@ const toProcForm = (p: ProcessingSettings): ProcForm => ({
   cloud_import_concurrency: String(p.cloud_import_concurrency ?? 2),
   by_source: Object.fromEntries(JOB_SOURCES.map((s) => [s, p.frame_skip_by_source?.[s] != null ? String(p.frame_skip_by_source[s]) : ""])),
   by_model: Object.fromEntries(
-    Array.from(new Set<string>([...BACKEND_MODELS, ...Object.keys(p.frame_skip_by_model ?? {})]))
+    Array.from(new Set<string>([...BACKEND_MODELS, ...Object.keys(p.frame_skip_by_model ?? {})])).filter(offered)
       .map((m) => [m, p.frame_skip_by_model?.[m] != null ? String(p.frame_skip_by_model[m]) : ""]),
   ),
 })

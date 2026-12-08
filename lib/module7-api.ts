@@ -16,7 +16,8 @@ const json = (body: unknown) => ({ body: JSON.stringify(body) })
 // ── Models ───────────────────────────────────────────────────────────────────
 
 /** Backend model identifiers (processor) ↔ ids used by <ModelSelector>. */
-export const BACKEND_MODELS = ["pothole", "signs", "speedbump", "vehicles"] as const
+// "speedbump" is not offered for the moment (lib/hazard-kind.ts, UNUSED_MODELS)
+export const BACKEND_MODELS = ["pothole", "signs", /* "speedbump", */ "vehicles"] as const
 export const UI_TO_BACKEND_MODEL: Record<string, string> = {
   potholes: "pothole",
   traffic_lights: "signs",

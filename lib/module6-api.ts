@@ -611,7 +611,8 @@ export const saveValidationSettings = (body: Partial<ValidationSettings>) =>
 
 // ── Constants shared by the screens ──────────────────────────────────────────
 
-export const DETECTION_TYPES = ["pothole", "traffic_sign", "speed_bump", "parked_vehicle"] as const
+// "speed_bump" is not offered for the moment (lib/hazard-kind.ts, UNUSED_TYPES)
+export const DETECTION_TYPES = ["pothole", "traffic_sign", /* "speed_bump", */ "parked_vehicle"] as const
 export const SUBTYPES: Record<string, string[]> = {
   pothole: ["degraded_road"],                 // cracked / crumbling asphalt, not a hole (class 1 of the detector v2)
   traffic_sign: ["speed_limit", "stop", "yield", "no_entry", "warning", "direction", "other"],

@@ -1,6 +1,6 @@
 "use client"
 
-import { kindFilter, kindOf } from "@/lib/hazard-kind"
+import { kindFilter, kindOf, offered } from "@/lib/hazard-kind"
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import { Sidebar } from "@/components/sidebar"
@@ -224,7 +224,8 @@ export default function MapPage() {
     return m
   }, [detections, extraDetections])
 
-  const types = useMemo(() => [...new Set(detections.map((d) => kindOf(d.type, d.subtype)))], [detections])
+  // filter and legend choices: the kinds on the map, without those not offered for the moment (speed bumps)
+  const types = useMemo(() => [...new Set(detections.map((d) => kindOf(d.type, d.subtype)))].filter(offered), [detections])
 
   const mainRoute = routeRes?.routes[0]?.geometry ?? null
   const alternatives = useMemo(() => routeRes?.routes.slice(1).map((r) => r.geometry) ?? [], [routeRes])

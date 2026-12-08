@@ -7,6 +7,7 @@
  * zone / town) and path (road section or from → to, with a corridor). Each
  * generated PDF is kept (history: re-download, delete).
  */
+import { offered } from "@/lib/hazard-kind"
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   AlertTriangle, ArrowLeftRight, Download, FileBarChart, FileText, Gauge, History, Loader2, Megaphone,
@@ -344,7 +345,7 @@ function Reports() {
                     </span>
                   </div>
                   <div className="flex max-h-40 flex-wrap gap-1.5 overflow-auto">
-                    {current.types.map((o) => {
+                    {current.types.filter((o) => offered(o.value)).map((o) => {
                       const on = picked.includes(o.value)
                       return (
                         <button key={o.value} type="button" onClick={() => setPicked((l) => toggle(l, o.value))}

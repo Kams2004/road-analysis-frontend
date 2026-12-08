@@ -1,6 +1,7 @@
 "use client"
 
 /** Compact per-type radius table (empty cell = inherit, shown as the placeholder). */
+import { offered } from "@/lib/hazard-kind"
 import { Input } from "@/components/ui/input"
 import { useT } from "@/lib/i18n"
 
@@ -47,7 +48,7 @@ export function RadiusTable({
   const t = useT()
   return (
     <div className="divide-y rounded-md border">
-      {types.map((ty) => {
+      {types.filter(offered).map((ty) => {
         const v = values[ty] ?? ""
         const bad = v.trim() !== "" && !(Number(v) >= min && Number(v) <= max)
         return (

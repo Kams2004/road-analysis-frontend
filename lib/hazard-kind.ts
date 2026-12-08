@@ -27,3 +27,16 @@ export const DEGRADED_ROAD_COLOR = "#92400e"           // brown / ochre: apart f
 /** A type filter's choices: the types, "degraded road" right after "pothole". */
 export const filterKinds = (types: readonly string[]): string[] =>
   types.flatMap((t) => (t === "pothole" ? [t, DEGRADED_ROAD] : [t]))
+
+// ── Detectors not offered for the moment ─────────────────────────────────────
+// Speed bumps: the detector is not used for now (2026-12-08). It is commented out of the model choice
+// (components/model-selector.tsx), of BACKEND_MODELS (lib/module7-api.ts), of DETECTION_TYPES
+// (lib/module6-api.ts) and of the settings menu (lib/settings-structure.ts); the lists built from the data
+// (map filter and legend, settings tables, training data, model cards) leave them out through `offered`.
+// To bring them back: empty the two lists below and uncomment those four places. Speed bumps already in
+// the database keep their label, colour and rows; the "speed bump" road sign is another thing and stays.
+export const UNUSED_TYPES: readonly string[] = ["speed_bump", "speed_hump"]     // detection types
+export const UNUSED_MODELS: readonly string[] = ["speedbump"]                   // model / slot keys
+
+/** False for a detection type or model key that is not offered for the moment. */
+export const offered = (key: string): boolean => !UNUSED_TYPES.includes(key) && !UNUSED_MODELS.includes(key)

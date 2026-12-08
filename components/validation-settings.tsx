@@ -11,6 +11,7 @@
  *    the one place where clustering radii are set.
  * Editing needs settings:edit; everything is read-only otherwise.
  */
+import { offered } from "@/lib/hazard-kind"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Loader2, SlidersHorizontal } from "lucide-react"
@@ -59,7 +60,7 @@ interface RulesForm {
 }
 
 function toForm(v: ValidationSettings): RulesForm {
-  const types = Array.from(new Set<string>([...DETECTION_TYPES, ...Object.keys(v.type_overrides ?? {})]))
+  const types = Array.from(new Set<string>([...DETECTION_TYPES, ...Object.keys(v.type_overrides ?? {})])).filter(offered)
   return {
     reject: str(v.auto_reject_below),
     acceptOn: v.auto_accept_above != null,
@@ -225,7 +226,7 @@ export function ValidationRulesCard({ readOnly }: { readOnly: boolean }) {
               <Label className="text-xs font-medium">{t("m6.set.distinct")}</Label>
               <p className="text-xs text-muted-foreground">{t("m6.set.distinctHint")}</p>
               <div className="flex flex-wrap gap-4">
-                {Array.from(new Set<string>([...DETECTION_TYPES, ...form.distinct])).map((ty) => (
+                {Array.from(new Set<string>([...DETECTION_TYPES, ...form.distinct])).filter(offered).map((ty) => (
                   <label key={ty} className="flex items-center gap-2 text-sm">
                     <Checkbox checked={form.distinct.includes(ty)} disabled={readOnly}
                       onCheckedChange={(c) => patch({ distinct: c ? [...form.distinct, ty] : form.distinct.filter((x) => x !== ty) })} />

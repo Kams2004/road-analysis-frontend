@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, Circle, AlertTriangle, TrafficCone, Car } from "lucide-react"
+import { Check, Circle, AlertTriangle, /* TrafficCone, */ Car } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { useT } from "@/lib/i18n"
@@ -33,13 +33,14 @@ export const AVAILABLE_MODELS: DetectionModel[] = [
     icon: <AlertTriangle className="h-4 w-4" />,
     color: "bg-warning/10 text-amber-700 dark:text-warning border-warning/30 hover:bg-warning/20",
   },
-  {
-    id: "speed_hump",
-    name: "Speed Humps",
-    description: "Detect speed humps and bumps",
-    icon: <TrafficCone className="h-4 w-4" />,
-    color: "bg-info/10 text-info border-info/30 hover:bg-info/20",
-  },
+  // Speed bumps: detector not used for the moment (2026-12-08) — see UNUSED_TYPES in lib/hazard-kind.ts.
+  // {
+  //   id: "speed_hump",
+  //   name: "Speed Humps",
+  //   description: "Detect speed humps and bumps",
+  //   icon: <TrafficCone className="h-4 w-4" />,
+  //   color: "bg-info/10 text-info border-info/30 hover:bg-info/20",
+  // },
   {
     id: "vehicles",
     name: "Parked vehicles",

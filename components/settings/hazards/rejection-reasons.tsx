@@ -26,6 +26,7 @@ import {
   type RejectionKind, type RejectionReason,
 } from "@/lib/api"
 import { DETECTION_TYPES } from "@/lib/module6-api"
+import { offered } from "@/lib/hazard-kind"
 import { cn } from "@/lib/utils"
 
 export const KIND_BADGE: Record<RejectionKind, string> = {
@@ -85,7 +86,7 @@ export function RejectionReasonsSettings({ readOnly }: { readOnly: boolean }) {
 
   const allTypes = useMemo(() => {
     const counts = new Map((types ?? []).map((x) => [x.detection_type, x.total]))
-    return [...new Set([...DETECTION_TYPES, ...counts.keys()])].map((type) => ({ type, total: counts.get(type) ?? 0 }))
+    return [...new Set([...DETECTION_TYPES, ...counts.keys()])].filter(offered).map((type) => ({ type, total: counts.get(type) ?? 0 }))
   }, [types])
 
   if (types === null) return <LoadingBlock />

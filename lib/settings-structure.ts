@@ -8,7 +8,7 @@
 import type { LucideIcon } from "lucide-react"
 import {
   Ban, BrainCircuit, Car, CircleDot, Cpu, Hourglass, Layers, Mail, Map as MapIcon, Plug, Route, ShieldCheck, Siren,
-  Signpost, Smartphone, TrafficCone, Users,
+  Signpost, Smartphone, /* TrafficCone, */ Users,
 } from "lucide-react"
 import type { Tone } from "@/components/stat-card"
 
@@ -52,7 +52,8 @@ export const SETTINGS_MODULES: SettingsModule[] = [
         anchors: ["model", "ai-validation"] },
       { id: "potholes", href: "/settings/ai/potholes", labelKey: "set.page.potholes", descKey: "set.page.potholes.desc", icon: CircleDot, tone: "red" },
       { id: "traffic-signs", href: "/settings/ai/traffic-signs", labelKey: "set.page.signs", descKey: "set.page.signs.desc", icon: Signpost, tone: "blue" },
-      { id: "speed-bumps", href: "/settings/ai/speed-bumps", labelKey: "set.page.bumps", descKey: "set.page.bumps.desc", icon: TrafficCone, tone: "orange" },
+      // Speed bumps: detector not used for the moment (lib/hazard-kind.ts, UNUSED_TYPES)
+      // { id: "speed-bumps", href: "/settings/ai/speed-bumps", labelKey: "set.page.bumps", descKey: "set.page.bumps.desc", icon: TrafficCone, tone: "orange" },
       { id: "parked-vehicles", href: "/settings/ai/parked-vehicles", labelKey: "set.page.parked", descKey: "set.page.parked.desc", icon: Car, tone: "teal" },
     ],
   },
@@ -108,6 +109,6 @@ export function settingsHrefForAnchor(anchor: string): string | null {
 export const TYPE_SETTINGS_HREF: Record<string, string> = {
   pothole: "/settings/ai/potholes",
   traffic_sign: "/settings/ai/traffic-signs",
-  speed_bump: "/settings/ai/speed-bumps",
+  // speed_bump: "/settings/ai/speed-bumps",      // not offered for the moment
   parked_vehicle: "/settings/ai/parked-vehicles",
 }

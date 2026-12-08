@@ -6,6 +6,7 @@
  * AI validation measured against human decisions (GET /models/stats).
  * Permission settings:view.
  */
+import { offered } from "@/lib/hazard-kind"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import {
@@ -82,7 +83,8 @@ function AiModels() {
   }
   const ai = models.ai_validation
   // only the models whose weights file is installed are shown
-  const installed = models.models.filter((m) => m.present)
+  // installed models, without the detectors not offered for the moment (speed bumps)
+  const installed = models.models.filter((m) => m.present && offered(m.key) && offered(m.detection_type))
   const missing = models.models.length - installed.length
 
   return (

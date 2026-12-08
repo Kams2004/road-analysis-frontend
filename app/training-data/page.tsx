@@ -1,5 +1,6 @@
 "use client"
 
+import { offered } from "@/lib/hazard-kind"
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Download, ExternalLink, Loader2, RefreshCw, Send, Undo2 } from "lucide-react"
@@ -208,7 +209,7 @@ function TrainingData() {
                 ))
               ) : rows.length === 0 ? (
                 <TableRow><TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">{t("td.empty")}</TableCell></TableRow>
-              ) : rows.map((r) => (
+              ) : rows.filter((r) => offered(r.detection_type)).map((r) => (
                 <TableRow key={r.detection_type} className="align-top">
                   <TableCell>
                     <Line>{t(`td.type.${r.detection_type}`) === `td.type.${r.detection_type}` ? r.detection_type : t(`td.type.${r.detection_type}`)}</Line>
