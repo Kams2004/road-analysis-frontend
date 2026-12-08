@@ -5,7 +5,7 @@ import { Topbar } from "@/components/topbar"
 import { RequirePermission } from "@/components/require-permission"
 
 /** Standard console shell: sidebar + top bar + permission gate. */
-export function PageShell({ module, children }: { module: string; children: React.ReactNode }) {
+export function PageShell({ module, children }: { module: string | string[]; children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />

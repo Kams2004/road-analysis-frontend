@@ -7,7 +7,7 @@
  * AuthProvider); before sign-in it is the last language chosen on this
  * browser, else the browser language. Missing keys fall back to English.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useLayoutEffect } from "react"
 import en, { type MessageKey } from "./en"
 import fr from "./fr"
 import es from "./es"
@@ -37,13 +37,14 @@ import * as clusters from "./extra/clusters"
 import * as exceptionPatterns from "./extra/exception-patterns"
 import * as reports from "./extra/reports"
 import * as roadRisk from "./extra/road-risk"
+import * as riskHistory from "./extra/risk-history"
 
 export { signLabel, humanizeSign, subtypeText } from "./extra/traffic-signs"
 
 export type Lang = "en" | "fr" | "es"
 export const LANGS: Lang[] = ["en", "fr", "es"]
 
-const EXTRA = [admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk]
+const EXTRA = [admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk, riskHistory]
 const merge = (lang: Lang, core: Record<string, string>) =>
   Object.assign({}, core, ...EXTRA.map((m) => m[lang]))
 
@@ -74,6 +75,9 @@ interface I18nCtx {
 
 const Ctx = createContext<I18nCtx | null>(null)
 
+// Runs before the browser paints (a plain effect on the server, where there is nothing to paint).
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect
+
 function initialLang(): Lang {
   try {
     const stored = localStorage.getItem(STORAGE_KEY) as Lang | null
@@ -86,7 +90,8 @@ function initialLang(): Lang {
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en")
 
-  useEffect(() => { setLangState(initialLang()) }, [])
+  // Before the first paint: the frame is drawn once, in the user's language, not in English first.
+  useBeforePaint(() => { setLangState(initialLang()) }, [])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   const setLang = useCallback((next: Lang) => {

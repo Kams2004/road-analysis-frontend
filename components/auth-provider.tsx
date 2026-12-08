@@ -10,10 +10,13 @@
  * chip, page) shows at once on a reload while /auth/me confirms it in the
  * background — display only: the API checks every permission itself.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { ApiError, getMe, logActivity, logout as apiLogout, type Action, type Me } from "@/lib/auth-api"
 import { useI18n, type Lang } from "@/lib/i18n"
+
+// Runs before the browser paints (a plain effect on the server, where there is nothing to paint).
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password"]
 const CACHE_KEY = "viasafe.me"
@@ -72,14 +75,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [router, setUser])
 
+  // The last known profile is applied before the first paint: the menu and the page show at once on a
+  // reload, without their placeholders in between. /auth/me then confirms or replaces it.
+  useBeforePaint(() => {
+    if (isPublic || user) return
+    const cached = readCachedUser()
+    if (cached) { setUserState(cached); setLoading(false) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPublic])
+
   useEffect(() => {
     if (isPublic) { setLoading(false); return }
-    if (!user) {
-      // Show the console at once with the last known profile; /auth/me confirms or replaces it.
-      const cached = readCachedUser()
-      if (cached) { setUserState(cached); setLoading(false) }
-      refresh()
-    }
+    if (!user) refresh()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPublic])
 

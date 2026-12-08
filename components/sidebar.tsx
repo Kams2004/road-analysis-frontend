@@ -16,7 +16,6 @@ import {
   Car,
   Route,
   History,
-  Gauge,
   FileBarChart,
   Users,
   KeyRound,
@@ -47,6 +46,7 @@ export type NavItem = {
   href: string
   icon: typeof LayoutDashboard
   module: string         // permission module required to see the entry
+  anyOf?: string[]       // … or the view right on one of these (a page joining several modules)
   badgeKey?: BadgeKey
   sub?: boolean          // rendered as an indented sub-entry of the item above
   group: NavGroup        // section of the rail the entry sits in
@@ -78,9 +78,9 @@ export const navigation: NavItem[] = [
   { key: "trainingData", labelKey: "td.nav", href: "/training-data", icon: Database, module: "datasets", sub: true, group: "hazards" },
   { key: "signalements", labelKey: "dash.nav.signalements", href: "/signalements", icon: MessagesSquare, module: "signalements", group: "hazards" },
   { key: "roadRisk", labelKey: "dash.nav.roadRisk", href: "/road-risk", icon: Route, module: "road_risk", group: "analysis" },
-  { key: "historical", labelKey: "dash.nav.historicalShort", href: "/historical", icon: History, module: "historical", group: "analysis" },
-  // Exception patterns (anonymous statistics; formerly Driver behaviour — permission module key kept).
-  { key: "exceptionPatterns", labelKey: "dash.nav.exceptionPatterns", href: "/exception-patterns", icon: Gauge, module: "driver_behaviour", group: "analysis" },
+  // Historical risk and Exception patterns share one screen (same event store): each part of it follows
+  // its own right — `historical`, `driver_behaviour` (key kept from "Driver behaviour").
+  { key: "historical", labelKey: "rh.title", href: "/historical", icon: History, module: "historical", anyOf: ["driver_behaviour"], group: "analysis" },
   { key: "collisions", labelKey: "dash.nav.collisions", href: "/collisions", icon: Car, module: "collisions", group: "analysis" },
   { key: "reports", labelKey: "dash.nav.reports", href: "/reports", icon: FileBarChart, module: "reports", group: "analysis" },
 ]
@@ -93,6 +93,10 @@ export const adminNavigation: NavItem[] = [
   { key: "aiModels", labelKey: "dash.nav.aiModels", href: "/admin/models", icon: BrainCircuit, module: "settings", group: "overview" },
   { key: "settings", labelKey: "dash.nav.settings", href: "/settings", icon: Settings, module: "settings", group: "overview" },
 ]
+
+/** Whether a menu entry is shown to someone with these rights. */
+export const canSee = (item: NavItem, can: (module: string) => boolean) =>
+  can(item.module) || !!item.anyOf?.some((m) => can(m))
 
 const isActiveHref = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
@@ -108,8 +112,8 @@ export function Sidebar() {
   const [stats, setStats] = useState<SidebarStats | null>(null)
   const { user, can } = useAuth()
   const t = useT()
-  const visibleNav = navigation.filter((item) => can(item.module))
-  const visibleAdmin = adminNavigation.filter((item) => can(item.module))
+  const visibleNav = navigation.filter((item) => canSee(item, can))
+  const visibleAdmin = adminNavigation.filter((item) => canSee(item, can))
   const adminActive = visibleAdmin.some((item) => isActiveHref(pathname, item.href))
   const [adminOpen, setAdminOpen] = useState(adminActive)
   const canSeeStats = can("dashboard")
@@ -227,9 +231,11 @@ export function Sidebar() {
 
           {/* Navigation */}
           <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3 [scrollbar-color:var(--sidebar-accent)_transparent] [scrollbar-width:thin]" aria-busy={!user}>
-            {/* Profile still loading: placeholder rows instead of an empty rail. */}
+            {/* Which entries show depends on the user's rights, so nothing can be listed before the profile is
+                known. It is remembered from the last visit and applied before the first paint; these rows
+                only appear (after half a second) when it really has to be fetched. */}
             {!user && Array.from({ length: 9 }, (_, i) => (
-              <div key={i} className="flex items-center gap-3 px-3 py-2">
+              <div key={i} className="late-placeholder flex items-center gap-3 px-3 py-2">
                 <span className="h-[18px] w-[18px] shrink-0 animate-pulse rounded bg-sidebar-foreground/15" />
                 <span className="h-3 animate-pulse rounded bg-sidebar-foreground/15" style={{ width: `${55 + ((i * 37) % 35)}%` }} />
               </div>

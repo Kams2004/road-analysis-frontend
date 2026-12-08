@@ -19,7 +19,7 @@ export type Severity = (typeof SEVERITIES)[number]
 
 export const TYPE_COLORS: Record<ExceptionType, string> = {
   SPEEDING: "#dc2626",
-  HARD_BRAKING: "#f97316",
+  HARD_BRAKING: "#f59e0b",      // amber, as in the PDF reports: the former orange sat too close to the speeding red
   HARD_ACCELERATION: "#7c3aed",
   HARSH_CORNERING: "#0891b2",
   ACCIDENT: "#111827",
@@ -133,6 +133,8 @@ export interface Trends {
   series: Bucket[]
   by_hour: HourRow[]
   by_weekday: WeekdayRow[]
+  /** Exceptions per weekday and hour: 7 rows (Monday first) of 24 hours, local time. */
+  by_weekday_hour?: number[][]
 }
 
 export interface PatternZone {

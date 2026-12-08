@@ -6,7 +6,8 @@ import { useT } from "@/lib/i18n"
 import type { Action } from "@/lib/auth-api"
 
 /**
- * Renders children only when the signed-in user holds `module:action`.
+ * Renders children only when the signed-in user holds `module:action` — for a list of modules, on at
+ * least one of them (a page that joins two modules shows each part according to its own right).
  * Pages wrap their content in it so a typed URL shows a clear message rather
  * than a half-broken screen of 403s. The backend enforces the same rule.
  */
@@ -15,7 +16,7 @@ export function RequirePermission({
   action = "view",
   children,
 }: {
-  module: string
+  module: string | string[]
   action?: Action
   children: React.ReactNode
 }) {
@@ -25,7 +26,7 @@ export function RequirePermission({
   if (loading || !user) {
     // Page-shaped placeholder (title, cards, main panel) while the profile loads.
     return (
-      <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8" aria-busy>
+      <div className="late-placeholder space-y-6 px-4 py-6 sm:px-6 lg:px-8" aria-busy>
         <div className="space-y-2">
           <div className="h-7 w-64 max-w-full animate-pulse rounded bg-muted" />
           <div className="h-4 w-96 max-w-full animate-pulse rounded bg-muted/70" />
@@ -39,7 +40,7 @@ export function RequirePermission({
       </div>
     )
   }
-  if (!can(module, action)) {
+  if (![module].flat().some((m) => can(m, action))) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center text-muted-foreground">
         <ShieldAlert className="h-10 w-10 text-destructive" />

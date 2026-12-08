@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useAuth } from "@/components/auth-provider"
 import { LanguageSelect } from "@/components/language-select"
-import { adminNavigation, navigation } from "@/components/sidebar"
+import { adminNavigation, canSee, navigation } from "@/components/sidebar"
 import { useT } from "@/lib/i18n"
 import { PERIODS, setPeriod, usePeriod, type Period } from "@/components/dashboard/period"
 
@@ -107,7 +107,7 @@ function PageSearch() {
 
   const pages = useMemo<PageEntry[]>(() => {
     const items = [...navigation, ...adminNavigation]
-      .filter((item) => can(item.module))
+      .filter((item) => canSee(item, can))
       .map((item) => ({ href: item.href, label: t(item.labelKey), icon: item.icon }))
     items.push({ href: "/profile", label: t("nav.profile"), icon: UserCog })
     return items
@@ -329,7 +329,7 @@ function UserMenu() {
   const [signingOut, setSigningOut] = useState(false)
   // Profile still loading: a placeholder chip keeps the bar's layout.
   if (!user) return (
-    <div className="flex items-center gap-2.5 px-1.5 py-1" aria-hidden>
+    <div className="late-placeholder flex items-center gap-2.5 px-1.5 py-1" aria-hidden>
       <span className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-muted" />
       <span className="hidden space-y-1.5 md:block">
         <span className="block h-3 w-24 animate-pulse rounded bg-muted" />
