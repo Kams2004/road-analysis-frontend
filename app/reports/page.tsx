@@ -4,11 +4,18 @@
  * Reports (Module 14, RRAP-13-011/012/013): PDF reports generated server-side
  * — AI hazards, community reports, historical risk, exception patterns (anonymous) and
  * collision prevention — filtered by type(s), status, period, area (cluster
- * zone / town) and path (road section or from → to, with a corridor). Each
- * generated PDF is kept (history: re-download, delete).
+ * zone / town) and path (road section or from → to, with a corridor). Next to
+ * the form, a map shows what the PDF will draw with the current choices (POST
+ * /reports/preview, read by the report's own code). Each generated PDF is kept
+ * (history, paged: re-download, delete one, clear all).
+ *
+ * Rights: a report shows the data of another module, so only the types whose module the user may view
+ * are offered (the others are not drawn at all, and the cards share the width between those left);
+ * the API applies the same rule to the history. Without the right to add reports, only the history.
  */
 import { offered } from "@/lib/hazard-kind"
-import { useCallback, useEffect, useRef, useState } from "react"
+import dynamic from "next/dynamic"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle, ArrowLeftRight, Download, FileBarChart, FileText, Gauge, History, Loader2, Megaphone,
   Route, ShieldAlert, Trash2,
@@ -26,6 +33,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { TablePagination } from "@/components/table-pagination"
+import type { ReportPreview } from "@/components/reports/preview-map"
 import { PlaceAutocomplete } from "@/components/place-autocomplete"
 import { RouteSectionSelect, useRouteSections } from "@/components/route-search-bar"
 import { parseUtc } from "@/components/dashboard/types"
@@ -59,6 +68,12 @@ const ICONS: Record<ReportKey, typeof FileText> = {
 const PERIODS = ["7d", "30d", "90d", "12m", "all", "custom"] as const
 type PathMode = "none" | "section" | "route"
 const NONE = "__none__"
+const PAGE_SIZES = [10, 25, 50]
+
+const ReportPreviewMap = dynamic(() => import("@/components/reports/preview-map"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse bg-muted" />,
+})
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/proxy/${path}`, { cache: "no-store", ...init })
@@ -128,6 +143,8 @@ function Reports() {
   const [history, setHistory] = useState<Report[]>([])
   const [historyTotal, setHistoryTotal] = useState(0)
   const [historyLoading, setHistoryLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0])
   const [reload, setReload] = useState(0)
   const { sections } = useRouteSections()
 
@@ -147,11 +164,19 @@ function Reports() {
 
   useEffect(() => {
     setHistoryLoading(true)
-    api<{ total: number; items: Report[] }>("reports?limit=50")
-      .then((d) => { setHistory(d.items); setHistoryTotal(d.total) })
+    let stale = false
+    api<{ total: number; items: Report[] }>(`reports?limit=${pageSize}&offset=${(page - 1) * pageSize}`)
+      .then((d) => {
+        if (stale) return
+        // the last row of the last page was deleted: step back to the page that still has rows
+        if (d.items.length === 0 && d.total > 0 && page > 1) { setPage(Math.ceil(d.total / pageSize)); return }
+        setHistory(d.items)
+        setHistoryTotal(d.total)
+      })
       .catch(() => {})
-      .finally(() => setHistoryLoading(false))
-  }, [reload])
+      .finally(() => { if (!stale) setHistoryLoading(false) })
+    return () => { stale = true }
+  }, [reload, page, pageSize])
 
   // The counts on the tiles and next to each type follow the period of the form (same rule as the PDF).
   const countsQuery = period === "custom"
@@ -168,7 +193,14 @@ function Reports() {
   }, [countsQuery])
   const inPeriod = countsQuery !== ""
 
-  const current = types.find((x) => x.key === kind)
+  // Only the types whose data module the user may view are offered (the API refuses the others anyway).
+  const allowed = useMemo(() => types.filter((x) => x.allowed), [types])
+  const loaded = types.length > 0 || !!loadErr
+  const current = allowed.find((x) => x.key === kind)
+  useEffect(() => {
+    // the chosen type is no longer offered (first load, or rights changed since): take the first one that is
+    if (allowed.length && !allowed.some((x) => x.key === kind)) setKind(allowed[0].key)
+  }, [allowed, kind])
   useEffect(() => { setPicked([]); setStatuses([]) }, [kind])
   useEffect(() => {
     if (current && !current.supports_path) setPathMode("none")
@@ -182,38 +214,62 @@ function Reports() {
 
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-  const generate = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setFormErr(null)
-    let path: Record<string, unknown> | undefined
-    if (pathMode === "section") {
-      if (!sectionId) { setFormErr(t("rep.err.section")); return }
-      path = { section_id: sectionId }
-    } else if (pathMode === "route") {
-      if (!from || !to) { setFormErr(t("rep.err.route")); return }
-      path = { from: { lat: from.lat, lon: from.lon, label: from.label }, to: { lat: to.lat, lon: to.lon, label: to.label } }
-    }
-    const body: Record<string, unknown> = {
-      report_type: kind,
-      title: title.trim() || undefined,
-      types: picked,
-      statuses,
-      include_images: images,
-      language,
-    }
+  /** The filters of the form as the API wants them, or why they are not complete yet. */
+  const filters = useMemo((): { body: Record<string, unknown> } | { missing: string } => {
+    const body: Record<string, unknown> = { report_type: kind, types: picked, statuses }
     if (period === "custom") {
-      if (!dateFrom && !dateTo) { setFormErr(t("rep.err.dates")); return }
-      body.date_from = dateFrom || undefined
-      body.date_to = dateTo || undefined
+      if (!dateFrom && !dateTo) return { missing: "rep.err.dates" }
+      if (dateFrom) body.date_from = dateFrom
+      if (dateTo) body.date_to = dateTo
     } else {
       body.period = period
     }
     if (zoneId !== NONE) body.zone_id = Number(zoneId)
     if (town !== NONE) body.town = town
-    if (path) {
-      body.path = path
+    if (pathMode === "section") {
+      if (!sectionId) return { missing: "rep.err.section" }
+      body.path = { section_id: sectionId }
+    } else if (pathMode === "route") {
+      if (!from || !to) return { missing: "rep.err.route" }
+      body.path = { from: { lat: from.lat, lon: from.lon, label: from.label }, to: { lat: to.lat, lon: to.lon, label: to.label } }
+    }
+    if (body.path) {
       const c = Number(corridor)
-      if (c > 0) body.corridor_m = c
+      if (c > 0) body.corridor_m = c            // out of range: the API says so (5 – 5000 m)
+    }
+    return { body }
+  }, [kind, picked, statuses, period, dateFrom, dateTo, zoneId, town, pathMode, sectionId, from, to, corridor])
+
+  // What the PDF will draw, asked again a moment after the last change of the form.
+  const [preview, setPreview] = useState<ReportPreview | null>(null)
+  const [previewBusy, setPreviewBusy] = useState(false)
+  const [previewErr, setPreviewErr] = useState<string | null>(null)
+  const mapped = current?.key !== "collision"          // the collision report has no map: nothing to preview
+  const ready = !!current && canAdd && mapped
+  const previewKey = "body" in filters ? JSON.stringify({ ...filters.body, language: lang }) : null
+  useEffect(() => {
+    if (!ready || !previewKey) { setPreview(null); setPreviewErr(null); setPreviewBusy(false); return }
+    const ctl = new AbortController()
+    setPreviewBusy(true)
+    const timer = setTimeout(() => {
+      api<ReportPreview>("reports/preview", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: previewKey, signal: ctl.signal,
+      })
+        .then((d) => { setPreview(d); setPreviewErr(null); setPreviewBusy(false) })
+        .catch((e: Error) => {
+          if (ctl.signal.aborted) return
+          setPreview(null); setPreviewErr(e.message); setPreviewBusy(false)
+        })
+    }, 400)
+    return () => { clearTimeout(timer); ctl.abort() }
+  }, [ready, previewKey])
+
+  const generate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setFormErr(null)
+    if ("missing" in filters) { setFormErr(t(filters.missing)); return }
+    const body: Record<string, unknown> = {
+      ...filters.body, title: title.trim() || undefined, include_images: images, language,
     }
     setBusy(true)
     try {
@@ -222,6 +278,7 @@ function Reports() {
       })
       await downloadPdf(rep)
       toast.success(t("rep.generated", { n: rep.page_count ?? 0 }))
+      setPage(1)
       setReload((n) => n + 1)
     } catch (err) {
       setFormErr(err instanceof Error ? err.message : String(err))
@@ -247,6 +304,23 @@ function Reports() {
     }
   }
 
+  const [clearOpen, setClearOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const clearAll = async () => {
+    setClearing(true)
+    try {
+      const d = await api<{ deleted: number }>("reports", { method: "DELETE" })
+      toast.success(t("rep.cleared", { n: d.deleted }))
+      setClearOpen(false)
+      setPage(1)
+      setReload((n) => n + 1)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err))
+    } finally {
+      setClearing(false)
+    }
+  }
+
   const when = (s: string) => parseUtc(s).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })
   const describe = (r: Report) => {
     const f = r.filters ?? {}
@@ -259,52 +333,62 @@ function Reports() {
     return parts.join(" · ")
   }
 
-  const allowedCount = types.filter((x) => x.allowed).length
-
   return (
     <>
       <PageHeader title={t("dash.nav.reports")} description={t("rep.subtitle")} />
       {loadErr && <p className="mb-3 text-sm text-destructive">{loadErr}</p>}
 
-      {/* Report types */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {(types.length ? types : []).map((rt) => {
-          const Icon = ICONS[rt.key] ?? FileText
-          const active = rt.key === kind
-          return (
-            <button
-              key={rt.key}
-              type="button"
-              disabled={!rt.allowed}
-              onClick={() => setKind(rt.key)}
-              className={cn(
-                "flex flex-col items-start gap-2 rounded-xl border bg-card p-4 text-left shadow-sm transition",
-                active ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/50",
-                !rt.allowed && "cursor-not-allowed opacity-50",
-              )}
-            >
-              <span className={cn("flex h-9 w-9 items-center justify-center rounded-lg",
-                active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground")}>
-                <Icon className="h-4.5 w-4.5" />
-              </span>
-              <span className="text-sm font-semibold text-foreground">{t(`rep.type.${rt.key}`)}</span>
-              <span className="text-xs leading-snug text-muted-foreground">{t(`rep.type.${rt.key}.desc`)}</span>
-              <span className="mt-auto text-xs font-medium text-muted-foreground">
-                {rt.allowed ? t(inPeriod && rt.key !== "collision" ? "rep.inPeriod" : "rep.stored", { n: rt.total ?? 0 }) : t("rep.noRight")}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {/* Report types the user may build — as many columns as fit, a single type lies flat */}
+      {canAdd && allowed.length > 0 && (
+        <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr))]">
+          {allowed.map((rt) => {
+            const Icon = ICONS[rt.key] ?? FileText
+            const active = rt.key === kind
+            const alone = allowed.length === 1
+            return (
+              <button
+                key={rt.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setKind(rt.key)}
+                className={cn(
+                  "flex gap-2 rounded-xl border bg-card p-4 text-left shadow-sm transition",
+                  alone ? "flex-wrap items-center gap-x-4" : "flex-col items-start",
+                  active ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/50",
+                )}
+              >
+                <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+                  active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground")}>
+                  <Icon className="h-4.5 w-4.5" />
+                </span>
+                <span className={cn("flex min-w-0 flex-col gap-1", alone && "flex-1 basis-64")}>
+                  <span className="text-sm font-semibold text-foreground">{t(`rep.type.${rt.key}`)}</span>
+                  <span className="text-xs leading-snug text-muted-foreground">{t(`rep.type.${rt.key}.desc`)}</span>
+                </span>
+                <span className={cn("text-xs font-medium text-muted-foreground tabular-nums", !alone && "mt-auto")}>
+                  {t(inPeriod && rt.key !== "collision" ? "rep.inPeriod" : "rep.stored", { n: rt.total ?? 0 })}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
 
+      {/* Nothing to build a report with: say why instead of an empty form */}
+      {loaded && (!canAdd || allowed.length === 0) && (
+        <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground shadow-sm">
+          {t(canAdd ? "rep.noData" : "rep.viewOnly")}
+        </p>
+      )}
+
+      {(!loaded || (canAdd && allowed.length > 0)) && (
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-5">
         {/* Filters */}
-        <Panel title={current ? t("rep.form.title", { type: t(`rep.type.${current.key}`) }) : t("rep.form")} className="xl:col-span-3">
-          {!types.length && !loadErr ? (
+        <Panel title={current ? t("rep.form.title", { type: t(`rep.type.${current.key}`) }) : t("rep.form")}
+               className={mapped ? "xl:col-span-3" : "xl:col-span-5"}>
+          {!loaded ? (
             // report types not loaded yet: never conclude "no right" from an empty list
             <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-md bg-muted" />)}</div>
-          ) : !canAdd || allowedCount === 0 ? (
-            <EmptyState>{t("rep.noAdd")}</EmptyState>
           ) : (
             <form onSubmit={generate} className="space-y-4">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -479,22 +563,66 @@ function Reports() {
           )}
         </Panel>
 
-        {/* What's in it */}
-        <Panel title={t("rep.contents")} className="xl:col-span-2">
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            {[1, 2, 3, 4].map((i) => (
-              <li key={i} className="flex gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                {t(`rep.contents.${kind}.${i}`) === `rep.contents.${kind}.${i}` ? t(`rep.contents.common.${i}`) : t(`rep.contents.${kind}.${i}`)}
-              </li>
-            ))}
-          </ul>
-        </Panel>
+        {/* What the PDF will draw — beside the form on wide screens, under it below */}
+        {mapped && <Panel className="xl:col-span-2" bodyClassName="flex flex-col"
+               title={<span className="inline-flex items-center gap-2">
+                          {t("rep.pv.title")}
+                          {previewBusy && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-hidden="true" />}
+                        </span>}>
+            <div className="relative h-80 min-h-80 overflow-hidden rounded-lg border border-border bg-muted/40 xl:h-auto xl:flex-1">
+              {preview?.has_map ? (
+                <ReportPreviewMap preview={preview} labels={{ start: t("rep.pv.start"), end: t("rep.pv.end") }} />
+              ) : (
+                <EmptyState>
+                  {previewErr ? <span className="px-6 text-destructive">{previewErr}</span>
+                    : "missing" in filters ? <span className="px-6">{t(filters.missing)}</span>
+                    : preview ? <span className="px-6">{t("rep.pv.empty")}</span>
+                    : <Loader2 className="h-5 w-5 animate-spin" />}
+                </EmptyState>
+              )}
+            </div>
+            {preview ? (
+              <div className="mt-3 space-y-2" aria-live="polite">
+                <p className="text-sm text-foreground">
+                  <span className="font-semibold tabular-nums">{t("rep.pv.items", { n: preview.items })}</span>
+                  {preview.has_map && <span className="text-muted-foreground tabular-nums"> · {t("rep.pv.shown", { n: preview.shown })}</span>}
+                </p>
+                {(preview.path || preview.zone) && (
+                  <p className="text-xs text-muted-foreground">
+                    {[preview.path && t("rep.pv.path", { name: preview.path.name, km: preview.path.length_km, m: Math.round(preview.path.corridor_m) }),
+                      preview.zone && t("rep.pv.zone", { name: preview.zone.name })].filter(Boolean).join(" — ")}
+                  </p>
+                )}
+                {preview.legend.length > 0 && (
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    {preview.legend.map((l) => (
+                      <li key={l.key} className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: l.colour }} />
+                        {l.label} <span className="tabular-nums text-foreground">{l.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {preview.located > preview.shown && (
+                  <p className="text-xs text-muted-foreground">{t("rep.pv.capped", { n: preview.shown, total: preview.located })}</p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-muted-foreground">{t("rep.pv.hint")}</p>
+            )}
+        </Panel>}
       </div>
+      )}
 
       {/* History */}
-      <Panel title={t("rep.history", { n: historyLoading ? "…" : historyTotal })} className="mt-4" bodyClassName="pb-1">
-        {historyLoading ? (
+      <Panel title={t("rep.history", { n: historyLoading && !historyTotal ? "…" : historyTotal })} className="mt-4" bodyClassName="pb-0"
+             actions={canDelete && historyTotal > 0 ? (
+               <Button size="sm" variant="ghost" className="h-7 gap-1.5 text-destructive hover:text-destructive"
+                       onClick={() => setClearOpen(true)}>
+                 <Trash2 className="h-3.5 w-3.5" /> {t("rep.clearAll")}
+               </Button>
+             ) : undefined}>
+        {historyLoading && history.length === 0 ? (
           <EmptyState><Loader2 className="h-5 w-5 animate-spin" /></EmptyState>
         ) : history.length === 0 ? (
           <EmptyState>{t("rep.historyEmpty")}</EmptyState>
@@ -552,7 +680,28 @@ function Reports() {
             </table>
           </div>
         )}
+        {historyTotal > PAGE_SIZES[0] && (
+          <TablePagination className="-mx-4" page={page} pageSize={pageSize} total={historyTotal} pageSizes={PAGE_SIZES}
+                           onPageChange={setPage} onPageSizeChange={(n) => { setPageSize(n); setPage(1) }} />
+        )}
       </Panel>
+
+      <AlertDialog open={clearOpen} onOpenChange={(o) => { if (!o && !clearing) setClearOpen(false) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("rep.confirmClear.title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("rep.confirmClear", { n: historyTotal })}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={clearing}>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction disabled={clearing} className="bg-destructive text-white hover:bg-destructive/90"
+                               onClick={(e) => { e.preventDefault(); void clearAll() }}>
+              {clearing && <Loader2 className="h-4 w-4 animate-spin" />}
+              {t("rep.clearAll")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => { if (!o && !deleting) setToDelete(null) }}>
         <AlertDialogContent>

@@ -2,11 +2,12 @@ import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-/** Compact dashboard card: small header, optional "View all" link, p-4 body. */
+/** Compact dashboard card: small header, optional "View all" link or actions on the right, p-4 body. */
 export function Panel({
   title,
   href,
   linkLabel,
+  actions,
   children,
   className,
   bodyClassName,
@@ -14,6 +15,7 @@ export function Panel({
   title: React.ReactNode
   href?: string
   linkLabel?: React.ReactNode
+  actions?: React.ReactNode
   children: React.ReactNode
   className?: string
   bodyClassName?: string
@@ -28,6 +30,7 @@ export function Panel({
             <ChevronRight className="h-3.5 w-3.5" />
           </Link>
         )}
+        {actions}
       </header>
       <div className={cn("flex-1 px-4 pb-4", bodyClassName)}>{children}</div>
     </section>
