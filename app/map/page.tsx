@@ -531,6 +531,12 @@ export default function MapPage() {
               <div className="flex items-center gap-2"><div className="h-3 w-3 rounded-full bg-orange-500" /><span>{t("pmap.map.active")}</span></div>
               <div className="flex items-center gap-2"><div className="h-3 w-3 rounded-full bg-indigo-500" /><span>{t("pmap.map.selected")}</span></div>
               <div className="flex items-center gap-2"><div className="h-3 w-3 rounded-full bg-green-500" /><span>{t("pmap.map.resolved")}</span></div>
+              <div className="flex items-center gap-2">
+                <div className="-mx-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-dashed border-orange-500 bg-orange-500/20">
+                  <div className="h-2 w-2 rounded-full bg-orange-500" />
+                </div>
+                <span>{t("pmap.map.legendGroup")}</span>
+              </div>
               {!mainRoute && scope === "network" && !!network?.length && (
                 <div className="flex items-center gap-2"><div className="h-1.5 w-4 rounded-full bg-blue-700/50" /><span>{t("net.legend")}</span></div>
               )}

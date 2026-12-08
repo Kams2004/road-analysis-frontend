@@ -2,7 +2,11 @@
 
 /**
  * Detection Map (Leaflet). Clusters are drawn as a dashed extent circle plus
- * a count badge — both clickable. Selecting a cluster flies to its extent,
+ * a count badge — both clickable. Zoomed out, the clusters that would sit on
+ * top of one another are gathered into one numbered bubble (as in the mobile
+ * app): the bubble counts the clusters it holds, a click zooms into them, and
+ * the clusters stand alone again from GROUP_MAX_ZOOM. A cluster on its own is a
+ * plain dot until BADGE_ZOOM. Selecting a cluster flies to its extent,
  * fades the other clusters and splits it into its member detections
  * (numbered, coloured per detection type, fanned out when they share a
  * position). Clicking a detection selects it; clicking the empty map calls
@@ -100,6 +104,65 @@ function clusterDisplayRadius(c: ClusterOut): number {
     haversineM(c.centroid_lat, c.centroid_lon, lat, lon)
   ))
   return Math.max(maxDist * 1.3, 80)
+}
+
+const GROUP_GAP_PX = 64      // two bubbles are never closer than this on the screen
+const GROUP_MAX_ZOOM = 16    // from this zoom every cluster stands alone
+const BADGE_ZOOM = 13        // a lone cluster is a dot below this zoom, its count badge from it
+
+interface ClusterGroup { lat: number; lon: number; members: ClusterOut[]; x: number; y: number }
+
+/**
+ * Gathers the clusters whose markers would overlap at this zoom: each cluster joins the nearest group
+ * started within GROUP_GAP_PX of it, or starts one. Screen distances at a zoom do not change when the
+ * map is moved, so the groups only change with the zoom. `alone` (the open cluster) is never grouped.
+ */
+function groupClusters(
+  clusters: ClusterOut[], project: (lat: number, lon: number) => { x: number; y: number }, alone: number | null,
+): { singles: ClusterOut[]; groups: ClusterGroup[] } {
+  const grid = new Map<string, ClusterGroup[]>()
+  const all: ClusterGroup[] = []
+  const singles: ClusterOut[] = []
+  for (const c of clusters) {
+    if (c.cluster_id === alone) { singles.push(c); continue }
+    const { x, y } = project(c.centroid_lat, c.centroid_lon)
+    const gx = Math.floor(x / GROUP_GAP_PX), gy = Math.floor(y / GROUP_GAP_PX)
+    let best: ClusterGroup | null = null, bestD = GROUP_GAP_PX * GROUP_GAP_PX
+    for (let i = gx - 1; i <= gx + 1; i++) for (let j = gy - 1; j <= gy + 1; j++) {
+      for (const g of grid.get(`${i}:${j}`) ?? []) {
+        const d = (g.x - x) ** 2 + (g.y - y) ** 2
+        if (d < bestD) { best = g; bestD = d }
+      }
+    }
+    if (best) { best.members.push(c); continue }
+    const g: ClusterGroup = { lat: 0, lon: 0, members: [c], x, y }
+    all.push(g)
+    const key = `${gx}:${gy}`
+    grid.set(key, [...(grid.get(key) ?? []), g])
+  }
+  const groups: ClusterGroup[] = []
+  for (const g of all) {
+    if (g.members.length === 1) { singles.push(g.members[0]); continue }
+    g.lat = g.members.reduce((a, c) => a + c.centroid_lat, 0) / g.members.length
+    g.lon = g.members.reduce((a, c) => a + c.centroid_lon, 0) / g.members.length
+    groups.push(g)
+  }
+  return { singles, groups }
+}
+
+/** The bubble of a group: a disc with the number of clusters, inside a dashed ring. */
+function groupBubble(count: number, colour: string, faded: boolean): { html: string; size: number } {
+  const disc = count >= 100 ? 40 : count >= 10 ? 34 : 28
+  const size = disc + 14
+  const text = count >= 1000 ? `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(count)
+  return {
+    size,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;border:2px dashed ${colour};background:${colour}2e;`
+      + `display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:${faded ? 0.45 : 1}">`
+      + `<div style="width:${disc}px;height:${disc}px;border-radius:50%;background:${colour};color:#fff;border:2px solid #fff;`
+      + `display:flex;align-items:center;justify-content:center;font:700 ${count >= 100 ? 12 : 13}px/1 system-ui,sans-serif;`
+      + `box-shadow:0 2px 6px rgba(0,0,0,.35)">${text}</div></div>`,
+  }
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -236,15 +299,19 @@ export default function DetectionMap({
   const selectedId = selectedCluster?.cluster_id ?? null
   const split = selectedId != null && expandedDetections.length > 0
 
-  // Clusters: extent circle + count badge, both clickable. Others fade while one is open.
+  // Clusters: extent circle + count badge, both clickable; gathered into numbered bubbles where they
+  // would overlap at the current zoom (redrawn when the zoom changes). Others fade while one is open.
   useEffect(() => {
     if (!mapReady) return
+    let cancelled = false
+    let off: (() => void) | null = null
     import("leaflet").then((L) => {
+      const map = mapRef.current
       const group = clusterLayerRef.current
-      if (!group) return
-      group.clearLayers()
-      const t = tRef.current
-      clusters.forEach((c) => {
+      if (cancelled || !map || !group) return
+
+      const drawCluster = (c: ClusterOut, zoom: number) => {
+        const t = tRef.current
         const isSelected = selectedId === c.cluster_id
         const faded = selectedId != null && !isSelected
         const color = c.is_resolved ? "#22c55e" : isSelected ? "#6366f1" : "#f97316"
@@ -271,8 +338,16 @@ export default function DetectionMap({
 
         // The badge of the open cluster gives way to its detections.
         if (isSelected && split) return
+        // far out a lone cluster is a dot (its extent is too small to see); closer, the badge with its count
+        const dot = zoom < BADGE_ZOOM && !isSelected
         const badge = L.marker([c.centroid_lat, c.centroid_lon], {
-          icon: L.divIcon({
+          icon: dot ? L.divIcon({
+            className: "",
+            html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid #fff;
+              cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>`,
+            iconSize: [14, 14],
+            iconAnchor: [7, 7],
+          }) : L.divIcon({
             className: "",
             html: `<div style="background:${color};color:#fff;font-weight:700;font-size:12px;
               border:2px solid #fff;border-radius:12px;padding:2px 8px;cursor:pointer;
@@ -287,8 +362,43 @@ export default function DetectionMap({
         }).addTo(group)
         badge.bindTooltip(tip, { direction: "top", offset: [0, -12] })
         badge.on("click", select)
-      })
+      }
+
+      const drawGroup = (g: ClusterGroup, zoom: number) => {
+        const t = tRef.current
+        const n = g.members.length
+        const detections = g.members.reduce((a, c) => a + c.count, 0)
+        const colour = g.members.every((c) => c.is_resolved) ? "#22c55e" : "#f97316"
+        const { html, size } = groupBubble(n, colour, selectedId != null)
+        const m = L.marker([g.lat, g.lon], {
+          icon: L.divIcon({ className: "", html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
+          zIndexOffset: 500 + Math.min(n, 400),
+          bubblingMouseEvents: false,
+        }).addTo(group)
+        m.bindTooltip(`<b>${t("pmap.detMap.group", { n })}</b><br/>${t(detections === 1 ? "pmap.cluster.detectionOne" : "pmap.cluster.detectionMany", { count: detections })}<br/><i>${t("pmap.detMap.groupZoom")}</i>`,
+          { direction: "top", offset: [0, -size / 2] })
+        m.on("click", (e) => {
+          L.DomEvent.stopPropagation(e)
+          const b = L.latLngBounds(g.members.map((c) => [c.centroid_lat, c.centroid_lon] as [number, number]))
+          // always closer than now, and never past the zoom where the clusters stand alone
+          const target = Math.min(GROUP_MAX_ZOOM, Math.max(zoom + 1, map.getBoundsZoom(b.pad(0.25))))
+          map.flyTo(b.getCenter(), target, { duration: 0.5 })
+        })
+      }
+
+      const draw = () => {
+        group.clearLayers()
+        const zoom = map.getZoom()
+        if (zoom >= GROUP_MAX_ZOOM) { clusters.forEach((c) => drawCluster(c, zoom)); return }
+        const { singles, groups } = groupClusters(clusters, (lat, lon) => map.project([lat, lon], zoom), selectedId)
+        groups.forEach((g) => drawGroup(g, zoom))
+        singles.forEach((c) => drawCluster(c, zoom))
+      }
+      draw()
+      map.on("zoomend", draw)
+      off = () => map.off("zoomend", draw)
     })
+    return () => { cancelled = true; off?.() }
   }, [mapReady, clusters, selectedId, split, clusterTitles])
 
   // Members of the open cluster: numbered pins coloured per type; same-position pins fan out.

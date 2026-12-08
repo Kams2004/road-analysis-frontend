@@ -5,6 +5,9 @@
  */
 export const en: Record<string, string> = {
   "pmap.detMap.clickToSplit": "Click to zoom in and show its detections",
+  "pmap.detMap.group": "{n} clusters close together",
+  "pmap.detMap.groupZoom": "Click to zoom in and separate them",
+  "pmap.map.legendGroup": "Several clusters (zoom in)",
   "pmap.map.backAll": "Back to all clusters",
   "pmap.map.mixed": "mixed types",
   "pmap.map.lastDetected": "Last detected {time}",
@@ -280,6 +283,9 @@ export const en: Record<string, string> = {
 
 export const fr: Record<string, string> = {
   "pmap.detMap.clickToSplit": "Cliquez pour zoomer et afficher ses détections",
+  "pmap.detMap.group": "{n} clusters proches",
+  "pmap.detMap.groupZoom": "Cliquez pour zoomer et les séparer",
+  "pmap.map.legendGroup": "Plusieurs clusters (zoomez)",
   "pmap.map.backAll": "Retour à tous les clusters",
   "pmap.map.mixed": "types mixtes",
   "pmap.map.lastDetected": "Dernière détection {time}",
@@ -555,6 +561,9 @@ export const fr: Record<string, string> = {
 
 export const es: Record<string, string> = {
   "pmap.detMap.clickToSplit": "Haga clic para acercarse y mostrar sus detecciones",
+  "pmap.detMap.group": "{n} clústeres cercanos",
+  "pmap.detMap.groupZoom": "Haga clic para acercarse y separarlos",
+  "pmap.map.legendGroup": "Varios clústeres (acerque)",
   "pmap.map.backAll": "Volver a todos los clústeres",
   "pmap.map.mixed": "tipos mixtos",
   "pmap.map.lastDetected": "Última detección {time}",
