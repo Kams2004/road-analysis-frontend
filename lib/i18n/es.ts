@@ -80,7 +80,7 @@ const es: Messages = {
   "map.google": "Google Maps",
 
   // ── Login ─────────────────────────────────────────────────────────────
-  "auth.title": "Iniciar sesión en VIASafe",
+  "auth.title": "Iniciar sesión en Ym@ne IDA",
   "auth.subtitle": "Plataforma de análisis de riesgos viales",
   "auth.heroTitle": "Carreteras más seguras, decisiones más inteligentes",
   "auth.heroText": "Análisis impulsados por IA para viajes más seguros y comunidades más fuertes.",
@@ -225,7 +225,7 @@ const es: Messages = {
 
   // ── API clients ──────────────────────────────────────────────────────
   "clients.title": "Clientes de API",
-  "clients.subtitle": "Claves para la aplicación móvil VIASafe, los simuladores y las integraciones aprobadas",
+  "clients.subtitle": "Claves para la aplicación móvil Ym@ne IDA, los simuladores y las integraciones aprobadas",
   "clients.new": "Nuevo cliente de API",
   "clients.prefix": "Prefijo de la clave",
   "clients.lastUsed": "Último uso",

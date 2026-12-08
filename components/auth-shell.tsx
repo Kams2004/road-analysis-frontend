@@ -40,7 +40,7 @@ export function AuthShell({
           <div className="flex flex-col p-6 sm:p-10">
             <div className="flex items-center justify-between lg:justify-end">
               <BrandLockup tagline={t("auth.subtitle")} className="lg:hidden" />
-              <LanguageSelect compact className="w-[110px]" />
+              <LanguageSelect compact className="w-[140px]" />
             </div>
             <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-8">
               <Heading title={title} subtitle={subtitle} />
@@ -57,7 +57,7 @@ export function AuthShell({
       <div className={cn("w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl sm:p-10")}>
         <div className="mb-8 flex items-center justify-between">
           <BrandLockup tagline={t("auth.subtitle")} />
-          <LanguageSelect compact className="w-[110px]" />
+          <LanguageSelect compact className="w-[140px]" />
         </div>
         <Heading title={title} subtitle={subtitle} />
         {children}

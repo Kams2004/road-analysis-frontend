@@ -4,98 +4,127 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Light mode - Professional blue-gray theme */
-  --background: oklch(0.98 0.005 250);
-  --foreground: oklch(0.15 0.015 250);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.015 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.015 250);
-  --primary: oklch(0.50 0.18 250);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.94 0.01 250);
-  --secondary-foreground: oklch(0.25 0.015 250);
-  --muted: oklch(0.95 0.008 250);
-  --muted-foreground: oklch(0.45 0.015 250);
-  --accent: oklch(0.55 0.15 165);
-  --accent-foreground: oklch(0.98 0 0);
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.90 0.008 250);
-  --input: oklch(0.92 0.008 250);
-  --ring: oklch(0.50 0.18 250);
-  --chart-1: oklch(0.50 0.18 250);
-  --chart-2: oklch(0.55 0.15 165);
-  --chart-3: oklch(0.65 0.18 45);
-  --chart-4: oklch(0.55 0.22 25);
-  --chart-5: oklch(0.55 0.12 300);
+  /* Light mode — Ym@ne IDA charter (mobile/design-ref/ymane-ida-design-system.md):
+     blue for actions, indigo for navigation, red for danger / "report", ink text,
+     white surfaces framed by a 1 px line. */
+  --background: #F6F7FA;
+  --foreground: #17153F;
+  --card: #FFFFFF;
+  --card-foreground: #17153F;
+  --popover: #FFFFFF;
+  --popover-foreground: #17153F;
+  --primary: #2663E6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F3F5F9;
+  --secondary-foreground: #434568;
+  --muted: #F3F5F9;
+  --muted-foreground: #62668A;
+  /* Hover / "today" highlight: the brand's second colour (indigo), white text on it. */
+  --accent: #2A2373;
+  --accent-foreground: #FFFFFF;
+  --destructive: #E0182F;
+  --destructive-foreground: #FFFFFF;
+  --border: #E3E7F0;
+  --input: #D5D9E4;
+  --ring: #2663E6;
+  --chart-1: #2663E6;
+  --chart-2: #8CBCEB;
+  --chart-3: #E5671A;
+  --chart-4: #E0182F;
+  --chart-5: #2A2373;
   --radius: 0.625rem;
 
-  /* Brand sidebar — deep navy with an azure-blue accent, same in light and
-     dark mode (declared once here, not repeated under .dark) so the rail
-     always reads as VIASafe regardless of the content theme, instead of
-     fading to near-white in light mode. */
-  --sidebar: oklch(0.20 0.06 258);
-  --sidebar-foreground: oklch(0.95 0.01 250);
-  --sidebar-primary: oklch(0.62 0.17 231);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.27 0.07 258);
-  --sidebar-accent-foreground: oklch(0.98 0.01 250);
-  --sidebar-border: oklch(0.30 0.05 258);
-  --sidebar-ring: oklch(0.62 0.17 231);
-  /* A hotter red than --destructive, tuned to pop on the navy rail rather
-     than a light card — used only for genuine "needs attention" counts
-     (e.g. pending validations), never as pure decoration. */
-  --sidebar-danger: oklch(0.63 0.21 25);
+  /* Brand rail — the charter's indigo with a blue active item, same in light and
+     dark mode (declared once here, not repeated under .dark) so the rail always
+     reads as Ym@ne IDA regardless of the content theme. */
+  --sidebar: #2A2373;
+  --sidebar-foreground: #F4F5FB;
+  --sidebar-primary: #2663E6;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #3A3390;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #3F3896;
+  --sidebar-ring: #8CBCEB;
+  /* The brand red on the indigo rail — used only for genuine "needs attention"
+     counts (e.g. pending validations), never as pure decoration. */
+  --sidebar-danger: #E0182F;
+  /* The two strokes of the wave line (components/wave-line.tsx). On the rail the
+     upper one is the logo's sky blue: indigo would not show on indigo. */
+  --wave-1: #2A2373;
+  --wave-2: #E0182F;
 
   /* Custom colors for risk levels */
-  --warning: oklch(0.75 0.15 70);
-  --warning-foreground: oklch(0.20 0 0);
-  --success: oklch(0.55 0.15 160);
-  --success-foreground: oklch(0.98 0 0);
-  --info: oklch(0.55 0.18 250);
-  --info-foreground: oklch(0.98 0 0);
+  --warning: #E0A000;
+  --warning-foreground: #17153F;
+  --success: #1E8A4C;
+  --success-foreground: #FFFFFF;
+  --info: #2663E6;
+  --info-foreground: #FFFFFF;
+  /* Risk scale — the console's one strong colour system (ARR levels 1–4, hazard / exception risk).
+     fill: markers, bars, level chips (with -fg text, all ≥ 4.5:1); text: risk words on white / soft
+     (≥ 5.4:1); soft: tinted backgrounds of rows, badges and attention tiles. */
+  --risk-1: oklch(0.54 0.13 155);       --risk-1-fg: oklch(0.99 0 0);
+  --risk-1-text: oklch(0.47 0.11 155);  --risk-1-soft: oklch(0.955 0.035 155);
+  --risk-2: oklch(0.76 0.15 75);        --risk-2-fg: oklch(0.22 0.04 60);
+  --risk-2-text: oklch(0.50 0.11 65);   --risk-2-soft: oklch(0.96 0.05 85);
+  --risk-3: oklch(0.58 0.16 45);        --risk-3-fg: oklch(0.99 0 0);
+  --risk-3-text: oklch(0.50 0.15 45);   --risk-3-soft: oklch(0.955 0.04 55);
+  --risk-4: oklch(0.52 0.20 27);        --risk-4-fg: oklch(0.99 0 0);
+  --risk-4-text: oklch(0.48 0.19 27);   --risk-4-soft: oklch(0.955 0.03 25);
+  --risk-none: oklch(0.62 0.02 250);    /* no data: never green, never "safe" */
 }
 
 .dark {
-  /* Dark mode - Slate blue professional theme */
-  --background: oklch(0.16 0.015 250);
-  --foreground: oklch(0.94 0.005 250);
-  --card: oklch(0.20 0.015 250);
-  --card-foreground: oklch(0.94 0.005 250);
-  --popover: oklch(0.20 0.015 250);
-  --popover-foreground: oklch(0.94 0.005 250);
-  --primary: oklch(0.65 0.16 250);
-  --primary-foreground: oklch(0.12 0 0);
-  --secondary: oklch(0.25 0.015 250);
-  --secondary-foreground: oklch(0.90 0.005 250);
-  --muted: oklch(0.24 0.012 250);
-  --muted-foreground: oklch(0.60 0.01 250);
-  --accent: oklch(0.65 0.14 165);
-  --accent-foreground: oklch(0.12 0 0);
-  --destructive: oklch(0.60 0.20 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.28 0.015 250);
-  --input: oklch(0.24 0.015 250);
-  --ring: oklch(0.65 0.16 250);
-  --chart-1: oklch(0.65 0.16 250);
-  --chart-2: oklch(0.65 0.14 165);
-  --chart-3: oklch(0.70 0.16 45);
-  --chart-4: oklch(0.60 0.20 25);
-  --chart-5: oklch(0.65 0.12 300);
+  /* Dark mode — the same charter on ink-indigo surfaces (the charter itself only
+     draws light screens): lighter blue for actions so it stays readable. */
+  --background: #0F0E26;
+  --foreground: #ECEEF8;
+  --card: #181735;
+  --card-foreground: #ECEEF8;
+  --popover: #181735;
+  --popover-foreground: #ECEEF8;
+  --primary: #6C98F3;
+  --primary-foreground: #0B0A24;
+  --secondary: #23224A;
+  --secondary-foreground: #DADDF0;
+  --muted: #201F45;
+  --muted-foreground: #A0A4C6;
+  --accent: #3F3AA3;
+  --accent-foreground: #FFFFFF;
+  --destructive: #EF4257;
+  --destructive-foreground: #FFFFFF;
+  --border: #2D2C58;
+  --input: #34336A;
+  --ring: #6C98F3;
+  --chart-1: #6C98F3;
+  --chart-2: #8CBCEB;
+  --chart-3: #F08A45;
+  --chart-4: #EF4257;
+  --chart-5: #8D86E0;
+  --wave-1: #8CBCEB;
+  --wave-2: #EF4257;
   /* --sidebar* intentionally NOT redefined here — the brand navy rail from
      :root stays constant in dark mode too; only the content area retheme. */
 
-  --warning: oklch(0.78 0.15 70);
-  --warning-foreground: oklch(0.15 0 0);
-  --success: oklch(0.65 0.14 160);
-  --success-foreground: oklch(0.12 0 0);
-  --info: oklch(0.65 0.16 250);
-  --info-foreground: oklch(0.12 0 0);
+  --warning: #EBB32E;
+  --warning-foreground: #0B0A24;
+  --success: #3DB272;
+  --success-foreground: #0B0A24;
+  --info: #6C98F3;
+  --info-foreground: #0B0A24;
+  --risk-1: oklch(0.62 0.13 155);       --risk-1-fg: oklch(0.15 0.02 155);
+  --risk-1-text: oklch(0.78 0.12 155);  --risk-1-soft: oklch(0.28 0.05 155);
+  --risk-2: oklch(0.78 0.15 75);        --risk-2-fg: oklch(0.18 0.04 60);
+  --risk-2-text: oklch(0.82 0.12 80);   --risk-2-soft: oklch(0.30 0.06 75);
+  --risk-3: oklch(0.68 0.16 45);        --risk-3-fg: oklch(0.15 0.03 45);
+  --risk-3-text: oklch(0.78 0.13 50);   --risk-3-soft: oklch(0.30 0.06 45);
+  --risk-4: oklch(0.62 0.20 27);        --risk-4-fg: oklch(0.98 0 0);
+  --risk-4-text: oklch(0.76 0.15 25);   --risk-4-soft: oklch(0.30 0.07 25);
+  --risk-none: oklch(0.55 0.02 250);
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
+  --font-sans: 'Inter', 'Inter Fallback';
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -134,6 +163,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-danger: var(--sidebar-danger);
+  --color-wave-1: var(--wave-1);
+  --color-wave-2: var(--wave-2);
+  --color-risk-1: var(--risk-1); --color-risk-1-fg: var(--risk-1-fg); --color-risk-1-text: var(--risk-1-text); --color-risk-1-soft: var(--risk-1-soft);
+  --color-risk-2: var(--risk-2); --color-risk-2-fg: var(--risk-2-fg); --color-risk-2-text: var(--risk-2-text); --color-risk-2-soft: var(--risk-2-soft);
+  --color-risk-3: var(--risk-3); --color-risk-3-fg: var(--risk-3-fg); --color-risk-3-text: var(--risk-3-text); --color-risk-3-soft: var(--risk-3-soft);
+  --color-risk-4: var(--risk-4); --color-risk-4-fg: var(--risk-4-fg); --color-risk-4-text: var(--risk-4-text); --color-risk-4-soft: var(--risk-4-soft);
+  --color-risk-none: var(--risk-none);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
@@ -148,6 +184,14 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Parts the browser draws: selection and caret follow the charter. */
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
   }
 }
 
@@ -168,4 +212,31 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
+}
+
+/* ── Maps in dark mode ──────────────────────────────────────────────────────────
+   OpenStreetMap tiles (drawn maps — never satellite photos, which Google serves from another host)
+   are darkened; what the console draws over them (markers, routes, zones, labels) is not a tile and
+   keeps its colours. The map controls follow the theme. */
+.dark .leaflet-container {
+  background: #181735;
+}
+.dark .leaflet-tile[src*="tile.openstreetmap.org"] {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.7);
+}
+.dark .leaflet-bar a,
+.dark .leaflet-bar a:hover {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.dark .leaflet-bar a.leaflet-disabled {
+  color: var(--muted-foreground);
+}
+.dark .leaflet-control-attribution {
+  background: rgb(24 23 53 / 0.8);
+  color: var(--muted-foreground);
+}
+.dark .leaflet-control-attribution a {
+  color: var(--primary);
 }

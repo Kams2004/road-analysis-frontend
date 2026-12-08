@@ -83,7 +83,7 @@ const en = {
   "map.google": "Google Maps",
 
   // ── Login ─────────────────────────────────────────────────────────────
-  "auth.title": "Sign in to VIASafe",
+  "auth.title": "Sign in to Ym@ne IDA",
   "auth.subtitle": "Road Risk Analysis Platform",
   "auth.heroTitle": "Safer Roads, Smarter Decisions",
   "auth.heroText": "AI-powered insights for safer journeys and stronger communities.",
@@ -228,7 +228,7 @@ const en = {
 
   // ── API clients ──────────────────────────────────────────────────────
   "clients.title": "API Clients",
-  "clients.subtitle": "Keys for the VIASafe mobile app, simulators and approved integrations",
+  "clients.subtitle": "Keys for the Ym@ne IDA mobile app, simulators and approved integrations",
   "clients.new": "New API client",
   "clients.prefix": "Key prefix",
   "clients.lastUsed": "Last used",

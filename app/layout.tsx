@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Inter, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
 import { I18nProvider } from '@/lib/i18n'
 import { AuthProvider } from '@/components/auth-provider'
@@ -7,12 +7,13 @@ import { Toaster } from '@/components/ui/sonner'
 import { ImageLightboxProvider } from '@/components/image-lightbox'
 import './globals.css'
 
-const _geist = Geist({ subsets: ["latin"] });
+// Inter is the charter's typeface (globals.css: --font-sans).
+const _inter = Inter({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'VIASafe Admin — Road Risk & Collision Prevention Platform',
-  description: 'Admin console for the VIASafe road hazard detection and collision prevention platform',
+  title: 'Ym@ne IDA Admin — Road Risk & Collision Prevention Platform',
+  description: 'Admin console for the Ym@ne IDA road hazard detection and collision prevention platform',
   generator: 'v0.app',
   icons: {
     icon: [

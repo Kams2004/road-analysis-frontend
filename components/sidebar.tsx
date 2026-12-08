@@ -35,6 +35,7 @@ import {
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { BrandLockup } from "@/components/brand"
+import { WaveLine } from "@/components/wave-line"
 import { useAuth } from "@/components/auth-provider"
 import { useT } from "@/lib/i18n"
 
@@ -48,37 +49,49 @@ export type NavItem = {
   module: string         // permission module required to see the entry
   badgeKey?: BadgeKey
   sub?: boolean          // rendered as an indented sub-entry of the item above
+  group: NavGroup        // section of the rail the entry sits in
 }
+
+// Sections of the rail, in the order the work flows: videos in → hazards found and checked →
+// risk analysed and reported. The overview has no heading.
+type NavGroup = "overview" | "intake" | "hazards" | "analysis"
+const NAV_GROUPS: { key: NavGroup; labelKey?: string }[] = [
+  { key: "overview" },
+  { key: "intake", labelKey: "dash.nav.group.intake" },
+  { key: "hazards", labelKey: "dash.nav.group.hazards" },
+  { key: "analysis", labelKey: "dash.nav.group.analysis" },
+]
 
 // Each entry is shown only when the user can view its module (RRAP-01-007).
 export const navigation: NavItem[] = [
-  { key: "dashboard", labelKey: "dash.nav.dashboard", href: "/", icon: LayoutDashboard, module: "dashboard" },
-  { key: "map", labelKey: "dash.nav.map", href: "/map", icon: Map, module: "map" },
-  { key: "upload", labelKey: "dash.nav.upload", href: "/upload", icon: UploadCloud, module: "jobs" },
-  { key: "streams", labelKey: "dash.nav.streams", href: "/streams", icon: Radio, module: "streams", sub: true },
-  { key: "cloudSources", labelKey: "dash.nav.cloudSources", href: "/cloud-sources", icon: Cloud, module: "jobs", sub: true },
-  { key: "jobs", labelKey: "dash.nav.jobs", href: "/jobs", icon: ListChecks, module: "jobs", badgeKey: "active_jobs" },
-  { key: "detections", labelKey: "dash.nav.detections", href: "/detections", icon: ScanSearch, module: "detections" },
+  { key: "dashboard", labelKey: "dash.nav.dashboard", href: "/", icon: LayoutDashboard, module: "dashboard", group: "overview" },
+  { key: "map", labelKey: "dash.nav.map", href: "/map", icon: Map, module: "map", group: "overview" },
+  { key: "upload", labelKey: "dash.nav.upload", href: "/upload", icon: UploadCloud, module: "jobs", group: "intake" },
+  { key: "streams", labelKey: "dash.nav.streams", href: "/streams", icon: Radio, module: "streams", sub: true, group: "intake" },
+  { key: "cloudSources", labelKey: "dash.nav.cloudSources", href: "/cloud-sources", icon: Cloud, module: "jobs", sub: true, group: "intake" },
+  { key: "jobs", labelKey: "dash.nav.jobs", href: "/jobs", icon: ListChecks, module: "jobs", badgeKey: "active_jobs", group: "intake" },
+  // Same name as the page it opens (was "AI Hazard Detection").
+  { key: "detections", labelKey: "m6.hz.title", href: "/detections", icon: ScanSearch, module: "detections", group: "hazards" },
   // Global Cluster Configuration (Module 6) — part of the platform settings.
-  { key: "clustering", labelKey: "cl.nav", href: "/clustering", icon: Shapes, module: "settings", sub: true },
-  { key: "validations", labelKey: "dash.nav.validations", href: "/validations", icon: BadgeCheck, module: "validations", badgeKey: "pending_validations" },
-  { key: "trainingData", labelKey: "td.nav", href: "/training-data", icon: Database, module: "datasets", sub: true },
-  { key: "signalements", labelKey: "dash.nav.signalements", href: "/signalements", icon: MessagesSquare, module: "signalements" },
-  { key: "collisions", labelKey: "dash.nav.collisions", href: "/collisions", icon: Car, module: "collisions" },
-  { key: "roadRisk", labelKey: "dash.nav.roadRisk", href: "/road-risk", icon: Route, module: "road_risk" },
-  { key: "historical", labelKey: "dash.nav.historical", href: "/historical", icon: History, module: "historical" },
+  { key: "clustering", labelKey: "cl.nav", href: "/clustering", icon: Shapes, module: "settings", sub: true, group: "hazards" },
+  { key: "validations", labelKey: "dash.nav.validations", href: "/validations", icon: BadgeCheck, module: "validations", badgeKey: "pending_validations", group: "hazards" },
+  { key: "trainingData", labelKey: "td.nav", href: "/training-data", icon: Database, module: "datasets", sub: true, group: "hazards" },
+  { key: "signalements", labelKey: "dash.nav.signalements", href: "/signalements", icon: MessagesSquare, module: "signalements", group: "hazards" },
+  { key: "roadRisk", labelKey: "dash.nav.roadRisk", href: "/road-risk", icon: Route, module: "road_risk", group: "analysis" },
+  { key: "historical", labelKey: "dash.nav.historicalShort", href: "/historical", icon: History, module: "historical", group: "analysis" },
   // Exception patterns (anonymous statistics; formerly Driver behaviour — permission module key kept).
-  { key: "exceptionPatterns", labelKey: "dash.nav.exceptionPatterns", href: "/exception-patterns", icon: Gauge, module: "driver_behaviour" },
-  { key: "reports", labelKey: "dash.nav.reports", href: "/reports", icon: FileBarChart, module: "reports" },
+  { key: "exceptionPatterns", labelKey: "dash.nav.exceptionPatterns", href: "/exception-patterns", icon: Gauge, module: "driver_behaviour", group: "analysis" },
+  { key: "collisions", labelKey: "dash.nav.collisions", href: "/collisions", icon: Car, module: "collisions", group: "analysis" },
+  { key: "reports", labelKey: "dash.nav.reports", href: "/reports", icon: FileBarChart, module: "reports", group: "analysis" },
 ]
 
 export const adminNavigation: NavItem[] = [
-  { key: "users", labelKey: "dash.nav.users", href: "/admin/users", icon: Users, module: "users" },
-  { key: "roles", labelKey: "dash.nav.roles", href: "/admin/roles", icon: KeyRound, module: "roles" },
-  { key: "apiClients", labelKey: "dash.nav.apiClients", href: "/admin/api-clients", icon: Plug, module: "api_clients" },
-  { key: "audit", labelKey: "dash.nav.audit", href: "/admin/audit", icon: ScrollText, module: "audit" },
-  { key: "aiModels", labelKey: "dash.nav.aiModels", href: "/admin/models", icon: BrainCircuit, module: "settings" },
-  { key: "settings", labelKey: "dash.nav.settings", href: "/settings", icon: Settings, module: "settings" },
+  { key: "users", labelKey: "dash.nav.users", href: "/admin/users", icon: Users, module: "users", group: "overview" },
+  { key: "roles", labelKey: "dash.nav.roles", href: "/admin/roles", icon: KeyRound, module: "roles", group: "overview" },
+  { key: "apiClients", labelKey: "dash.nav.apiClients", href: "/admin/api-clients", icon: Plug, module: "api_clients", group: "overview" },
+  { key: "audit", labelKey: "dash.nav.audit", href: "/admin/audit", icon: ScrollText, module: "audit", group: "overview" },
+  { key: "aiModels", labelKey: "dash.nav.aiModels", href: "/admin/models", icon: BrainCircuit, module: "settings", group: "overview" },
+  { key: "settings", labelKey: "dash.nav.settings", href: "/settings", icon: Settings, module: "settings", group: "overview" },
 ]
 
 const isActiveHref = (pathname: string, href: string) =>
@@ -143,6 +156,7 @@ export function Sidebar() {
       <Link
         key={item.href}
         href={item.href}
+        title={t(item.labelKey)}
         onClick={() => setMobileOpen(false)}
         className={cn(
           "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
@@ -157,7 +171,7 @@ export function Sidebar() {
         {!!badgeValue && (
           <span
             className={cn(
-              "min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold leading-none",
+              "min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold leading-none",
               isDanger
                 ? "bg-sidebar-danger text-white"
                 : isActive
@@ -194,7 +208,7 @@ export function Sidebar() {
         />
       )}
 
-      {/* Sidebar — always the brand navy (see --sidebar* in globals.css),
+      {/* Sidebar — always the brand indigo (see --sidebar* in globals.css),
           independent of the light/dark toggle, which only affects the
           content area to the right of it. */}
       <aside
@@ -205,12 +219,14 @@ export function Sidebar() {
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
-          <div className="flex h-16 items-center border-b border-sidebar-border px-5">
+          <div className="relative flex min-h-[4.75rem] shrink-0 items-center px-5 pb-4 pt-3">
             <BrandLockup tagline={t("auth.subtitle")} inverted />
+            {/* The charter's double wave line closes the logo block instead of a straight rule. */}
+            <WaveLine onDark className="absolute inset-x-0 bottom-0 h-3" />
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-busy={!user}>
+          <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3 [scrollbar-color:var(--sidebar-accent)_transparent] [scrollbar-width:thin]" aria-busy={!user}>
             {/* Profile still loading: placeholder rows instead of an empty rail. */}
             {!user && Array.from({ length: 9 }, (_, i) => (
               <div key={i} className="flex items-center gap-3 px-3 py-2">
@@ -218,9 +234,20 @@ export function Sidebar() {
                 <span className="h-3 animate-pulse rounded bg-sidebar-foreground/15" style={{ width: `${55 + ((i * 37) % 35)}%` }} />
               </div>
             ))}
-            {visibleNav.map(renderItem)}
+            {NAV_GROUPS.map((g) => {
+              const items = visibleNav.filter((item) => item.group === g.key)
+              if (!items.length) return null
+              return (
+                <div key={g.key} className={cn("space-y-0.5", g.labelKey && "pt-2.5")} role="group" aria-label={g.labelKey ? t(g.labelKey) : undefined}>
+                  {g.labelKey && (
+                    <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/45">{t(g.labelKey)}</p>
+                  )}
+                  {items.map(renderItem)}
+                </div>
+              )
+            })}
             {visibleAdmin.length > 0 && (
-              <div className="pt-2">
+              <div className="mt-2.5 border-t border-sidebar-border pt-2">
                 <button
                   type="button"
                   onClick={() => setAdminOpen((o) => !o)}
@@ -262,7 +289,7 @@ export function Sidebar() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-sidebar-foreground">{user.full_name}</p>
-                  <p className="truncate text-[11px] text-sidebar-foreground/60">
+                  <p className="truncate text-xs text-sidebar-foreground/60">
                     {user.roles.map((r) => r.name).join(", ") || user.email}
                   </p>
                 </div>
