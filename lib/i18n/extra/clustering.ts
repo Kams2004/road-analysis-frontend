@@ -127,7 +127,7 @@ export const en: Record<string, string> = {
 }
 
 export const fr: Record<string, string> = {
-  "cl.nav": "Configuration du clustering",
+  "cl.nav": "Paramètres des clusters",
   "cl.title": "Configuration du clustering",
   "cl.subtitle": "Une seule configuration de regroupement pour toutes les détections IA et tous les signalements — rayons en agglomération et hors agglomération, appliqués automatiquement selon la position.",
   "set.page.clustering": "Configuration du clustering",
@@ -249,7 +249,7 @@ export const fr: Record<string, string> = {
 }
 
 export const es: Record<string, string> = {
-  "cl.nav": "Configuración de agrupación",
+  "cl.nav": "Ajustes de clústeres",
   "cl.title": "Configuración de agrupación",
   "cl.subtitle": "Una sola configuración de agrupación para todas las detecciones de IA y los reportes de la comunidad — radios urbanos y fuera de aglomeración, aplicados automáticamente según la ubicación.",
   "set.page.clustering": "Configuración de agrupación",
