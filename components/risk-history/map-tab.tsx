@@ -48,6 +48,7 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
   const select = (id: string) => setFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }))
   const typeLabel = (tp: string) => t(`dash.hist.type.${tp}`)
   const size = risk?.overview.cell_size_m ?? 150
+  const points = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: n < 10 ? 1 : 0 })
 
   const cells = useMemo<MapCell[]>(() => {
     if (layer === "risk") {
@@ -57,7 +58,7 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
           id: c.grid_cell_id, lat: c.center_latitude, lon: c.center_longitude, sizeM: size,
           color: low ? "#64748b" : riskColor(c.historical_risk_score),
           fillOpacity: low ? 0.15 : 0.5, dashed: low, weight: low ? 1.5 : 1,
-          tooltip: `<b>${c.place ?? c.road_name ?? c.grid_cell_id}</b><br/>${t("dash.hist.col.score")}: ${Math.round(c.historical_risk_score * 100)} % · ${t("dash.hist.col.events")}: ${c.total_events}<br/>${t("hist.m4.coverage")}: ${t(`hist.m4.cov.${c.coverage}`)}`,
+          tooltip: `<b>${c.place ?? c.road_name ?? c.grid_cell_id}</b><br/>${t("dash.hist.col.score")}: ${Math.round(c.historical_risk_score * 100)} %${c.risk_points != null ? ` (${t("rh.list.points", { n: points(c.risk_points) })})` : ""} · ${t("dash.hist.col.events")}: ${c.total_events}<br/>${t("hist.m4.coverage")}: ${t(`hist.m4.cov.${c.coverage}`)}`,
         }
       })
     }
@@ -73,7 +74,8 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
         tooltip: `<b>${t("xp.map.events", { n: c.count })}</b>${high}<br/>${parts.join("<br/>")}`,
       }
     })
-  }, [layer, risk, xp, size, t])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layer, risk, xp, size, t, locale])
 
   const circles = useMemo<MapCircle[]>(() => (layer !== "xp" || !xp) ? [] : xp.zones.items.map((z) => ({
     id: `zone:${z.cell_id}`, lat: z.latitude, lon: z.longitude, radiusM: z.radius_m * 1.3,
@@ -114,6 +116,9 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
                   <span className="inline-block h-3 w-3 rounded-sm border border-dashed border-slate-500 bg-slate-500/20" />
                   {t("hist.m4.lowCoverageLegend")}
                 </span>
+                <p className="basis-full leading-snug">
+                  {t("rh.legend.scoreNote", { days: risk?.overview.half_life_days ?? 90, sat: risk?.overview.saturation_weight ?? 20 })}
+                </p>
               </>
             ) : (
               <Swatches label={t("rh.legend.density")}
@@ -147,7 +152,12 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
                             )}
                           </p>
                         </div>
-                        <ScorePill score={z.historical_risk_score} />
+                        <div className="flex shrink-0 flex-col items-end gap-0.5">
+                          <ScorePill score={z.historical_risk_score} />
+                          {z.risk_points != null && (
+                            <span className="text-xs tabular-nums text-muted-foreground">{t("rh.list.points", { n: points(z.risk_points) })}</span>
+                          )}
+                        </div>
                       </div>
                     </li>
                   )

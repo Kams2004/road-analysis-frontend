@@ -211,6 +211,8 @@ export interface HistCell {
   earliest_event_at: string | null
   latest_event_at: string | null
   historical_risk_score: number
+  /** What the score is made of, not capped (type × severity × age of each event): ranks the cells at 100 %. */
+  risk_points?: number
   road_name: string | null
   /** Place name (reverse geocoding; null until looked up). */
   place?: string | null
@@ -232,6 +234,9 @@ export interface HistOverview {
   cell_size_m: number
   saturation_weight: number
   weights: Record<string, number>
+  severity_multipliers?: Record<string, number>
+  /** An event counts half as much every this many days. */
+  half_life_days?: number
 }
 
 export interface HistTrendPoint { bucket: string; events: number; risk_points: number; accidents: number; cells: number }

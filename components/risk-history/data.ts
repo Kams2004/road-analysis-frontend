@@ -43,11 +43,11 @@ export function useRiskData(filters: PatternFilters, enabled: boolean): Loaded<R
   }, enabled, [filters])
 }
 
-export function useXpData(filters: PatternFilters, enabled: boolean, reload: number): Loaded<XpData> {
+export function useXpData(filters: PatternFilters, enabled: boolean): Loaded<XpData> {
   return useLoad(async () => {
     const [overview, breakdowns, heat, trends, zones] = await Promise.all([
       getOverview(filters), getBreakdowns(filters), getHeatmap(filters), getTrends(filters), getZones(filters),
     ])
     return { overview, breakdowns, heat, trends, zones }
-  }, enabled, [filters, reload])
+  }, enabled, [filters])
 }

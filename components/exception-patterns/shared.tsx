@@ -47,22 +47,24 @@ export function useDates() {
 }
 
 /** Up to which day the daily event files are all imported, and the missing days — a missing file
- *  must not read as a day without incidents. Nothing when no event source exists. */
-export function DataCompleteness() {
+ *  must not read as a day without incidents. Nothing when no event source exists; with
+ *  `problemsOnly`, nothing either while every source is complete. */
+export function DataCompleteness({ problemsOnly = false, className }: { problemsOnly?: boolean; className?: string }) {
   const { t, locale } = useI18n()
   const [list, setList] = useState<DataStatus[]>([])
   useEffect(() => { getDataStatus().then(setList).catch(() => setList([])) }, [])
-  if (!list.length) return null
+  const shown = problemsOnly ? list.filter((s) => s.missing.length + s.failed.length > 0) : list
+  if (!shown.length) return null
   const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale, { day: "2-digit", month: "short", timeZone: "UTC" })
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-      {list.map((s) => {
+    <div className={cn("flex flex-wrap gap-x-4 gap-y-1 text-xs", className)}>
+      {shown.map((s) => {
         const late = [...s.missing, ...s.failed].sort()
         return (
           <span key={s.name} className={cn("inline-flex items-center gap-1.5", late.length ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground")}>
             {late.length ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
             <span>
-              {list.length > 1 && <span className="font-medium">{s.name}: </span>}
+              {(list.length > 1 || problemsOnly) && <span className="font-medium">{s.name}: </span>}
               {s.complete_until ? t("xp.data.completeUntil", { day: day(s.complete_until) }) : t("xp.data.none")}
               {late.length > 0 && ` — ${t("xp.data.missing", { days: late.slice(-3).map(day).join(", ") + (late.length > 3 ? " …" : "") })}`}
             </span>

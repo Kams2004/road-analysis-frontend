@@ -2,11 +2,10 @@
 
 /**
  * Risk history & trends — one screen for what used to be two (Historical risk, Module 4, and
- * Exception patterns, Module 9): both read the same store of driving events. Four tabs:
+ * Exception patterns, Module 9): both read the same store of driving events. Three tabs:
  *   Map     where — the risk score of each grid cell, or where the exceptions concentrate
  *   Trends  what and when — over time, weekday × hour, by type, severity and one breakdown
  *   Route   the historical risk along a planned route
- *   Data    how far the data goes and how the figures are computed
  * The two rights stay separate: `historical` opens the risk scores and the route, `driver_behaviour`
  * the exception statistics; a user with one of them sees that half only. Anonymous throughout.
  * The tab, the map layer and a place filter live in the address (?tab=&layer=&lat=&lon=&r=&name=).
@@ -21,19 +20,18 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { LatLon } from "@/components/analytics-cell-map"
 import {
-  CountryPicker, PeriodPicker, PlaceChip, SeverityPicker, SourcePicker, placeFromParams, useDates,
+  CountryPicker, DataCompleteness, PeriodPicker, PlaceChip, SeverityPicker, SourcePicker, placeFromParams, useDates,
 } from "@/components/exception-patterns/shared"
 import { useRiskData, useXpData } from "@/components/risk-history/data"
 import { MapTab, type Layer, type PlaceTarget } from "@/components/risk-history/map-tab"
 import { TrendsTab } from "@/components/risk-history/trends-tab"
 import { RouteTab } from "@/components/risk-history/route-tab"
-import { DataTab } from "@/components/risk-history/data-tab"
 import { typeColor } from "@/components/risk-history/parts"
 import { EXCEPTION_TYPES, type ExceptionType, type PatternFilters, type Period, type Severity } from "@/lib/exception-patterns-api"
 import { useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-type Tab = "map" | "trends" | "route" | "data"
+type Tab = "map" | "trends" | "route"
 
 export default function HistoricalPage() {
   return (
@@ -59,7 +57,7 @@ function RiskHistory() {
   const { date } = useDates()
   const canRisk = can("historical"), canXp = can("driver_behaviour")
 
-  const tabs = useMemo<Tab[]>(() => ["map", "trends", ...(canRisk ? ["route" as const] : []), "data"], [canRisk])
+  const tabs = useMemo<Tab[]>(() => ["map", "trends", ...(canRisk ? ["route" as const] : [])], [canRisk])
   const layers = useMemo<Layer[]>(() => [...(canRisk ? ["risk" as const] : []), ...(canXp ? ["xp" as const] : [])], [canRisk, canXp])
   const tab = tabs.find((x) => x === sp.get("tab")) ?? "map"
   const layer = layers.find((x) => x === sp.get("layer")) ?? layers[0] ?? "risk"
@@ -78,7 +76,6 @@ function RiskHistory() {
   const [source, setSource] = useState(sp.get("source") ?? "")
   const [severity, setSeverity] = useState<Severity | "">("")
   const [types, setTypes] = useState<ExceptionType[]>(() => parseTypes(sp.get("types")))
-  const [reload, setReload] = useState(0)
 
   // ?lat=…&lon=…&r=… — every figure of the Map and Trends tabs is limited to that place.
   const place = useMemo(() => placeFromParams(sp), [sp])
@@ -93,9 +90,9 @@ function RiskHistory() {
 
   // Which half the tab on screen needs: the other one is not asked for until it is shown.
   const xpView = canXp && (tab === "trends" || (tab === "map" && layer === "xp"))
-  const riskView = canRisk && (tab === "data" || (tab === "map" && layer === "risk") || (tab === "trends" && !canXp))
+  const riskView = canRisk && ((tab === "map" && layer === "risk") || (tab === "trends" && !canXp))
   const risk = useRiskData(riskFilters, riskView)
-  const xp = useXpData(xpFilters, xpView, reload)
+  const xp = useXpData(xpFilters, xpView)
 
   const filtered = tab === "map" || tab === "trends"
   const loading = (riskView && risk.loading) || (xpView && xp.loading)
@@ -169,6 +166,8 @@ function RiskHistory() {
                 })}
               </div>
             )}
+            {/* a day whose file is missing must not read as a day without incidents: said only when it happens */}
+            {canXp && <DataCompleteness problemsOnly className="mt-3" />}
             {(place || xo || error) && (
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {place && <PlaceChip place={place} name={sp.get("name")} onClear={() => setParams({ lat: null, lon: null, r: null, name: null })} />}
@@ -198,9 +197,6 @@ function RiskHistory() {
           <TrendsTab xp={xp.data} risk={risk.data} canXp={canXp} types={types} onOnlyType={onlyType} />
         </TabsContent>
         {canRisk && <TabsContent value="route"><RouteTab /></TabsContent>}
-        <TabsContent value="data">
-          <DataTab canRisk={canRisk} canXp={canXp} overview={risk.data?.overview ?? null} onSaved={() => setReload((n) => n + 1)} />
-        </TabsContent>
       </Tabs>
     </>
   )
