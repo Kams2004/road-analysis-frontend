@@ -180,7 +180,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
   }
   const card = (g: Group, body: React.ReactNode) => (
     <GroupCard key={g.id} id={`pv-${g.id}`} icon={g.icon} tone={g.tone}
-      title={<>{t(`set.pv.g.${g.id}`)}{g.rule && <span className="ml-2 text-[10px] font-normal text-muted-foreground">{t("set.pv.rule", { n: g.rule })}</span>}</>}
+      title={<>{t(`set.pv.g.${g.id}`)}{g.rule && <span className="ml-2 text-[11px] font-normal text-muted-foreground">{t("set.pv.rule", { n: g.rule })}</span>}</>}
       description={t(`set.pv.g.${g.id}.desc`)} defaultOpen={g.open ?? false}
       onReset={() => resetGroup(g)} isDefault={g.keys.every((k) => same(d[k], D[k]))}
       changedCount={g.keys.filter((k) => changed.includes(k)).length} hasError={groupErr(g)} readOnly={readOnly}>
@@ -229,7 +229,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
                   <div key={i} className="space-y-1">
                     <div className="flex flex-wrap items-end gap-2">
                       {(["x1", "y1", "x2", "y2"] as const).map((lbl, j) => (
-                        <label key={lbl} className="space-y-0.5 text-[10px] text-muted-foreground">
+                        <label key={lbl} className="space-y-0.5 text-[11px] text-muted-foreground">
                           <span className="block font-mono">{lbl}</span>
                           <Input type="number" step={0.01} min={0} max={1} className="h-8 w-20" disabled={readOnly}
                             value={Number.isFinite(r[j]) ? r[j] : ""} aria-label={`${t("set.pv.mask_regions")} ${i + 1} ${lbl}`}
@@ -256,7 +256,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
                     <Plus className="h-3.5 w-3.5" />{t("set.pv.addMask")}
                   </Button>
                 )}
-                <p className="text-[11px] text-muted-foreground">{t("set.default")} <span className="font-mono">[[0, 0, 1, 0.235]]</span></p>
+                <p className="text-xs text-muted-foreground">{t("set.default")} <span className="font-mono">[[0, 0, 1, 0.235]]</span></p>
               </div>
             </FieldBlock>
           </div>
@@ -287,7 +287,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
           <div className="space-y-3 rounded-lg border p-3">
             <div>
               <p className="text-sm font-medium">{t("set.pv.fallbackTitle")}</p>
-              <p className="text-[11px] text-muted-foreground">{t("set.pv.fallbackHint")}</p>
+              <p className="text-xs text-muted-foreground">{t("set.pv.fallbackHint")}</p>
             </div>
             <div className={grid}>
               {num("fallback_min_lateral_drift")}{num("fallback_edge_margin")}{num("fallback_max_growth_rate")}
@@ -356,7 +356,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
           <div className="space-y-3 rounded-lg border p-3">
             <div>
               <p className="text-sm font-medium">{t("set.pv.camera_profiles")}</p>
-              <p className="text-[11px] text-muted-foreground">{t("set.pv.camera_profiles.help")}</p>
+              <p className="text-xs text-muted-foreground">{t("set.pv.camera_profiles.help")}</p>
             </div>
             {err("camera_profiles") && <p className="text-xs text-destructive">{err("camera_profiles")}</p>}
             {Object.keys(profiles).length === 0 && <p className="text-xs text-muted-foreground">{t("set.pv.noProfiles")}</p>}
@@ -367,7 +367,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
                       <Badge variant="outline" className="font-mono">{id}</Badge>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {t("set.pv.profileOverrides", { n: Object.values(o).filter((v) => v != null).length })}
                       </span>
                     </span>
@@ -435,7 +435,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
             {num("auto_accept_score")}
             {num("auto_reject_score")}
           </div>
-          <p className="text-[11px] text-muted-foreground">{t("set.pv.scoreOverrideNote")}</p>
+          <p className="text-xs text-muted-foreground">{t("set.pv.scoreOverrideNote")}</p>
         </>
       ))}
 
@@ -445,7 +445,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
             <div className="grid gap-3 sm:grid-cols-3">
               {PV_SUBTYPES.map((s) => (
                 <div key={s} className="space-y-1">
-                  <p className="text-[11px] text-muted-foreground">{t(`pv.subtype.${s}`)}</p>
+                  <p className="text-xs text-muted-foreground">{t(`pv.subtype.${s}`)}</p>
                   <Select value={d.severity_by_subtype?.[s] ?? D.severity_by_subtype[s]} disabled={readOnly}
                     onValueChange={(v) => set("severity_by_subtype", { ...d.severity_by_subtype, [s]: v })}>
                     <SelectTrigger className="h-8 w-full" aria-label={t(`pv.subtype.${s}`)}><SelectValue /></SelectTrigger>
@@ -453,7 +453,7 @@ export function ParkedVehicleSettingsForm({ readOnly }: { readOnly: boolean }) {
                       {SEVERITY_LEVELS.map((l) => <SelectItem key={l} value={l}>{t(`pv.severity.${l}`)}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  <p className="text-[11px] text-muted-foreground">{t("set.default")} {t(`pv.severity.${D.severity_by_subtype[s]}`)}</p>
+                  <p className="text-xs text-muted-foreground">{t("set.default")} {t(`pv.severity.${D.severity_by_subtype[s]}`)}</p>
                 </div>
               ))}
             </div>

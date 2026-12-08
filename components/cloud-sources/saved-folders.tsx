@@ -66,7 +66,7 @@ export function SavedFoldersMenu({ connection, trail, canEdit, onOpen, onChanged
         <DropdownMenuTrigger asChild>
           <Button type="button" variant="outline" size="sm" className="gap-1.5">
             <Bookmark className="h-4 w-4" />{t("cs.saved.title")}
-            {saved.length > 0 && <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums">{saved.length}</span>}
+            {saved.length > 0 && <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">{saved.length}</span>}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-80">
@@ -78,7 +78,7 @@ export function SavedFoldersMenu({ connection, trail, canEdit, onOpen, onChanged
               <Folder className="h-4 w-4 shrink-0 text-amber-500" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{f.name}</span>
-                <span className="block truncate text-[11px] text-muted-foreground">
+                <span className="block truncate text-xs text-muted-foreground">
                   {f.breadcrumbs.map((b) => b.name).join(" › ")}
                 </span>
               </span>
@@ -174,7 +174,7 @@ function ManageDialog({ open, onOpenChange, connection, onChanged }: {
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="truncate text-[11px] text-muted-foreground" title={f.link ?? undefined}>
+              <p className="truncate text-xs text-muted-foreground" title={f.link ?? undefined}>
                 {f.breadcrumbs.map((b) => b.name).join(" › ")}
               </p>
               {relink?.index === i && (

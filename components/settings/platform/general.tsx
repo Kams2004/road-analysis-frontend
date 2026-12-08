@@ -13,7 +13,7 @@ import { useT } from "@/lib/i18n"
 export function PlatformGeneralCards() {
   const t = useT()
   const badge = (
-    <Badge variant="outline" className="gap-1 text-[10px]">
+    <Badge variant="outline" className="gap-1 text-[11px]">
       <Clock className="h-3 w-3" />
       {t("set.inDev")}
     </Badge>

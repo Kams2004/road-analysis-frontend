@@ -81,7 +81,7 @@ export function ProfilesPanel({ config, readOnly, onSaved }: {
         <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
           <div className="min-w-0">
             <Label className="text-xs font-semibold">{t("cl.defaultRadius")}</Label>
-            <p className="text-[11px] text-muted-foreground">{t("cl.defaultRadiusHint")}</p>
+            <p className="text-xs text-muted-foreground">{t("cl.defaultRadiusHint")}</p>
           </div>
           <div className="flex items-center gap-1">
             <Input type="number" min={min} max={max} value={p.def} disabled={readOnly}
@@ -101,7 +101,7 @@ export function ProfilesPanel({ config, readOnly, onSaved }: {
             <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
             {t("cl.signalements")}
             {Object.values(p.sigs).filter((v) => v.trim()).length > 0 && (
-              <Badge variant="secondary" className="ml-1 h-4 px-1.5 text-[10px]">
+              <Badge variant="secondary" className="ml-1 h-4 px-1.5 text-[11px]">
                 {Object.values(p.sigs).filter((v) => v.trim()).length}
               </Badge>
             )}
@@ -131,7 +131,7 @@ export function ProfilesPanel({ config, readOnly, onSaved }: {
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <Label className="text-xs">{t("cl.unzoned")}</Label>
-            <p className="text-[11px] text-muted-foreground">{t("cl.unzonedHint")}</p>
+            <p className="text-xs text-muted-foreground">{t("cl.unzonedHint")}</p>
           </div>
           <Select value={draft.unzoned} onValueChange={(v) => setDraft((d) => ({ ...d, unzoned: v as Environment }))} disabled={readOnly}>
             <SelectTrigger className="h-8 w-40 text-xs"><SelectValue /></SelectTrigger>
@@ -144,7 +144,7 @@ export function ProfilesPanel({ config, readOnly, onSaved }: {
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <Label className="text-xs">{t("cl.merge")}</Label>
-            <p className="text-[11px] text-muted-foreground">{t("cl.mergeHint")}</p>
+            <p className="text-xs text-muted-foreground">{t("cl.mergeHint")}</p>
           </div>
           <Switch checked={draft.merge} onCheckedChange={(merge) => setDraft((d) => ({ ...d, merge }))} disabled={readOnly} />
         </div>
@@ -160,7 +160,7 @@ export function ProfilesPanel({ config, readOnly, onSaved }: {
 
       {!readOnly && (
         <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t bg-card py-2">
-          {dirty ? <Badge variant="outline" className="border-warning/40 bg-warning/10 text-[11px] text-warning">{t("cl.unsaved")}</Badge> : <span />}
+          {dirty ? <Badge variant="outline" className="border-warning/40 bg-warning/10 text-xs text-warning">{t("cl.unsaved")}</Badge> : <span />}
           <div className="flex gap-2">
             {dirty && <Button size="sm" variant="ghost" onClick={() => setDraft(toDraftAll(config))}>{t("cl.discard")}</Button>}
             <Button size="sm" onClick={save} disabled={!dirty || invalid || saving}>

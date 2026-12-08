@@ -46,7 +46,7 @@ export function FramePreview({ masks = [], hood, camera, className, labels }: {
         )}
       </svg>
       {labels && (
-        <figcaption className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted-foreground">
+        <figcaption className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
           {labels.mask && <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-red-500/60" />{labels.mask}</span>}
           {labels.hood && <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-slate-700/70" />{labels.hood}</span>}
           {labels.horizon && <span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-amber-500" />{labels.horizon}</span>}

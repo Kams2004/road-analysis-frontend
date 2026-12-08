@@ -205,7 +205,7 @@ function ZoomableImageInner({
             </button>
           ))}
         </div>
-        <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] tabular-nums text-white">
+        <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[11px] tabular-nums text-white">
           ×{zoom.toFixed(1)}
         </span>
       </div>

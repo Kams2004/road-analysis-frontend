@@ -66,7 +66,7 @@ export function SettingsShell({ title, description, actions, readOnlyNotice = tr
                   </Link>
                   {SETTINGS_MODULES.map((m) => (
                     <div key={m.id} className="space-y-0.5">
-                      <p className="px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t(m.labelKey)}</p>
+                      <p className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t(m.labelKey)}</p>
                       {m.pages.map((p) => {
                         const active = p.href === pathname
                         const Icon = p.icon

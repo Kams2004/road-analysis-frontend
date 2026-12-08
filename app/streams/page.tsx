@@ -273,14 +273,14 @@ export default function StreamsPage() {
                             </div>
                             <div className="min-w-0">
                               <p className="max-w-[220px] truncate font-medium leading-tight" title={s.name}>{s.name}</p>
-                              <p className="max-w-[220px] truncate font-mono text-[11px] leading-tight text-muted-foreground" title={s.url}>{s.url}</p>
+                              <p className="max-w-[220px] truncate font-mono text-xs leading-tight text-muted-foreground" title={s.url}>{s.url}</p>
                               {s.last_error && (
-                                <p className="flex max-w-[260px] items-center gap-1 truncate text-[11px] text-destructive" title={s.last_error}>
+                                <p className="flex max-w-[260px] items-center gap-1 truncate text-xs text-destructive" title={s.last_error}>
                                   <AlertTriangle className="h-3 w-3 shrink-0" />{s.last_error}
                                 </p>
                               )}
                               {test && (
-                                <p className={cn("flex max-w-[260px] items-center gap-1 truncate text-[11px]", test.ok ? "text-success" : "text-destructive")}>
+                                <p className={cn("flex max-w-[260px] items-center gap-1 truncate text-xs", test.ok ? "text-success" : "text-destructive")}>
                                   {test.ok ? <CheckCircle2 className="h-3 w-3 shrink-0" /> : <XCircle className="h-3 w-3 shrink-0" />}
                                   {test.ok
                                     ? t(`${SCOPE}.testOkRes`, { res: test.resolution || (test.width && test.height ? `${test.width}×${test.height}` : "?") })
@@ -303,7 +303,7 @@ export default function StreamsPage() {
                             {models.length === 0
                               ? <span className="text-xs text-muted-foreground">{t(`${SCOPE}.allModels`)}</span>
                               : models.map((m) => (
-                                <Badge key={m} variant="secondary" className="px-1.5 text-[10px]">
+                                <Badge key={m} variant="secondary" className="px-1.5 text-[11px]">
                                   {t(`ops.models.${m}`) === `ops.models.${m}` ? m : t(`ops.models.${m}`)}
                                 </Badge>
                               ))}

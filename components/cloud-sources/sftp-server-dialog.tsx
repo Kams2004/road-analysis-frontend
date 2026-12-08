@@ -51,7 +51,7 @@ export function SftpServerForm({ value, onChange, idPrefix = "sftp", saved }: {
               <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", id === "events" ? "text-violet-600" : "text-blue-600")} />
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{t(`${S}.purpose.${id}`)}</span>
-                <span className="block text-[11px] leading-snug text-muted-foreground">{t(`${S}.purpose.${id}Short`)}</span>
+                <span className="block text-xs leading-snug text-muted-foreground">{t(`${S}.purpose.${id}Short`)}</span>
               </span>
             </button>
           ))}
@@ -77,7 +77,7 @@ export function SftpServerForm({ value, onChange, idPrefix = "sftp", saved }: {
         <Label htmlFor={`${idPrefix}-base`}>{t(`${S}.sftp.basePath`)}</Label>
         <Input id={`${idPrefix}-base`} value={value.base_path} onChange={set("base_path")} className="font-mono text-xs"
           placeholder={value.purpose === "events" ? "/upload" : "/home/Ymane-New/ft_violations"} spellCheck={false} maxLength={1024} />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t(value.purpose === "events" ? `${S}.purpose.basePathHint` : `${S}.sftp.basePathHint`)}
         </p>
       </div>
@@ -94,7 +94,7 @@ export function SftpServerForm({ value, onChange, idPrefix = "sftp", saved }: {
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
-        <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/[0.07] px-2.5 py-2 text-[11px] text-emerald-800 dark:text-emerald-300">
+        <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/[0.07] px-2.5 py-2 text-xs text-emerald-800 dark:text-emerald-300">
           <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             {t(`${S}.sftp.passwordHint`)}

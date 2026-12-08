@@ -211,13 +211,13 @@ function ModelCardView({ slot, models }: { slot: ModelSlot; models: ModelsOut })
     <SectionCard icon={slot.role === "classifier" ? ShieldCheck : ScanSearch} tone={slot.role === "classifier" ? "purple" : "blue"}
       title={<>{t(`ai.slot.${slot.key}`)}{card && <span className="ml-2 font-mono text-xs text-muted-foreground">{card.name}:{card.version}</span>}</>}
       badge={<>
-        <Badge variant="outline" className="text-[10px]">{t(`ai.role.${slot.role}`)}</Badge>
+        <Badge variant="outline" className="text-[11px]">{t(`ai.role.${slot.role}`)}</Badge>
         {slot.pipeline && (
-          <Badge variant="secondary" className="text-[10px]">{t(`ai.pipeline.${slot.pipeline}`)}</Badge>
+          <Badge variant="secondary" className="text-[11px]">{t(`ai.pipeline.${slot.pipeline}`)}</Badge>
         )}
         {slot.present
-          ? <Badge className="gap-1 bg-success/20 text-success hover:bg-success/20 text-[10px]"><CheckCircle2 className="h-3 w-3" />{t("ai.models.loaded")}</Badge>
-          : <Badge variant="outline" className="gap-1 text-[10px] text-muted-foreground"><XCircle className="h-3 w-3" />{t("ai.models.missing")}</Badge>}
+          ? <Badge className="gap-1 bg-success/20 text-success hover:bg-success/20 text-[11px]"><CheckCircle2 className="h-3 w-3" />{t("ai.models.loaded")}</Badge>
+          : <Badge variant="outline" className="gap-1 text-[11px] text-muted-foreground"><XCircle className="h-3 w-3" />{t("ai.models.missing")}</Badge>}
       </>}
       description={<span className="font-mono">{slot.version ?? slot.path ?? "—"}</span>}>
       {!slot.present ? (
@@ -245,8 +245,8 @@ function ModelCardView({ slot, models }: { slot: ModelSlot; models: ModelsOut })
             <dt className="text-muted-foreground">SHA-256</dt>
             <dd className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs">{slot.sha256?.slice(0, 16)}…</span>
-              {slot.sha256_matches_card === true && <Badge className="bg-success/20 text-success hover:bg-success/20 text-[10px]">{t("ai.card.shaOk")}</Badge>}
-              {slot.sha256_matches_card === false && <Badge variant="destructive" className="text-[10px]">{t("ai.card.shaMismatch")}</Badge>}
+              {slot.sha256_matches_card === true && <Badge className="bg-success/20 text-success hover:bg-success/20 text-[11px]">{t("ai.card.shaOk")}</Badge>}
+              {slot.sha256_matches_card === false && <Badge variant="destructive" className="text-[11px]">{t("ai.card.shaMismatch")}</Badge>}
             </dd>
           </dl>
 
@@ -343,7 +343,7 @@ function PerClassTable({ slot, eff }: { slot: ModelSlot; eff: EffectiveThreshold
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b)
     })
   const effCell = (v: EffectiveValue | undefined) => v == null || v.value == null ? "—" : (
-    <span>{fmtMetric(v.value)} <span className="text-[10px] text-muted-foreground">· {v.source ? t(`ai.src.${v.source}`) : t("ai.src.none")}</span></span>
+    <span>{fmtMetric(v.value)} <span className="text-[11px] text-muted-foreground">· {v.source ? t(`ai.src.${v.source}`) : t("ai.src.none")}</span></span>
   )
   return (
     <div className="space-y-1">
@@ -368,7 +368,7 @@ function PerClassTable({ slot, eff }: { slot: ModelSlot; eff: EffectiveThreshold
                 <TableRow key={code}>
                   <TableCell className="text-xs">
                     <div className="font-medium">{signLabel(code, lang)}</div>
-                    <div className="font-mono text-[10px] text-muted-foreground">{code}</div>
+                    <div className="font-mono text-[11px] text-muted-foreground">{code}</div>
                   </TableCell>
                   <TableCell className="text-right text-xs tabular-nums">{fmtMetric(cardTh[code]?.auto_accept)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums">{fmtMetric(cardTh[code]?.auto_reject)}</TableCell>

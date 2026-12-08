@@ -177,9 +177,9 @@ export function ZonesPanel({
         )}
         {drawingActive && (
           <div className="space-y-2 rounded-md border border-violet-500/30 bg-violet-500/5 p-2.5">
-            <p className="text-[11px] text-muted-foreground">{t("cl.draw.hint")}</p>
+            <p className="text-xs text-muted-foreground">{t("cl.draw.hint")}</p>
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-[11px]">{t("cl.draw.points", { n: pts.length })}</Badge>
+              <Badge variant="outline" className="text-xs">{t("cl.draw.points", { n: pts.length })}</Badge>
               <div className="flex gap-1">
                 <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={!pts.length}
                   onClick={() => ctl.setDrawing(pts.slice(0, -1))}><Undo2 className="mr-1 h-3.5 w-3.5" />{t("cl.draw.undo")}</Button>
@@ -227,7 +227,7 @@ export function ZonesPanel({
           </SelectContent>
         </Select>
       </div>
-      <p className="text-[11px] text-muted-foreground">{t("cl.zoneCount", { n: zones.length })}</p>
+      <p className="text-xs text-muted-foreground">{t("cl.zoneCount", { n: zones.length })}</p>
       {zones.length === 0 ? (
         <p className="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">{t("cl.noZones")}</p>
       ) : filtered.length === 0 ? (
@@ -249,13 +249,13 @@ export function ZonesPanel({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1">
                     <span className="truncate text-sm font-medium">{z.name}</span>
-                    <Badge variant="outline" className="h-4 px-1 text-[10px]">{t(`cl.kind.${z.kind}`)}</Badge>
-                    <Badge variant="outline" className={`h-4 px-1 text-[10px] ${z.environment === "urban" ? "border-blue-500/40 text-blue-600" : "border-orange-500/40 text-orange-600"}`}>
+                    <Badge variant="outline" className="h-4 px-1 text-[11px]">{t(`cl.kind.${z.kind}`)}</Badge>
+                    <Badge variant="outline" className={`h-4 px-1 text-[11px] ${z.environment === "urban" ? "border-blue-500/40 text-blue-600" : "border-orange-500/40 text-orange-600"}`}>
                       {t(`cl.env.${z.environment}`)}
                     </Badge>
-                    {!z.is_active && <Badge variant="secondary" className="h-4 px-1 text-[10px]">{t("cl.inactive")}</Badge>}
+                    {!z.is_active && <Badge variant="secondary" className="h-4 px-1 text-[11px]">{t("cl.inactive")}</Badge>}
                   </div>
-                  <p className="truncate text-[11px] text-muted-foreground">{summary(z)}</p>
+                  <p className="truncate text-xs text-muted-foreground">{summary(z)}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
                   <Switch checked={z.is_active} disabled={readOnly} onCheckedChange={(v) => toggleActive(z, v)}
@@ -300,7 +300,7 @@ function FlowHeader({ title, sub, hint, onBack }: { title: string; sub?: string;
         <h3 className="text-sm font-semibold">{title}</h3>
         {sub && <span className="truncate text-xs text-muted-foreground">— {sub}</span>}
       </div>
-      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   )
 }
@@ -386,11 +386,11 @@ function AggloFlow({ config, ctl, onBack, onSaved, saving, setSaving }: FlowProp
                     <MapPinned className="h-3.5 w-3.5 shrink-0 text-blue-600" />
                     <span className="truncate text-sm font-medium">{c.name}</span>
                   </div>
-                  <p className="line-clamp-2 text-[11px] text-muted-foreground">{c.display_name}</p>
+                  <p className="line-clamp-2 text-xs text-muted-foreground">{c.display_name}</p>
                   <div className="mt-0.5 flex flex-wrap gap-1">
-                    <Badge variant="outline" className="h-4 px-1 text-[10px]">{[c.class, c.type].filter(Boolean).join(" · ")}</Badge>
-                    <Badge variant="outline" className="h-4 px-1 text-[10px]">{t("cl.agglo.area", { a: c.area_km2.toLocaleString() })}</Badge>
-                    {c.approximate && <Badge variant="secondary" className="h-4 px-1 text-[10px]">{t("cl.agglo.approx")}</Badge>}
+                    <Badge variant="outline" className="h-4 px-1 text-[11px]">{[c.class, c.type].filter(Boolean).join(" · ")}</Badge>
+                    <Badge variant="outline" className="h-4 px-1 text-[11px]">{t("cl.agglo.area", { a: c.area_km2.toLocaleString() })}</Badge>
+                    {c.approximate && <Badge variant="secondary" className="h-4 px-1 text-[11px]">{t("cl.agglo.approx")}</Badge>}
                   </div>
                 </li>
               ))}
@@ -402,7 +402,7 @@ function AggloFlow({ config, ctl, onBack, onSaved, saving, setSaving }: FlowProp
           <div className="flex items-start justify-between gap-2 rounded-md border border-blue-500/30 bg-blue-500/5 px-2.5 py-2">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{picked.name}</p>
-              <p className="line-clamp-2 text-[11px] text-muted-foreground">{picked.display_name}</p>
+              <p className="line-clamp-2 text-xs text-muted-foreground">{picked.display_name}</p>
             </div>
             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => { setPicked(null); ctl.setPreview(null) }}>
               <X className="h-3.5 w-3.5" />
@@ -491,7 +491,7 @@ function RoadFlow({ config, ctl, onBack, onSaved, saving, setSaving }: FlowProps
       <div className="flex items-center justify-between gap-2">
         <div>
           <Label className="text-xs">{t("cl.road.width")}</Label>
-          <p className="text-[11px] text-muted-foreground">{t("cl.road.widthHint")}</p>
+          <p className="text-xs text-muted-foreground">{t("cl.road.widthHint")}</p>
         </div>
         <div className="flex items-center gap-1">
           <Input type="number" min={20} max={5000} value={width} onChange={(e) => setWidth(e.target.value)}

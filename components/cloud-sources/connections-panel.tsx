@@ -199,7 +199,7 @@ export function ConnectionsPanel({ connections, providers, selectedId, onSelect,
                         )}
                         <p className="truncate text-sm font-semibold">{c.name}</p>
                         {isEvents && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/12 px-1.5 py-0.5 text-[10px] font-medium text-violet-700 ring-1 ring-inset ring-violet-500/30 dark:text-violet-300"
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/12 px-1.5 py-0.5 text-[11px] font-medium text-violet-700 ring-1 ring-inset ring-violet-500/30 dark:text-violet-300"
                             title={t(`${S}.purpose.eventsHint`)}>
                             <FileSpreadsheet className="h-3 w-3" />{t(`${S}.purpose.badge`)}
                           </span>
@@ -294,7 +294,7 @@ export function ConnectionsPanel({ connections, providers, selectedId, onSelect,
                     </div>
 
                     {isSftp && c.sftp && (
-                      <dl className="mt-2.5 space-y-1 text-[11px]">
+                      <dl className="mt-2.5 space-y-1 text-xs">
                         <div className="flex min-w-0 gap-2">
                           <dt className="shrink-0 text-muted-foreground">{t(`${S}.sftp.baseFolder`)}</dt>
                           <dd className="min-w-0 truncate font-mono font-medium" title={c.sftp.base_path ?? undefined}>
@@ -323,17 +323,17 @@ export function ConnectionsPanel({ connections, providers, selectedId, onSelect,
 
                     {isSftp && c.enabled && (canAdd || canEdit) && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
-                        <Button size="sm" variant={link === "connected" ? "outline" : "default"} className="h-7 gap-1 px-2 text-[11px]"
+                        <Button size="sm" variant={link === "connected" ? "outline" : "default"} className="h-7 gap-1 px-2 text-xs"
                           onClick={() => sftpConnect(c)} disabled={busy[c.id]}>
                           <PlugZap className="h-3.5 w-3.5" />{link === "connected" ? t(`${S}.sftp.reconnect`) : t(`${S}.sftp.connect`)}
                         </Button>
                         {link === "connected" && (
-                          <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-[11px]" onClick={() => sftpDisconnect(c)} disabled={busy[c.id]}>
+                          <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => sftpDisconnect(c)} disabled={busy[c.id]}>
                             <Unplug className="h-3.5 w-3.5" />{t(`${S}.sftp.disconnect`)}
                           </Button>
                         )}
                         {canEdit && (
-                          <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-[11px]" onClick={() => setEditSftp(c)}>
+                          <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" onClick={() => setEditSftp(c)}>
                             <Pencil className="h-3.5 w-3.5" />{t(`${S}.sftp.edit`).replace("…", "")}
                           </Button>
                         )}
@@ -341,7 +341,7 @@ export function ConnectionsPanel({ connections, providers, selectedId, onSelect,
                     )}
 
                     {isEvents ? (
-                      <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                      <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                         <div>
                           <dt className="text-muted-foreground">{t(`${S}.events.lastDay`)}</dt>
                           <dd className="font-medium tabular-nums">{c.event_feed?.last_day ?? "—"}</dd>
@@ -371,7 +371,7 @@ export function ConnectionsPanel({ connections, providers, selectedId, onSelect,
                       </div>
                     )}
                     {!isEvents && (
-                    <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                    <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                       <div className="min-w-0">
                         <dt className="text-muted-foreground">{t(`${S}.watched`)}</dt>
                         <dd className="truncate font-medium">{c.folder_name || (c.folder_id ? c.folder_id : t(`${S}.none`))}</dd>
@@ -393,7 +393,7 @@ export function ConnectionsPanel({ connections, providers, selectedId, onSelect,
                       <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-700 dark:text-amber-400">
                         <span>{t(`${S}.pendingAuth`)}</span>
                         {canEdit && (
-                          <Button size="sm" variant="outline" className="h-6 px-2 text-[11px]"
+                          <Button size="sm" variant="outline" className="h-6 px-2 text-xs"
                             onClick={(e) => { e.stopPropagation(); reconnect(c) }}>{t(`${S}.finish`)}</Button>
                         )}
                       </div>

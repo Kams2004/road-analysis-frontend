@@ -14,7 +14,7 @@ function Row({ label, r }: { label: string; r: Resolution }) {
     <div className="flex items-center justify-between gap-2 px-2.5 py-1">
       <span className="min-w-0 truncate text-xs">{label}</span>
       <div className="flex shrink-0 items-center gap-1.5">
-        <Badge variant="outline" className={`h-4 px-1 text-[10px] ${zone ? "border-violet-500/40 text-violet-600" : ""}`}>
+        <Badge variant="outline" className={`h-4 px-1 text-[11px] ${zone ? "border-violet-500/40 text-violet-600" : ""}`}>
           {t(`cl.test.source.${r.source}`)}
         </Badge>
         <span className="w-14 text-right text-xs font-semibold tabular-nums">{r.radius_m} m</span>
@@ -40,7 +40,7 @@ export function TestPanel({ point, result, busy }: {
           <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-2.5 py-2">
             <MapPin className="h-4 w-4 shrink-0 text-red-500" />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] tabular-nums text-muted-foreground">{point.lat.toFixed(5)}, {point.lon.toFixed(5)}</p>
+              <p className="text-xs tabular-nums text-muted-foreground">{point.lat.toFixed(5)}, {point.lon.toFixed(5)}</p>
               {result && (
                 <p className="truncate text-sm font-medium">
                   {result.zone

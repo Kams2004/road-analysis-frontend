@@ -165,7 +165,7 @@ function CloudSourcesInner() {
               <TabsTrigger value="browse" className="gap-2 text-sm"><FolderOpen className="h-4 w-4" />{t(`${S}.tab.browse`)}</TabsTrigger>
               <TabsTrigger value="imports" className="gap-2 text-sm">
                 <Download className="h-4 w-4" />{t(`${S}.tab.imports`)}
-                {activeImports > 0 && <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{activeImports}</Badge>}
+                {activeImports > 0 && <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">{activeImports}</Badge>}
               </TabsTrigger>
             </TabsList>
 

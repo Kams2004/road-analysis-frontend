@@ -68,7 +68,7 @@ const SRC_TONE: Record<ResolutionSource, BadgeTone> = {
 export function ResolutionSourceBadge({ source, className }: { source: string | null | undefined; className?: string }) {
   const { srcLabel } = useHzlLabels()
   if (!source) return null
-  return <Pill tone={SRC_TONE[source as ResolutionSource] ?? "slate"} className={cn("text-[10px]", className)}>{srcLabel(source)}</Pill>
+  return <Pill tone={SRC_TONE[source as ResolutionSource] ?? "slate"} className={cn("text-[11px]", className)}>{srcLabel(source)}</Pill>
 }
 
 /** Small "recurring spot ×N" badge. */
@@ -76,7 +76,7 @@ export function RecurringBadge({ count, className }: { count?: number | null; cl
   const { t } = useM6Labels()
   return (
     <Badge variant="outline" title={t("hzl.recurringTitle", { n: count ?? 0 })}
-      className={cn("gap-0.5 border-violet-500/30 bg-violet-500/10 px-1.5 text-[10px] text-violet-700 dark:text-violet-400", className)}>
+      className={cn("gap-0.5 border-violet-500/30 bg-violet-500/10 px-1.5 text-[11px] text-violet-700 dark:text-violet-400", className)}>
       <Repeat className="h-3 w-3" />×{count ?? 0}
     </Badge>
   )
@@ -225,7 +225,7 @@ export function HazardTimeline({ hazardId, reloadKey, onOpenDetection }: {
           return (
             <button key={k} type="button" onClick={() => toggle(k)} aria-pressed={on}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors",
+                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors",
                 on ? KIND_STYLE[k].cls : "text-muted-foreground hover:bg-muted",
               )}>
               <Icon className="h-3 w-3" />{kindLabel(k)}
@@ -233,7 +233,7 @@ export function HazardTimeline({ hazardId, reloadKey, onOpenDetection }: {
           )
         })}
         {kinds.length > 0 && (
-          <button type="button" onClick={() => setKinds([])} className="px-1 text-[11px] text-primary hover:underline">{t("hzl.allKinds")}</button>
+          <button type="button" onClick={() => setKinds([])} className="px-1 text-xs text-primary hover:underline">{t("hzl.allKinds")}</button>
         )}
       </div>
 
@@ -260,7 +260,7 @@ export function HazardTimeline({ hazardId, reloadKey, onOpenDetection }: {
                       </span>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                         <span className="font-medium" title={kindLabel(ev.kind)}>{headline(ev)}</span>
-                        {ev.source && <Badge variant="outline" className="text-[10px]">{evSrcLabel(ev.source)}</Badge>}
+                        {ev.source && <Badge variant="outline" className="text-[11px]">{evSrcLabel(ev.source)}</Badge>}
                         {by && <span className="text-xs text-muted-foreground">{t("hzl.tl.by", { who: by })}</span>}
                       </div>
                       <p className="text-xs text-muted-foreground">

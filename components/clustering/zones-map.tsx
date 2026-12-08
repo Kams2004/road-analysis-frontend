@@ -239,7 +239,7 @@ export function ZonesMap(props: ZonesMapProps) {
       <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
       <div className={cn("relative isolate overflow-hidden rounded-xl border", className)}>
         <div ref={boxRef} className="h-full w-full" />
-        <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] space-y-1 rounded-md bg-background/90 px-2.5 py-1.5 text-[11px] shadow-sm">
+        <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] space-y-1 rounded-md bg-background/90 px-2.5 py-1.5 text-xs shadow-sm">
           {([
             ["#2563eb", t("cl.legend.urban")],
             ["#f97316", t("cl.legend.road")],
@@ -253,7 +253,7 @@ export function ZonesMap(props: ZonesMapProps) {
           ))}
         </div>
         {(tiles.fallbackReason === "google_not_configured" || tiles.fallbackReason === "google_unavailable") && (
-          <div className="pointer-events-none absolute bottom-2 right-2 z-[1000] rounded bg-background/85 px-2 py-0.5 text-[10px] text-muted-foreground shadow-sm">
+          <div className="pointer-events-none absolute bottom-2 right-2 z-[1000] rounded bg-background/85 px-2 py-0.5 text-[11px] text-muted-foreground shadow-sm">
             {t("pmap.common.googleFallback")}
           </div>
         )}

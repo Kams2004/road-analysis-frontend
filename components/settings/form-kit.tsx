@@ -185,9 +185,9 @@ export function NumField({
           }} />
         {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
       </div>
-      {help && <p className="text-[11px] leading-snug text-muted-foreground">{help}</p>}
+      {help && <p className="text-xs leading-snug text-muted-foreground">{help}</p>}
       {def !== undefined && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t("set.default")}{" "}
           {isDefault || readOnly ? (
             <span className="tabular-nums">{fmtNum(def, locale)}{def != null && unit ? ` ${unit}` : ""}</span>
@@ -215,9 +215,9 @@ export function SwitchRow({ id, label, help, checked, onChange, def, readOnly, e
         <Label htmlFor={id} className="text-sm leading-snug">{label}</Label>
         <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={readOnly} />
       </div>
-      {help && <p className="text-[11px] leading-snug text-muted-foreground">{help}</p>}
+      {help && <p className="text-xs leading-snug text-muted-foreground">{help}</p>}
       {def !== undefined && (
-        <p className="text-[11px] text-muted-foreground">{t("set.default")} {def ? t("set.on") : t("set.off")}</p>
+        <p className="text-xs text-muted-foreground">{t("set.default")} {def ? t("set.on") : t("set.off")}</p>
       )}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
@@ -257,7 +257,7 @@ export function FieldBlock({ label, help, error, children, className }: {
     <div className={cn("space-y-1.5", className)}>
       <p className="text-xs font-medium">{label}</p>
       {children}
-      {help && <p className="text-[11px] leading-snug text-muted-foreground">{help}</p>}
+      {help && <p className="text-xs leading-snug text-muted-foreground">{help}</p>}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   )
@@ -286,8 +286,8 @@ export function GroupCard({
   return (
     <SectionCard id={id} icon={icon} tone={tone} title={title} description={description}
       badge={<>
-        {changedCount > 0 && <Badge variant="secondary" className="text-[10px]">{t("set.unsavedN", { n: changedCount })}</Badge>}
-        {hasError && <Badge variant="outline" className="border-destructive/40 text-[10px] text-destructive">{t("set.hasErrors")}</Badge>}
+        {changedCount > 0 && <Badge variant="secondary" className="text-[11px]">{t("set.unsavedN", { n: changedCount })}</Badge>}
+        {hasError && <Badge variant="outline" className="border-destructive/40 text-[11px] text-destructive">{t("set.hasErrors")}</Badge>}
       </>}
       contentClassName={open ? undefined : "hidden"}
       actions={<>

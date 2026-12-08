@@ -441,7 +441,7 @@ export function FileBrowser({ connection, provider, canImport, canEdit = false, 
                           ) : (
                             <p className={cn("truncate", !disabled && "font-medium")} title={e.name}>{e.name}</p>
                           )}
-                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
                             {e.path && <span className="truncate">{e.path}</span>}
                             {e.duration_s != null && <span className="tabular-nums">{formatDuration(e.duration_s)}</span>}
                             {disabled && <span>{t(`${S}.notSupported`)}</span>}
@@ -480,7 +480,7 @@ export function FileBrowser({ connection, provider, canImport, canEdit = false, 
                   <div className="relative aspect-video bg-muted/60">
                     <EntryThumb e={e} connectionId={connection.id} size="lg" />
                     {e.duration_s != null && (
-                      <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white">
+                      <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
                         {formatDuration(e.duration_s)}
                       </span>
                     )}
@@ -499,7 +499,7 @@ export function FileBrowser({ connection, provider, canImport, canEdit = false, 
                     ) : (
                       <p className="truncate text-sm font-medium" title={e.name}>{e.name}</p>
                     )}
-                    <p className="truncate text-[11px] text-muted-foreground">
+                    <p className="truncate text-xs text-muted-foreground">
                       {e.kind === "folder" ? t(`${S}.folder`) : disabled ? t(`${S}.notSupported`) : `${formatBytes(e.size, locale)} · ${fmtDate(e.modified)}`}
                     </p>
                   </div>
@@ -604,7 +604,7 @@ function ImportedBadge({ e, compact = false }: { e: DriveEntry; compact?: boolea
   }[st]
   const Icon = conf.icon
   const badge = (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium ring-1 ring-inset", conf.cls,
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset", conf.cls,
       compact && "bg-background/95")}>
       <Icon className={cn("h-3 w-3", (st === "importing" || st === "processing") && "animate-spin [animation-duration:3s]")} />
       {!compact && conf.label}

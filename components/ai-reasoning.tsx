@@ -65,12 +65,12 @@ export function AiDetailsBadges({ d, hideSubtype, className }: { d: WithAi; hide
   const items = [sub, a.vehicle_class ? L.vclass(a.vehicle_class) : null].filter(Boolean)
   return (
     <span className={cn("inline-flex flex-wrap items-center gap-1", className)}>
-      {items.map((s) => <Badge key={s} variant="outline" className="text-[10px]">{s}</Badge>)}
+      {items.map((s) => <Badge key={s} variant="outline" className="text-[11px]">{s}</Badge>)}
       {a.severity && (
-        <Badge variant="outline" className={cn("text-[10px]", SEVERITY_BADGE[a.severity])}>{L.severity(a.severity)}</Badge>
+        <Badge variant="outline" className={cn("text-[11px]", SEVERITY_BADGE[a.severity])}>{L.severity(a.severity)}</Badge>
       )}
       {typeof a.score === "number" && (
-        <Badge variant="outline" className="gap-1 text-[10px] tabular-nums" title={L.t("pv.score")}>
+        <Badge variant="outline" className="gap-1 text-[11px] tabular-nums" title={L.t("pv.score")}>
           <BrainCircuit className="h-3 w-3" />{L.pct(a.score)}
         </Badge>
       )}
@@ -176,7 +176,7 @@ export function AiReasonList({ reasons }: { reasons: AiReason[] }) {
             <span className={cn(r.passed == null && "text-muted-foreground", r.passed === false && "font-medium")}>
               {s}
               {r.detail && (!known || r.code.endsWith("_unknown")) && (
-                <span className="block text-[11px] text-muted-foreground">{r.detail}</span>
+                <span className="block text-xs text-muted-foreground">{r.detail}</span>
               )}
             </span>
           </li>
@@ -213,7 +213,7 @@ function ScoreBlock({ a }: { a: AiDetails }) {
       )}
       {comps.length > 0 && (
         <div>
-          <p className="mb-1 text-[11px] text-muted-foreground">{L.t("pv.components")}</p>
+          <p className="mb-1 text-xs text-muted-foreground">{L.t("pv.components")}</p>
           <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
             {comps.map(([k, v]) => (
               <div key={k} className="flex items-center gap-2 text-xs">
@@ -257,13 +257,13 @@ export function AiReasoningPanel({ d, className }: { d: WithAi; className?: stri
 
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         {a.verdict && (
-          <Badge variant="outline" className={cn("text-[10px]", VERDICT_BADGE[a.verdict])}>
+          <Badge variant="outline" className={cn("text-[11px]", VERDICT_BADGE[a.verdict])}>
             {L.t("pv.verdictLabel")}: {L.verdict(a.verdict)}
           </Badge>
         )}
-        {a.motion && <Badge variant="outline" className="text-[10px]">{L.motion(a.motion)}</Badge>}
+        {a.motion && <Badge variant="outline" className="text-[11px]">{L.motion(a.motion)}</Badge>}
         {typeof a.road_distance_m === "number" && (
-          <Badge variant="outline" className="text-[10px] tabular-nums">
+          <Badge variant="outline" className="text-[11px] tabular-nums">
             {L.t("pv.roadDistance", { value: L.num(a.road_distance_m, 0) })}
           </Badge>
         )}
@@ -284,7 +284,7 @@ export function AiReasoningPanel({ d, className }: { d: WithAi; className?: stri
 
       {reasons.length > 0 && (
         <div>
-          <p className="mb-1 text-[11px] text-muted-foreground">
+          <p className="mb-1 text-xs text-muted-foreground">
             {L.t("pv.reasons")}{failed > 0 && ` · ${L.t("pv.failedCount", { n: failed })}`}
           </p>
           <AiReasonList reasons={reasons} />
@@ -295,14 +295,14 @@ export function AiReasoningPanel({ d, className }: { d: WithAi; className?: stri
         <details className="text-xs">
           <summary className="cursor-pointer select-none text-muted-foreground">{L.t("pv.features")}</summary>
           <div className="mt-2 space-y-1">
-            {a.rules_version && <p className="break-all font-mono text-[11px] text-muted-foreground">{a.rules_version}</p>}
+            {a.rules_version && <p className="break-all font-mono text-xs text-muted-foreground">{a.rules_version}</p>}
             {a.target_position && (
-              <p className="font-mono text-[11px]">
+              <p className="font-mono text-xs">
                 {L.t("pv.targetPosition")}: {a.target_position.latitude.toFixed(6)}, {a.target_position.longitude.toFixed(6)}
               </p>
             )}
             {features.length > 0 && (
-              <table className="w-full text-[11px]">
+              <table className="w-full text-xs">
                 <tbody>
                   {features.map(([k, v]) => (
                     <tr key={k} className="border-b border-border/50 last:border-0">

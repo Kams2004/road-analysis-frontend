@@ -48,7 +48,7 @@ export function Donut({ slices, emptyLabel, centerLabel }: { slices: DonutSlice[
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-lg font-bold leading-none text-foreground">{total.toLocaleString()}</span>
-          {centerLabel && <span className="mt-0.5 text-[10px] text-muted-foreground">{centerLabel}</span>}
+          {centerLabel && <span className="mt-0.5 text-[11px] text-muted-foreground">{centerLabel}</span>}
         </div>
       </div>
       <ul className="w-full min-w-0 space-y-1.5 text-xs">

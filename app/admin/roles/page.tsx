@@ -178,7 +178,7 @@ function RolesAdmin() {
                       <div className="flex items-center gap-2 font-medium text-foreground">
                         <span className="truncate">{r.name}</span>
                         {r.is_system && (
-                          <Badge variant="outline" className="text-[10px]"><Lock />{t("roles.system")}</Badge>
+                          <Badge variant="outline" className="text-[11px]"><Lock />{t("roles.system")}</Badge>
                         )}
                       </div>
                       <p className="truncate text-xs text-muted-foreground" title={r.description ?? undefined}>

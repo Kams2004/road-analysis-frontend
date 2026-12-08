@@ -61,7 +61,7 @@ export function RadiusTable({
                 className={`h-7 w-28 text-right text-xs ${bad ? "border-destructive" : ""} ${v ? "font-semibold" : ""}`}
                 aria-label={label(ty)}
               />
-              <span className="w-3 text-[11px] text-muted-foreground">m</span>
+              <span className="w-3 text-xs text-muted-foreground">m</span>
             </div>
           </div>
         )

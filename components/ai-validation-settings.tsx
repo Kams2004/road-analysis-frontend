@@ -257,7 +257,7 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                   <span className="space-y-1">
                     <span className="flex items-center gap-2 font-medium">
                       {t(`ai.mode.${m}`)}
-                      {m === "assisted" && <Badge variant="secondary" className="text-[10px]">{t("ai.mode.default")}</Badge>}
+                      {m === "assisted" && <Badge variant="secondary" className="text-[11px]">{t("ai.mode.default")}</Badge>}
                     </span>
                     <span className="block text-xs text-muted-foreground">{t(`ai.mode.${m}.desc`)}</span>
                   </span>
@@ -335,7 +335,7 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                         <TableCell className="text-sm">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {L.typeLabel(ty)}
-                            <Badge variant="outline" className="text-[10px]">{eff?.two_stage ? t("ai.twoStage") : t("ai.singleStage")}</Badge>
+                            <Badge variant="outline" className="text-[11px]">{eff?.two_stage ? t("ai.twoStage") : t("ai.singleStage")}</Badge>
                           </div>
                           {err(`type_overrides.${ty}`)}
                         </TableCell>
@@ -350,7 +350,7 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                                 placeholder={inherited?.value != null ? String(inherited.value) : "—"}
                                 onChange={(ev) => patchOverride(ty, f, ev.target.value)}
                                 aria-label={`${L.typeLabel(ty)} — ${t(`ai.th.${f}`)}`} />
-                              <p className="mt-0.5 text-[10px] text-muted-foreground">
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
                                 {o[f] !== "" ? t("ai.src.override") : sourceLabel(inherited?.source)}
                               </p>
                             </TableCell>
@@ -386,7 +386,7 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                     <Input id="ai-not-a-sign-th" type="number" min={0} max={1} step={0.01} className="h-8 w-24" value={nas}
                       disabled={readOnly} placeholder={inheritedNas != null ? String(inheritedNas) : "—"}
                       onChange={(ev) => patchPerClass(PER_CLASS_TYPE, "not_a_sign", "auto_accept", ev.target.value)} />
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       {nas !== "" ? t("ai.src.override") : sourceLabel(cardNas?.source)}
                     </span>
                   </div>
@@ -420,7 +420,7 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                           <TableRow key={code}>
                             <TableCell className="text-xs">
                               <div className="font-medium">{signLabel(code, L.lang)}</div>
-                              <div className="font-mono text-[10px] text-muted-foreground">{code}</div>
+                              <div className="font-mono text-[11px] text-muted-foreground">{code}</div>
                             </TableCell>
                             {PC_FIELDS.map((f) => {
                               const e = effPerClass[code]?.[f]
@@ -432,7 +432,7 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                                     placeholder={inherited?.value != null ? String(inherited.value) : "—"}
                                     onChange={(ev) => patchPerClass(PER_CLASS_TYPE, code, f, ev.target.value)}
                                     aria-label={`${signLabel(code, L.lang)} — ${t(`ai.th.${f}`)}`} />
-                                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                                  <p className="mt-0.5 text-[11px] text-muted-foreground">
                                     {row[f] !== "" ? t("ai.src.override") : sourceLabel(inherited?.source)}
                                   </p>
                                 </TableCell>

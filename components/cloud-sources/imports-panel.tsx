@@ -232,7 +232,7 @@ function BatchCard({ batch: b, highlight, onCancel, onRetry, onDelete, onItemCan
 
         <div className="space-y-1.5">
           <ProgressBar value={b.progress} tone={tone} striped={b.active} label={t(`${S}.overall`)} />
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             <span className="tabular-nums">
               <span className="font-semibold text-foreground">{Math.round(b.progress)}%</span>
               {" · "}{t(`${S}.doneOf`, { done, n: b.item_count })}
@@ -293,7 +293,7 @@ function ItemRow({ item: it, canEdit, onCancel, onRetry }: {
             </span>
           </div>
           {value !== undefined && <ProgressBar value={value} tone={tone} striped={striped} className="h-1.5" label={label} />}
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             <span className={cn("min-w-0 break-words", it.status === "failed" && "text-destructive")}>{detail}</span>
             {it.job_id && (it.status === "done" || it.status === "processing" || it.status === "queued_for_processing" || it.status === "failed") && (
               <span className="flex shrink-0 items-center gap-2">

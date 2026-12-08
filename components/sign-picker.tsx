@@ -93,7 +93,7 @@ export function SignPicker({ value, onChange, candidates, extraCodes = [] }: {
           <p className="py-4 text-center text-sm text-muted-foreground">{t("sign.picker.none")}</p>
         ) : groups.map((g) => (
           <div key={g.fam}>
-            <p className="sticky top-0 z-10 border-b bg-muted/80 px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground backdrop-blur">
+            <p className="sticky top-0 z-10 border-b bg-muted/80 px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground backdrop-blur">
               {g.label}
             </p>
             {g.items.map((c) => (
@@ -101,7 +101,7 @@ export function SignPicker({ value, onChange, candidates, extraCodes = [] }: {
                 className={cn("flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm transition-colors",
                   value === c.code ? "bg-primary/10 text-primary" : "hover:bg-muted/60")}>
                 <span>{nameOf(c)}</span>
-                <span className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+                <span className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
                   {c.code}{value === c.code && <Check className="h-3.5 w-3.5 text-primary" />}
                 </span>
               </button>
@@ -109,7 +109,7 @@ export function SignPicker({ value, onChange, candidates, extraCodes = [] }: {
           </div>
         ))}
       </div>
-      {tx === BUILTIN_SIGN_TAXONOMY && <p className="text-[11px] text-muted-foreground">{t("sign.picker.builtin")}</p>}
+      {tx === BUILTIN_SIGN_TAXONOMY && <p className="text-xs text-muted-foreground">{t("sign.picker.builtin")}</p>}
       {value && <p className="text-xs text-muted-foreground">{t("sign.picker.selected", { name: signLabel(value, lang) })}</p>}
     </div>
   )

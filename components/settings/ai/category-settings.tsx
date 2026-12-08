@@ -224,14 +224,14 @@ export function CategorySettings({ type, readOnly, hasSubtypes = true }: { type:
             <div key={s.key} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border px-3 py-2.5 text-sm">
               <div className="min-w-0">
                 <p className="font-medium">{t(`ai.slot.${s.key}`) === `ai.slot.${s.key}` ? s.key : t(`ai.slot.${s.key}`)}</p>
-                <p className="break-all font-mono text-[11px] text-muted-foreground">{s.version ?? s.file ?? s.path ?? "—"}</p>
-                {s.card && <p className="text-[11px] text-muted-foreground">{s.card.name}:{s.card.version} · {t("set.cat.classes", { n: s.card.classes.length })}</p>}
+                <p className="break-all font-mono text-xs text-muted-foreground">{s.version ?? s.file ?? s.path ?? "—"}</p>
+                {s.card && <p className="text-xs text-muted-foreground">{s.card.name}:{s.card.version} · {t("set.cat.classes", { n: s.card.classes.length })}</p>}
               </div>
               <Pill tone={s.present ? "green" : "red"}>{s.present ? t("set.cat.loaded") : t("set.cat.missing")}</Pill>
             </div>
           ))}
-          {missingSlots > 0 && <p className="text-[11px] text-muted-foreground">{t("ai.models.notInstalled", { n: missingSlots })}</p>}
-          <p className="text-[11px] text-muted-foreground">{t("set.cat.modelKey", { key: modelKey })}</p>
+          {missingSlots > 0 && <p className="text-xs text-muted-foreground">{t("ai.models.notInstalled", { n: missingSlots })}</p>}
+          <p className="text-xs text-muted-foreground">{t("set.cat.modelKey", { key: modelKey })}</p>
         </SectionCard>
 
         <SectionCard id="lifecycle" icon={Hourglass} tone="red" title={t("set.cat.lifecycle")} description={t("set.cat.lifecycleDesc")}
@@ -247,7 +247,7 @@ export function CategorySettings({ type, readOnly, hasSubtypes = true }: { type:
           {Object.keys(policy.subtype_overrides ?? {}).length > 0 && (
             <div className="flex flex-wrap gap-1">
               {Object.entries(policy.subtype_overrides).map(([sub, o]) => (
-                <Badge key={sub} variant="outline" className="text-[10px]">
+                <Badge key={sub} variant="outline" className="text-[11px]">
                   {L.subtypeLabel(type, sub)}{o.expiry_hours !== undefined ? ` · ${hours(o.expiry_hours ?? null)}` : ""}
                 </Badge>
               ))}
@@ -257,7 +257,7 @@ export function CategorySettings({ type, readOnly, hasSubtypes = true }: { type:
       </div>
 
       <SectionCard id="thresholds" icon={SlidersHorizontal} tone="orange" title={t("set.cat.thresholds")} description={t("set.cat.thresholdsDesc")}
-        badge={eff && <Badge variant="outline" className="text-[10px]">{eff.two_stage ? t("ai.twoStage") : t("ai.singleStage")}</Badge>}>
+        badge={eff && <Badge variant="outline" className="text-[11px]">{eff.two_stage ? t("ai.twoStage") : t("ai.singleStage")}</Badge>}>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {THRESHOLD_FIELDS.map((f) => {
             const e = eff?.[f]
@@ -272,11 +272,11 @@ export function CategorySettings({ type, readOnly, hasSubtypes = true }: { type:
             )
           })}
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t("set.cat.effective")}{" "}
           {THRESHOLD_FIELDS.map((f) => `${t(`ai.th.${f}`)} ${eff?.[f]?.value ?? "—"} (${draft.th[f] != null ? t("ai.src.override") : srcLabel(eff?.[f]?.source)})`).join(" · ")}
         </p>
-        {type === "parked_vehicle" && <p className="text-[11px] text-muted-foreground">{t("set.cat.pvScoreNote")}</p>}
+        {type === "parked_vehicle" && <p className="text-xs text-muted-foreground">{t("set.cat.pvScoreNote")}</p>}
 
         <div className="grid gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-4">
           <NumField id={`cat-${type}-rej`} label={t("set.cat.ruleReject")} help={t("set.cat.ruleRejectHelp")} value={draft.rule.auto_reject_below}
@@ -295,7 +295,7 @@ export function CategorySettings({ type, readOnly, hasSubtypes = true }: { type:
         </div>
         {type === "pothole" && (
           <div className="space-y-3 border-t pt-4">
-            <p className="text-[11px] text-muted-foreground">{t("ai.set.potholeRulesNote")}</p>
+            <p className="text-xs text-muted-foreground">{t("ai.set.potholeRulesNote")}</p>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <FieldBlock label={t("ai.set.potholeOffRoad")} help={t("ai.set.potholeOffRoadHint")} error={errors.pothole_off_road_action}>
                 <Select value={draft.pr.offRoad} disabled={readOnly}

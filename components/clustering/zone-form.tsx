@@ -103,7 +103,7 @@ export function ZoneForm({
           <Label htmlFor="zone-active" className="text-xs">{t("cl.form.active")}</Label>
         </div>
       </div>
-      <p className="text-[11px] text-muted-foreground">{t("cl.form.priorityHint")}</p>
+      <p className="text-xs text-muted-foreground">{t("cl.form.priorityHint")}</p>
 
       {children}
 
@@ -115,17 +115,17 @@ export function ZoneForm({
             <Input type="number" min={min} max={max} value={def} onChange={(e) => setDef(e.target.value)} disabled={readOnly}
               placeholder={t("cl.inherits", { v: prof.default_radius_m })}
               className={`h-7 w-28 text-right text-xs ${defBad ? "border-destructive" : ""} ${def ? "font-semibold" : ""}`} />
-            <span className="w-3 text-[11px] text-muted-foreground">m</span>
+            <span className="w-3 text-xs text-muted-foreground">m</span>
           </div>
         </div>
-        <h5 className="pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("cl.detections")}</h5>
+        <h5 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("cl.detections")}</h5>
         <RadiusTable types={config.detection_types} label={labels.detection} values={types} onChange={setTypes}
           readOnly={readOnly} min={min} max={max}
           inherited={(ty) => zoneDef ?? prof.type_radius[ty] ?? prof.default_radius_m} />
         <details className="group">
-          <summary className="flex cursor-pointer list-none items-center gap-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <summary className="flex cursor-pointer list-none items-center gap-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />{t("cl.signalements")}
-            {nSigs > 0 && <Badge variant="secondary" className="ml-1 h-4 px-1.5 text-[10px]">{nSigs}</Badge>}
+            {nSigs > 0 && <Badge variant="secondary" className="ml-1 h-4 px-1.5 text-[11px]">{nSigs}</Badge>}
           </summary>
           <div className="pt-1.5">
             <RadiusTable types={config.signalement_types} label={labels.signalement} values={sigs} onChange={setSigs}

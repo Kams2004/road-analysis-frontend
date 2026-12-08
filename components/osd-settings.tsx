@@ -77,7 +77,7 @@ function FramePreview({ profile }: { profile: OsdProfile }) {
           <div key={r.field} className="absolute border-2"
             style={{ left: `${r.box[0] * 100}%`, top: `${r.box[1] * 100}%`, width: `${(r.box[2] - r.box[0]) * 100}%`,
                      height: `${(r.box[3] - r.box[1]) * 100}%`, borderColor: ROI_COLORS[r.field] ?? "#ef4444" }}>
-            <span className="absolute left-0 top-0 -translate-y-full whitespace-nowrap px-1 text-[10px] font-medium text-white"
+            <span className="absolute left-0 top-0 -translate-y-full whitespace-nowrap px-1 text-[11px] font-medium text-white"
               style={{ background: ROI_COLORS[r.field] ?? "#ef4444" }}>{t(`${SCOPE}.f.${r.field}`)}</span>
           </div>
         ))}

@@ -193,7 +193,7 @@ export function HazardLifecycleSettingsForm({ readOnly }: { readOnly: boolean })
           <FieldBlock label={t("set.hl.timezone")} help={t("set.hl.timezone.help")} error={err("timezone")}>
             <Input value={d.timezone} onChange={(e) => set("timezone", e.target.value)} disabled={readOnly} className="h-8 w-48 font-mono text-xs"
               aria-label={t("set.hl.timezone")} aria-invalid={!!err("timezone")} />
-            <p className="text-[11px] text-muted-foreground">{t("set.default")} <span className="font-mono">{D.timezone}</span></p>
+            <p className="text-xs text-muted-foreground">{t("set.default")} <span className="font-mono">{D.timezone}</span></p>
           </FieldBlock>
           <FieldBlock label={t("set.hl.daylight_hours")} help={t("set.hl.daylight_hours.help")} error={err("daylight_hours")}>
             <div className="flex items-center gap-2 text-xs">
@@ -209,7 +209,7 @@ export function HazardLifecycleSettingsForm({ readOnly }: { readOnly: boolean })
               )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, <span key="sep">→</span>, el] : [el]), [])}
               <span className="text-muted-foreground">{t("set.unit.h")}</span>
             </div>
-            <p className="text-[11px] text-muted-foreground">{t("set.default")} 6 → 18</p>
+            <p className="text-xs text-muted-foreground">{t("set.default")} 6 → 18</p>
           </FieldBlock>
           <SwitchRow id="hl-osd-local" label={t("set.hl.osd_time_is_local")} help={t("set.hl.osd_time_is_local.help")} def={D.osd_time_is_local}
             checked={d.osd_time_is_local} onChange={(v) => set("osd_time_is_local", v)} readOnly={readOnly} />
@@ -293,9 +293,9 @@ export function HazardLifecycleSettingsForm({ readOnly }: { readOnly: boolean })
                     <TableCell className="py-1.5 text-xs">{p.votes_enabled ? t("set.hl.afterVotes", { n: p.not_there_to_resolve }) : t("set.off")}</TableCell>
                     <TableCell className="py-1.5">
                       <div className="flex flex-wrap gap-1">
-                        {flags.map((f) => <Badge key={f} variant="outline" className="text-[10px]">{t(`set.hl.flag.${f}`)}</Badge>)}
-                        {p.auto_confirm_resightings === false && <Badge variant="outline" className="text-[10px]">{t("set.hl.flag.no_auto_confirm")}</Badge>}
-                        {!p.show_to_drivers && <Badge variant="outline" className="border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-400">{t("set.hl.flag.hidden")}</Badge>}
+                        {flags.map((f) => <Badge key={f} variant="outline" className="text-[11px]">{t(`set.hl.flag.${f}`)}</Badge>)}
+                        {p.auto_confirm_resightings === false && <Badge variant="outline" className="text-[11px]">{t("set.hl.flag.no_auto_confirm")}</Badge>}
+                        {!p.show_to_drivers && <Badge variant="outline" className="border-amber-500/40 text-[11px] text-amber-700 dark:text-amber-400">{t("set.hl.flag.hidden")}</Badge>}
                       </div>
                     </TableCell>
                     <TableCell className="py-1.5 text-xs">{t(`set.hl.prio.${p.alert_priority}`)}</TableCell>
@@ -306,7 +306,7 @@ export function HazardLifecycleSettingsForm({ readOnly }: { readOnly: boolean })
             </TableBody>
           </Table>
         </div>
-        <p className="text-[11px] text-muted-foreground">{t("set.hl.policiesNote")}</p>
+        <p className="text-xs text-muted-foreground">{t("set.hl.policiesNote")}</p>
 
         {[...policyTypes, DEFAULT_KEY].map((ty) => (
           <PolicyEditor key={ty} type={ty} name={typeName(ty)} policy={policyOf(d, ty)} readOnly={readOnly}
@@ -363,8 +363,8 @@ function PolicyEditor({ type, name, policy, defaults, prefix, readOnly, err, has
     <details id={anchor} className="scroll-mt-32 rounded-lg border target:ring-2 target:ring-primary/60" open={hasError || undefined}>
       <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2.5 text-sm font-medium">
         <CalendarClock className="h-4 w-4 text-muted-foreground" />{name}
-        {def && !same(p, def) && <Badge variant="secondary" className="text-[10px]">{t("set.hl.customised")}</Badge>}
-        {hasError && <Badge variant="outline" className="border-destructive/40 text-[10px] text-destructive">{t("set.hasErrors")}</Badge>}
+        {def && !same(p, def) && <Badge variant="secondary" className="text-[11px]">{t("set.hl.customised")}</Badge>}
+        {hasError && <Badge variant="outline" className="border-destructive/40 text-[11px] text-destructive">{t("set.hasErrors")}</Badge>}
         {!readOnly && def && !same(p, def) && (
           <Button size="sm" variant="ghost" className="ml-auto h-7 text-xs" onClick={(e) => { e.preventDefault(); onChange(structuredClone(def)) }}>
             {t("set.resetGroup")}
@@ -382,7 +382,7 @@ function PolicyEditor({ type, name, policy, defaults, prefix, readOnly, err, has
         <div className="space-y-2 rounded-lg bg-muted/30 p-3">
           <div>
             <p className="text-sm font-medium">{t("set.hl.subtypeOverrides")}</p>
-            <p className="text-[11px] text-muted-foreground">{t("set.hl.subtypeOverridesHelp")}</p>
+            <p className="text-xs text-muted-foreground">{t("set.hl.subtypeOverridesHelp")}</p>
           </div>
           {err(`${prefix}.subtype_overrides`) && <p className="text-xs text-destructive">{err(`${prefix}.subtype_overrides`)}</p>}
           {Object.keys(subs).length === 0 && <p className="text-xs text-muted-foreground">{t("set.hl.noOverrides")}</p>}
@@ -393,7 +393,7 @@ function PolicyEditor({ type, name, policy, defaults, prefix, readOnly, err, has
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm">
                     <Badge variant="outline">{L.subtypeLabel(type, sub) || sub}</Badge>
-                    <span className="font-mono text-[10px] text-muted-foreground">{sub}</span>
+                    <span className="font-mono text-[11px] text-muted-foreground">{sub}</span>
                   </span>
                   {!readOnly && (
                     <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs text-destructive"
@@ -466,9 +466,9 @@ function PolicyFieldInput({ id, field, value, def, inherited, readOnly, error, o
           <label htmlFor={id} className="text-xs font-medium leading-snug">{label}</label>
           <Switch id={id} checked={!!value} onCheckedChange={(v) => onChange(v)} disabled={readOnly} />
         </div>
-        <p className="text-[11px] leading-snug text-muted-foreground">{help}</p>
-        {def !== undefined && <p className="text-[11px] text-muted-foreground">{t("set.default")} {def ? t("set.on") : t("set.off")}</p>}
-        {inherited !== undefined && <p className="text-[11px] text-muted-foreground">{t("set.hl.typeValue")} {inherited ? t("set.on") : t("set.off")}</p>}
+        <p className="text-xs leading-snug text-muted-foreground">{help}</p>
+        {def !== undefined && <p className="text-xs text-muted-foreground">{t("set.default")} {def ? t("set.on") : t("set.off")}</p>}
+        {inherited !== undefined && <p className="text-xs text-muted-foreground">{t("set.hl.typeValue")} {inherited ? t("set.on") : t("set.off")}</p>}
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
     )
@@ -481,9 +481,9 @@ function PolicyFieldInput({ id, field, value, def, inherited, readOnly, error, o
           <SelectTrigger id={id} className="h-8 w-36"><SelectValue /></SelectTrigger>
           <SelectContent>{ALERT_PRIORITIES.map((p) => <SelectItem key={p} value={p}>{t(`set.hl.prio.${p}`)}</SelectItem>)}</SelectContent>
         </Select>
-        <p className="text-[11px] leading-snug text-muted-foreground">{help}</p>
-        {def !== undefined && <p className="text-[11px] text-muted-foreground">{t("set.default")} {t(`set.hl.prio.${def}`)}</p>}
-        {inherited !== undefined && <p className="text-[11px] text-muted-foreground">{t("set.hl.typeValue")} {t(`set.hl.prio.${inherited}`)}</p>}
+        <p className="text-xs leading-snug text-muted-foreground">{help}</p>
+        {def !== undefined && <p className="text-xs text-muted-foreground">{t("set.default")} {t(`set.hl.prio.${def}`)}</p>}
+        {inherited !== undefined && <p className="text-xs text-muted-foreground">{t("set.hl.typeValue")} {t(`set.hl.prio.${inherited}`)}</p>}
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
     )
@@ -495,7 +495,7 @@ function PolicyFieldInput({ id, field, value, def, inherited, readOnly, error, o
         value={value as number | null} def={def as number | null | undefined} spec={spec} readOnly={readOnly} error={error}
         placeholder={kind === "hours" ? t("set.hl.never") : undefined} onChange={(v) => onChange(v)} compact />
       {inherited !== undefined && (
-        <p className="text-[11px] text-muted-foreground">{t("set.hl.typeValue")} {inherited == null ? t("set.hl.never") : String(inherited)}</p>
+        <p className="text-xs text-muted-foreground">{t("set.hl.typeValue")} {inherited == null ? t("set.hl.never") : String(inherited)}</p>
       )}
     </div>
   )

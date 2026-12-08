@@ -87,7 +87,7 @@ export function EventCalendar({ connection, canEdit, onChanged }: {
         </Button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
-        {weekdays.map((w) => <span key={w} className="text-[10px] font-medium uppercase text-muted-foreground">{w}</span>)}
+        {weekdays.map((w) => <span key={w} className="text-[11px] font-medium uppercase text-muted-foreground">{w}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={`l${i}`} />)}
         {!days ? (
           <div className="col-span-7 flex h-32 items-center justify-center text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /></div>
@@ -98,7 +98,7 @@ export function EventCalendar({ connection, canEdit, onChanged }: {
               className={cn("relative flex h-11 flex-col items-center justify-center rounded-md text-xs ring-1 ring-inset",
                 TONE[d.status], actionable ? "cursor-pointer hover:brightness-95" : "cursor-default")}>
               <span className="font-medium tabular-nums">{Number(d.day.slice(8))}</span>
-              {d.status === "imported" && <span className="text-[9px] tabular-nums opacity-80">{d.events.toLocaleString(locale)}</span>}
+              {d.status === "imported" && <span className="text-[11px] tabular-nums opacity-80">{d.events.toLocaleString(locale)}</span>}
               {busy === d.day && <Loader2 className="absolute right-0.5 top-0.5 h-3 w-3 animate-spin" />}
             </button>
           )
@@ -110,9 +110,9 @@ export function EventCalendar({ connection, canEdit, onChanged }: {
                 <p className="font-medium">{t(`${S}.cal.status.${d.status}`)}</p>
                 {d.sources && Object.keys(d.sources).length > 1
                   ? Object.entries(d.sources).map(([src, st]) => (
-                    <p key={src} className="text-[11px]"><span className="font-mono">{src}</span> · {t(`${S}.cal.status.${st}`)}</p>
+                    <p key={src} className="text-xs"><span className="font-mono">{src}</span> · {t(`${S}.cal.status.${st}`)}</p>
                   ))
-                  : d.file && <p className="font-mono text-[11px]">{d.file}</p>}
+                  : d.file && <p className="font-mono text-xs">{d.file}</p>}
                 {d.status === "imported" && <p>{t(`${S}.cal.events`, { n: d.events })}</p>}
                 {d.error && <p className="break-words">{d.error}</p>}
                 {actionable && <p className="mt-1 flex items-center gap-1"><RotateCcw className="h-3 w-3" />
@@ -122,7 +122,7 @@ export function EventCalendar({ connection, canEdit, onChanged }: {
           )
         })}
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {(["imported", "missing", "failed", "pending", "waiting"] as const).map((s) => (
           <span key={s} className="inline-flex items-center gap-1">
             <span className={cn("h-2.5 w-2.5 rounded-sm ring-1 ring-inset", TONE[s])} />{t(`${S}.cal.status.${s}`)}
@@ -169,7 +169,7 @@ export function EventAlertSettings({ connection, onSaved }: {
   return (
     <div className="space-y-2 rounded-lg border border-border bg-background p-3">
       <p className="flex items-center gap-1.5 text-sm font-medium"><Mail className="h-4 w-4 text-muted-foreground" />{t(`${S}.alerts.title`)}</p>
-      <p className="text-[11px] text-muted-foreground">{t(`${S}.alerts.hint`)}</p>
+      <p className="text-xs text-muted-foreground">{t(`${S}.alerts.hint`)}</p>
       <div className="grid gap-2 sm:grid-cols-[150px_150px_minmax(0,1fr)_auto] sm:items-end">
         <div className="space-y-1">
           <Label className="text-xs" title={t(`${S}.alerts.processHourHint`)}>{t(`${S}.alerts.processHour`)}</Label>

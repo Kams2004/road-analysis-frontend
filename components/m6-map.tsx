@@ -209,7 +209,7 @@ export function M6Map(props: M6MapProps) {
       <div className={cn("relative isolate overflow-hidden rounded-lg border", className)}>
         <div ref={boxRef} className="h-full w-full" />
         {(tiles.fallbackReason === "google_not_configured" || tiles.fallbackReason === "google_unavailable") && (
-          <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] rounded bg-background/85 px-2 py-0.5 text-[10px] text-muted-foreground shadow-sm">
+          <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] rounded bg-background/85 px-2 py-0.5 text-[11px] text-muted-foreground shadow-sm">
             {t("pmap.common.googleFallback")}
           </div>
         )}

@@ -21,7 +21,7 @@ export function AiBadges({ d, className }: { d: AiFields; className?: string }) 
     <span className={cn("inline-flex flex-wrap items-center gap-1", className)}>
       {decided && (
         <Badge variant="outline" title={d.ai_decision_reason ?? undefined}
-          className={cn("gap-1 text-[10px]", d.ai_decision === "auto_accept"
+          className={cn("gap-1 text-[11px]", d.ai_decision === "auto_accept"
             ? "border-success/40 text-success" : "border-destructive/40 text-destructive")}>
           <BrainCircuit className="h-3 w-3" />
           {t(d.ai_decision === "auto_accept" ? "ai.badge.accepted" : "ai.badge.rejected")}
@@ -29,7 +29,7 @@ export function AiBadges({ d, className }: { d: AiFields; className?: string }) 
       )}
       <AiReasonBadge reason={d.ai_decision_reason} />
       {d.audit_sample && (
-        <Badge variant="outline" className="gap-1 border-violet-500/40 text-[10px] text-violet-600 dark:text-violet-400"
+        <Badge variant="outline" className="gap-1 border-violet-500/40 text-[11px] text-violet-600 dark:text-violet-400"
           title={t("ai.badge.auditHint")}>
           <ClipboardCheck className="h-3 w-3" />{t("ai.badge.audit")}
         </Badge>
@@ -48,7 +48,7 @@ export function AiReasonBadge({ reason, className }: { reason: string | null | u
   if (!prefix) return null
   return (
     <Badge variant="outline" title={reason ?? undefined}
-      className={cn("border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-400", className)}>
+      className={cn("border-amber-500/40 text-[11px] text-amber-700 dark:text-amber-400", className)}>
       {t(`ai.reason.${prefix}`)}
     </Badge>
   )

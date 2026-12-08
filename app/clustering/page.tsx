@@ -135,8 +135,8 @@ function ClusteringScreen() {
       <div className="grid gap-4 lg:grid-cols-[minmax(360px,440px)_1fr]">
         <div className="order-2 min-w-0 rounded-xl border bg-card shadow-sm lg:order-1 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto">
           <div className="space-y-3 p-4">
-            {readOnly && <p className="rounded-md bg-muted px-2.5 py-1.5 text-[11px] text-muted-foreground">{t("cl.readOnly")}</p>}
-            <div className="flex gap-2 rounded-md border border-blue-500/20 bg-blue-500/5 px-2.5 py-2 text-[11px] text-muted-foreground">
+            {readOnly && <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">{t("cl.readOnly")}</p>}
+            <div className="flex gap-2 rounded-md border border-blue-500/20 bg-blue-500/5 px-2.5 py-2 text-xs text-muted-foreground">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
               <span>{t("cl.historyNote")}</span>
             </div>
@@ -151,7 +151,7 @@ function ClusteringScreen() {
                   : <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin text-muted-foreground" />}
               </TabsContent>
               <TabsContent value="zones" className="mt-3">
-                <p className="mb-2 text-[11px] text-muted-foreground">{t("cl.zonesDesc")}</p>
+                <p className="mb-2 text-xs text-muted-foreground">{t("cl.zonesDesc")}</p>
                 {config && (
                   <ZonesPanel zones={zones} config={config} readOnly={readOnly} selectedId={selectedId}
                     hoveredId={hoveredId} onSelect={setSelectedId} onHover={setHoveredId} ctl={ctl}

@@ -75,7 +75,7 @@ export function MethodologyPanel({ onSaved }: { onSaved?: () => void }) {
                 <span className="font-semibold">{t("xp.method.severityRule")}: </span>
                 {t("xp.method.rule", { high: s.speeding_high_excess_pct, medium: s.speeding_medium_excess_pct })}
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {t("xp.method.version", { v: data.version, tz: s.timezone })} ·{" "}
                 {t("xp.method.bands", { speed: data.speed_bands_kmh.join(", "), excess: data.excess_bands_pct.join(", ") })}
               </p>
@@ -95,7 +95,7 @@ export function MethodologyPanel({ onSaved }: { onSaved?: () => void }) {
                   ))}
                 </div>
               </div>
-              <ul className="list-disc space-y-0.5 pl-5 text-[11px] text-muted-foreground">
+              <ul className="list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
                 <li>{t("xp.method.note1")}</li>
                 <li>{t("xp.method.note2")}</li>
                 <li>{t("xp.method.note3")}</li>

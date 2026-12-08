@@ -48,7 +48,7 @@ function EndpointEditor({ label, placeholder, value, onChange, readOnly, idBase 
   )
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label className="text-[11px] text-muted-foreground">{label}</Label>
+      <Label className="text-xs text-muted-foreground">{label}</Label>
       {readOnly ? (
         <p className="truncate text-sm">{value.label || "—"}</p>
       ) : (
@@ -128,13 +128,13 @@ function RouteSectionsCard({ data, onSaved, readOnly }: {
               <li key={i} className="rounded-lg border border-border p-3">
                 <div className="grid gap-3 lg:grid-cols-[minmax(14rem,1.4fr)_2fr_2fr_auto] lg:items-start">
                   <div className="space-y-1.5">
-                    <Label htmlFor={`rs-name-${i}`} className="text-[11px] text-muted-foreground">{t("rt.set.name")}</Label>
+                    <Label htmlFor={`rs-name-${i}`} className="text-xs text-muted-foreground">{t("rt.set.name")}</Label>
                     <Input
                       id={`rs-name-${i}`} className="h-8 text-sm" value={r.name} disabled={readOnly}
                       onChange={(e) => update(i, { name: e.target.value })}
                       onBlur={() => nameDone(i)}
                     />
-                    <p className="truncate font-mono text-[10px] text-muted-foreground" title={r.id}>{r.id}</p>
+                    <p className="truncate font-mono text-[11px] text-muted-foreground" title={r.id}>{r.id}</p>
                   </div>
                   <EndpointEditor idBase={`rs-${i}-from`} label={t("hist.route.from")} placeholder={t("rt.fromPh")} value={r.from}
                                   onChange={(from) => update(i, { from })} readOnly={readOnly} />

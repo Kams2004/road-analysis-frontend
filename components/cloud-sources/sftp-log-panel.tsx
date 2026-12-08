@@ -156,7 +156,7 @@ export function SftpLogPanel({ connectionId, canClear, onState }: {
               </span>
               <span className="min-w-0 flex-1">{l.message}</span>
               {l.source === "worker" && (
-                <span className="hidden shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground sm:inline">{t(`${S}.sftp.log.worker`)}</span>
+                <span className="hidden shrink-0 text-[11px] uppercase tracking-wide text-muted-foreground sm:inline">{t(`${S}.sftp.log.worker`)}</span>
               )}
             </div>
           ))}
