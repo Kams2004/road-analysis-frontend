@@ -53,4 +53,4 @@ export function DataToolbar({
 }
 
 /** Class for a compact filter <SelectTrigger> inside a DataToolbar. */
-export const TOOLBAR_SELECT = "h-9 w-full sm:w-36"
+export const TOOLBAR_SELECT = "h-9 w-full sm:w-auto sm:min-w-36 sm:max-w-64"

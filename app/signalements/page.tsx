@@ -75,16 +75,16 @@ function relativeTime(date: Date, locale: string): string {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  embouteillage:    "bg-orange-500/10 text-orange-600 border-orange-400/30",
-  police:           "bg-blue-500/10 text-blue-600 border-blue-400/30",
-  accident:         "bg-red-500/10 text-red-600 border-red-400/30",
-  danger:           "bg-yellow-500/10 text-yellow-700 border-yellow-400/30",
-  route_fermee:     "bg-rose-500/10 text-rose-600 border-rose-400/30",
-  voie_bloquee:     "bg-pink-500/10 text-pink-600 border-pink-400/30",
-  probleme_de_carte:"bg-purple-500/10 text-purple-600 border-purple-400/30",
-  mauvais_temps:    "bg-sky-500/10 text-sky-600 border-sky-400/30",
-  prix_carburant:   "bg-green-500/10 text-green-600 border-green-400/30",
-  assistance_route: "bg-teal-500/10 text-teal-600 border-teal-400/30",
+  embouteillage:    "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-400/30",
+  police:           "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-400/30",
+  accident:         "bg-red-500/10 text-red-700 dark:text-red-400 border-red-400/30",
+  danger:           "bg-yellow-500/10 text-yellow-800 dark:text-yellow-400 border-yellow-400/30",
+  route_fermee:     "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-400/30",
+  voie_bloquee:     "bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-400/30",
+  probleme_de_carte:"bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-400/30",
+  mauvais_temps:    "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-400/30",
+  prix_carburant:   "bg-green-500/10 text-green-700 dark:text-green-400 border-green-400/30",
+  assistance_route: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-400/30",
   debogage:         "bg-muted text-muted-foreground border-border",
 }
 
@@ -398,7 +398,7 @@ export default function SignalementsPage() {
                   </div>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-xs text-muted-foreground">
                 {([
                   ["active", "solid", t("pmap.sig.status.actif"), false],
                   ["uncertain", "dashed", t("cm.sig.uncertain"), false],
@@ -564,7 +564,7 @@ export default function SignalementsPage() {
               </TableBody>
             </Table>
 
-            <TablePagination
+            <TablePagination loading={loading}
               page={page}
               pageSize={pageSize}
               total={tableTotal}

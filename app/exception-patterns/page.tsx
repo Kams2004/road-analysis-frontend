@@ -31,7 +31,7 @@ import {
   type Period, type Severity, type Trends, type TypeSummary, type ZoneList,
 } from "@/lib/exception-patterns-api"
 import { useI18n } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
+import { cn, textOn } from "@/lib/utils"
 
 const CellMap = dynamic(() => import("@/components/analytics-cell-map"), {
   ssr: false,
@@ -180,9 +180,9 @@ function ExceptionPatterns() {
             return (
               <button key={tp} type="button" onClick={() => toggleType(tp)}
                 className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                  on ? "border-transparent text-white" : "border-border bg-background text-muted-foreground hover:bg-muted")}
-                style={on ? { background: TYPE_COLORS[tp] } : undefined}>
-                <span className="h-2 w-2 rounded-full" style={{ background: on ? "#fff" : TYPE_COLORS[tp] }} />
+                  on ? "border-transparent" : "border-border bg-background text-muted-foreground hover:bg-muted")}
+                style={on ? { background: TYPE_COLORS[tp], color: textOn(TYPE_COLORS[tp]) } : undefined}>
+                <span className="h-2 w-2 rounded-full" style={{ background: on ? textOn(TYPE_COLORS[tp]) : TYPE_COLORS[tp] }} />
                 {typeLabel(tp)}
               </button>
             )
@@ -192,14 +192,14 @@ function ExceptionPatterns() {
         {place && <div className="mt-3"><PlaceChip place={place} name={sp.get("name")} onClear={clearPlace} /></div>}
         {error && <p className="mt-2 text-sm text-destructive">{t("xp.loadFailed")} ({error})</p>}
         {overview && (
-          <p className="mt-2 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             {t("xp.window", { from: overview.window.start ? date(overview.window.start) : t("xp.firstEvent"), to: date(overview.window.end) })}
             {overview.data_last_event_at && ` · ${t("xp.dataRange", { from: date(overview.data_first_event_at), to: date(overview.data_last_event_at) })}`}
           </p>
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <DataCompleteness />
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />{t("xp.anonymous")}
           </span>
         </div>
@@ -224,7 +224,7 @@ function ExceptionPatterns() {
         <StatCard icon={MapPin} tone="teal" value={overview?.places.toLocaleString() ?? "—"}
           label={overview ? t("xp.kpi.places", { sources: overview.sources, countries: overview.countries }) : t("xp.kpi.placesShort")} />
       </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">
+      <p className="mt-1 text-xs text-muted-foreground">
         {overview?.change_pct != null && `${t("xp.kpi.vsPrevious", { n: overview.previous_total_events ?? 0 })} `}
         {overview?.avg_excess_pct != null && <><TrendingUp className="inline h-3 w-3" /> {t("xp.kpi.excess")}: +{overview.avg_excess_pct}%</>}
       </p>
@@ -269,7 +269,7 @@ function ExceptionPatterns() {
               </ResponsiveContainer>
             </div>
           )}
-          <p className="mt-1 text-[11px] text-muted-foreground">{t("xp.trends.localTime")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("xp.trends.localTime")}</p>
         </Panel>
         <Panel title={t("xp.trends.byWeekday")}>
           {weekdays.every((w) => !w.total) ? <EmptyState>{t("xp.noData")}</EmptyState> : (
@@ -322,7 +322,7 @@ function ExceptionPatterns() {
               </div>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-4 py-2 text-xs text-muted-foreground">
             <span className="font-medium">{t("xp.heatmap.legend", { size: heat?.cell_size_m ?? "—" })}</span>
             {[["#fde047", "< 25%"], ["#f59e0b", "25–50%"], ["#ea580c", "50–75%"], ["#b91c1c", "≥ 75%"]].map(([c, l]) => (
               <span key={l} className="inline-flex items-center gap-1.5">
@@ -334,13 +334,13 @@ function ExceptionPatterns() {
               {t("xp.heatmap.showZones")}
             </label>
           </div>
-          <p className="flex items-start gap-1.5 px-4 pb-3 text-[11px] leading-snug text-muted-foreground">
+          <p className="flex items-start gap-1.5 px-4 pb-3 text-xs leading-snug text-muted-foreground">
             <Info className="mt-px h-3.5 w-3.5 shrink-0" />{t("xp.heatmap.note")}
           </p>
         </Panel>
 
         <Panel title={t("xp.zones.title")} className="xl:col-span-2" bodyClassName="pb-2">
-          <p className="mb-2 text-[11px] text-muted-foreground">
+          <p className="mb-2 text-xs text-muted-foreground">
             {zones ? t("xp.zones.criteria", {
               n: String(zones.criteria.zone_min_events ?? ""), size: String(zones.criteria.zone_cell_size_m ?? ""),
               total: zones.total,
@@ -352,7 +352,7 @@ function ExceptionPatterns() {
             <div className="-mx-4 max-h-[24rem] overflow-auto">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card">
-                  <tr className="border-y border-border bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <tr className="border-y border-border bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
                     <th className="px-4 py-2 font-medium">#</th>
                     <th className="px-2 py-2 font-medium">{t("xp.zones.place")}</th>
                     <th className="px-2 py-2 font-medium">{t("xp.zones.dominant")}</th>
@@ -369,7 +369,7 @@ function ExceptionPatterns() {
                         <p className="truncate text-foreground" title={z.place && z.road_name ? z.road_name : undefined}>{z.place || z.road_name || `${z.latitude.toFixed(4)}, ${z.longitude.toFixed(4)}`}</p>
                         <Link href={`/historical?lat=${z.latitude.toFixed(5)}&lon=${z.longitude.toFixed(5)}&r=${Math.round(z.radius_m)}&name=${encodeURIComponent(z.place || z.road_name || "")}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-[11px] font-medium text-primary hover:underline">
+                          className="text-xs font-medium text-primary hover:underline">
                           {t("xp.zones.module4")}
                         </Link>
                       </td>
@@ -378,11 +378,11 @@ function ExceptionPatterns() {
                           <span className="h-2 w-2 rounded-full" style={{ background: TYPE_COLORS[z.dominant_type] }} />
                           {typeLabel(z.dominant_type)} <span className="text-muted-foreground">{Math.round(z.dominant_share * 100)}%</span>
                         </span>
-                        {z.multi_type && <p className="text-[10px] text-muted-foreground">{t("xp.zones.multi")}</p>}
+                        {z.multi_type && <p className="text-[11px] text-muted-foreground">{t("xp.zones.multi")}</p>}
                       </td>
                       <td className="px-2 py-2 text-right tabular-nums">{z.events}</td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {z.high_severity} <span className="text-[10px] text-muted-foreground">{Math.round(z.high_severity_share * 100)}%</span>
+                        {z.high_severity} <span className="text-[11px] text-muted-foreground">{Math.round(z.high_severity_share * 100)}%</span>
                       </td>
                     </tr>
                   ))}
@@ -395,7 +395,7 @@ function ExceptionPatterns() {
 
       <MethodologyPanel onSaved={() => setReload((n) => n + 1)} />
 
-      <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
+      <p className="mt-4 flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">
         <MapPin className="mt-px h-3.5 w-3.5 shrink-0" />
         {t("xp.module4Note")}{" "}
         <Link href="/historical" className="font-medium text-primary hover:underline">{t("dash.nav.historical")}</Link>
@@ -444,8 +444,9 @@ function SeverityChart({ rows }: { rows: BreakdownRow[] }) {
         aria-label={data.map((r) => `${t(`xp.sev.${r.key}`)} ${pct(r.count)} %`).join(", ")}>
         {data.map((r) => (
           <div key={r.key} title={`${t(`xp.sev.${r.key}`)} · ${r.count.toLocaleString(locale)} (${pct(r.count)} %)`}
-            className="flex items-center justify-center overflow-hidden text-[11px] font-semibold text-white"
-            style={{ width: `${(r.count / total) * 100}%`, background: SEVERITY_COLOR[r.key] ?? SEVERITY_COLOR.unknown }}>
+            className="flex items-center justify-center overflow-hidden text-xs font-semibold"
+            style={{ width: `${(r.count / total) * 100}%`, background: SEVERITY_COLOR[r.key] ?? SEVERITY_COLOR.unknown,
+              color: textOn(SEVERITY_COLOR[r.key] ?? SEVERITY_COLOR.unknown) }}>
             {r.count / total >= 0.08 && `${Math.round(pct(r.count))} %`}
           </div>
         ))}
@@ -489,7 +490,7 @@ function BandChart({ rows, types, typeLabel, note, suffix = "" }: {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">{note(total)}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{note(total)}</p>
     </>
   )
 }
@@ -509,12 +510,12 @@ function TypeCard({ type, summary, active, dimmed, onClick }: {
       className={cn("flex flex-col rounded-xl border bg-card p-4 text-left shadow-sm transition-colors hover:border-primary/40",
         active ? "border-primary ring-1 ring-primary" : "border-border", dimmed && "opacity-50")}>
       <div className="flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg text-white" style={{ background: TYPE_COLORS[type] }}>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: TYPE_COLORS[type], color: textOn(TYPE_COLORS[type]) }}>
           <Gauge className="h-4 w-4" />
         </span>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">{t(`xp.analysis.${type}`)}</p>
-          <p className="text-[11px] text-muted-foreground">{t(`xp.analysisDesc.${type}`)}</p>
+          <p className="text-xs text-muted-foreground">{t(`xp.analysisDesc.${type}`)}</p>
         </div>
       </div>
       <div className="mt-3 flex items-baseline gap-2">
@@ -526,13 +527,13 @@ function TypeCard({ type, summary, active, dimmed, onClick }: {
         {s && sevTotal > 0 && (["high", "medium", "low", "unknown"] as const).map((k) =>
           s.by_severity[k] ? <span key={k} style={{ width: `${(s.by_severity[k] / sevTotal) * 100}%`, background: SEVERITY_COLOR[k] }} /> : null)}
       </div>
-      <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-muted-foreground">
+      <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground">
         {(["high", "medium", "low", "unknown"] as const).map((k) => s?.by_severity[k] ? (
           <span key={k} className="inline-flex items-center gap-1">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: SEVERITY_COLOR[k] }} />{t(`xp.sev.${k}`)} {s.by_severity[k]}
           </span>) : null)}
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
         <dt className="text-muted-foreground">{t("xp.card.avgSpeed")}</dt>
         <dd className="text-right tabular-nums text-foreground">{s?.avg_speed_kmh != null ? `${s.avg_speed_kmh} km/h` : "—"}</dd>
         {type === "SPEEDING" ? (
@@ -553,9 +554,9 @@ function TypeCard({ type, summary, active, dimmed, onClick }: {
       </dl>
       {s && s.top_roads.length > 0 && (
         <div className="mt-2 border-t border-border pt-2">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{t("xp.card.topRoads")}</p>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("xp.card.topRoads")}</p>
           {s.top_roads.map((r) => (
-            <p key={r.road_name} className="flex justify-between gap-2 truncate text-[11px] text-foreground">
+            <p key={r.road_name} className="flex justify-between gap-2 truncate text-xs text-foreground">
               <span className="truncate">{r.road_name}</span><span className="tabular-nums text-muted-foreground">{r.count}</span>
             </p>
           ))}

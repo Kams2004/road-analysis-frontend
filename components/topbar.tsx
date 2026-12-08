@@ -51,8 +51,9 @@ export function Topbar() {
       <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
         <Notifications />
         <SettingsLink />
-        <ThemeToggle />
-        <LanguageSelect compact />
+        {/* phones: the bar keeps search, alerts and the account menu; language is on the profile page */}
+        <span className="hidden sm:contents"><ThemeToggle /></span>
+        <span className="hidden sm:contents"><LanguageSelect compact /></span>
         <UserMenu />
       </div>
     </header>
@@ -252,7 +253,7 @@ function Notifications() {
         <Button variant="ghost" size="icon" className="relative" aria-label={t("topbar.notifications")}>
           <Bell className="h-5 w-5" />
           {badge > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 min-w-[1.1rem] rounded-full bg-destructive px-1 py-0.5 text-center text-[10px] font-bold leading-none text-white">
+            <span className="absolute -right-0.5 -top-0.5 min-w-[1.1rem] rounded-full bg-destructive px-1 py-0.5 text-center text-[11px] font-bold leading-none text-white">
               {badge > 99 ? "99+" : badge}
             </span>
           )}
@@ -285,7 +286,7 @@ function Notifications() {
                 <FileWarning className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <span className="min-w-0">
                   <span className="block">{t("topbar.eventsMissing", { name: a.name, n: late.length })}</span>
-                  <span className="block text-[11px] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     {late.slice(-3).reverse().join(" · ")}{late.length > 3 ? " …" : ""}
                   </span>
                 </span>
@@ -349,7 +350,7 @@ function UserMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-2.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
             {initials(user.full_name)}

@@ -26,7 +26,7 @@ const metres = (m: number | null) => (m === null ? "—" : m >= 1000 ? `${(m / 1
 export function VoteCounts({ s, className }: { s: ApiSignalement; className?: string }) {
   const { t } = useI18n()
   const item = (Icon: typeof ThumbsUp, n: number, label: string, tone: string) => (
-    <span className={cn("inline-flex items-center gap-0.5 tabular-nums", n ? tone : "text-muted-foreground/60")} title={label}>
+    <span className={cn("inline-flex items-center gap-0.5 tabular-nums", n ? tone : "text-muted-foreground")} title={label}>
       <Icon className="h-3.5 w-3.5" aria-hidden />
       <span className="sr-only">{label}: </span>{n}
     </span>
@@ -96,7 +96,7 @@ export function VotesSheet({ signalement, onClose }: { signalement: ApiSignaleme
                     <div className={cn("flex items-center gap-1.5 text-lg font-semibold tabular-nums", tone)}>
                       <Icon className="h-4 w-4" />{n}
                     </div>
-                    <p className="text-[11px] leading-tight text-muted-foreground">{label}</p>
+                    <p className="text-xs leading-tight text-muted-foreground">{label}</p>
                   </div>
                 ))}
               </div>

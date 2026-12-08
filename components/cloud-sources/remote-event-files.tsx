@@ -46,7 +46,7 @@ export function sourceTone(source: string): string {
 
 export function SourceBadge({ source }: { source: string | null | undefined }) {
   if (!source) return null
-  return <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold", sourceTone(source))}>{source}</span>
+  return <span className={cn("rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold", sourceTone(source))}>{source}</span>
 }
 
 export function RemoteEventFiles({ connection, canEdit, onProcessed }: {
@@ -128,7 +128,7 @@ export function RemoteEventFiles({ connection, canEdit, onProcessed }: {
         </Button>
       </div>
       {open && <>
-      {!data && !error && <p className="text-[11px] text-muted-foreground">{t(`${S}.remote.hint`)}</p>}
+      {!data && !error && <p className="text-xs text-muted-foreground">{t(`${S}.remote.hint`)}</p>}
       {error && <Alert variant="destructive"><AlertDescription className="text-xs">{error}</AlertDescription></Alert>}
       {data && (data.items.length === 0 ? (
         <p className="py-4 text-center text-xs text-muted-foreground">{t(`${S}.remote.empty`)}</p>
@@ -151,14 +151,14 @@ export function RemoteEventFiles({ connection, canEdit, onProcessed }: {
                   <tr key={f.name} className="border-t border-border/60 align-top">
                     <td className="px-3 py-1.5">
                       <p className="font-mono">{f.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{t(`${S}.remote.modified`, { at: fmt(f.modified_at) })}</p>
+                      <p className="text-[11px] text-muted-foreground">{t(`${S}.remote.modified`, { at: fmt(f.modified_at) })}</p>
                     </td>
                     <td className="px-2 py-1.5"><SourceBadge source={f.source} /></td>
                     <td className="px-2 py-1.5">
                       <span className={cn("inline-flex items-center gap-1 font-medium", STATE_TONE[f.state])}>
                         <Icon className="h-3.5 w-3.5" />{t(`${S}.remote.state.${f.state}`)}
                       </span>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[11px] text-muted-foreground">
                         {f.state === "imported" ? t(`${S}.remote.importedInfo`, { n: f.events.toLocaleString(locale), at: fmt(f.imported_at) })
                           : f.state === "scheduled" ? t(`${S}.remote.dueAt`, { at: fmt(f.due_at) })
                           : f.state === "queued" ? t(`${S}.remote.nextCheck`)
@@ -188,7 +188,7 @@ export function RemoteEventFiles({ connection, canEdit, onProcessed }: {
         </div>
       ))}
       {data && items.length > PAGE && (
-        <TablePagination page={Math.min(page, pages)} pageSize={PAGE} total={items.length} onPageChange={setPage} className="py-1" />
+        <TablePagination loading={loading} page={Math.min(page, pages)} pageSize={PAGE} total={items.length} onPageChange={setPage} className="py-1" />
       )}
       </>}
     </div>

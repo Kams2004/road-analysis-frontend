@@ -180,7 +180,7 @@ function AuditTrail() {
                         <span className="truncate text-sm" title={row.actor_label ?? row.actor_id ?? ""}>
                           {row.actor_label ?? row.actor_id ?? t("account.audit.system")}
                         </span>
-                        <Badge variant="outline" className="text-[10px]">{row.actor_type}</Badge>
+                        <Badge variant="outline" className="text-[11px]">{row.actor_type}</Badge>
                       </div>
                     </TableCell>
                     <TableCell className="py-1.5"><code className="font-mono text-xs">{row.action}</code></TableCell>
@@ -235,7 +235,7 @@ function AuditTrail() {
         </TableBody>
       </Table>
 
-      <TablePagination
+      <TablePagination loading={loading}
         page={page + 1}
         pageSize={pageSize}
         total={total}

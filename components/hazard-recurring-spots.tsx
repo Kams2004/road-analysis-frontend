@@ -80,7 +80,7 @@ export function RecurringSpotsView({ onOpenHazard, reloadKey }: { onOpenHazard: 
         }
       >
         <Select value={type} onValueChange={setType}>
-          <SelectTrigger className={TOOLBAR_SELECT} aria-label={t("m6.filter.type")}><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-9 w-full sm:w-auto sm:min-w-36" aria-label={t("m6.filter.type")}><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("hzl.rs.allTypes")}</SelectItem>
             {DETECTION_TYPES.map((ty) => <SelectItem key={ty} value={ty}>{L.typeLabel(ty)}</SelectItem>)}
@@ -162,11 +162,11 @@ export function RecurringSpotsView({ onOpenHazard, reloadKey }: { onOpenHazard: 
                   <div className="flex max-w-[320px] flex-wrap gap-1">
                     {codes.slice(0, MAX_CODES).map(({ code, id }) => (
                       <button key={id ?? code} type="button" disabled={!id} onClick={() => id && onOpenHazard(id)}>
-                        <Badge variant="outline" className="font-mono text-[10px] text-primary hover:bg-primary/10">{code}</Badge>
+                        <Badge variant="outline" className="font-mono text-[11px] text-primary hover:bg-primary/10">{code}</Badge>
                       </button>
                     ))}
                     {codes.length > MAX_CODES && (
-                      <Badge variant="secondary" className="text-[10px]">+{codes.length - MAX_CODES}</Badge>
+                      <Badge variant="secondary" className="text-[11px]">+{codes.length - MAX_CODES}</Badge>
                     )}
                   </div>
                 </TableCell>

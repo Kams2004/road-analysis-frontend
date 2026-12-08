@@ -237,13 +237,13 @@ function UsersAdmin() {
                     <TableCell className="py-1.5 pl-4">
                       <div className="flex items-center gap-2 font-medium text-foreground">
                         {u.full_name}
-                        {self && <Badge variant="outline" className="text-[10px]">{t("admin.users.you")}</Badge>}
+                        {self && <Badge variant="outline" className="text-[11px]">{t("admin.users.you")}</Badge>}
                         {u.account_type === "mobile" ? (
-                          <StatusBadge tone="purple" dot={false} className="text-[10px]">
+                          <StatusBadge tone="purple" dot={false} className="text-[11px]">
                             <Smartphone className="h-3 w-3" />{t("admin.users.accountMobile")}
                           </StatusBadge>
                         ) : (
-                          <StatusBadge tone="slate" dot={false} className="text-[10px]">
+                          <StatusBadge tone="slate" dot={false} className="text-[11px]">
                             <Briefcase className="h-3 w-3" />{t("admin.users.accountStaff")}
                           </StatusBadge>
                         )}
@@ -363,7 +363,7 @@ function UsersAdmin() {
           </TableBody>
         </Table>
 
-        <TablePagination
+        <TablePagination loading={loading}
           page={page + 1}
           pageSize={pageSize}
           total={total}
@@ -596,9 +596,9 @@ function UserFormDialog({
                     <Checkbox checked={checked} onCheckedChange={(c) => toggleRole(r.id, c === true)} className="mt-0.5" />
                     <span className="flex flex-wrap items-center gap-1.5">
                       <span className={r.is_active ? "" : "line-through decoration-muted-foreground/50"}>{r.name}</span>
-                      {r.is_system && <Badge variant="outline" className="text-[10px]">{t("roles.system")}</Badge>}
+                      {r.is_system && <Badge variant="outline" className="text-[11px]">{t("roles.system")}</Badge>}
                       {!r.is_active && (
-                        <Badge variant="outline" className="text-[10px] text-muted-foreground">{t("admin.users.roleInactive")}</Badge>
+                        <Badge variant="outline" className="text-[11px] text-muted-foreground">{t("admin.users.roleInactive")}</Badge>
                       )}
                       {r.mfa_required && <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-label={t("roles.mfaRequired")} />}
                     </span>

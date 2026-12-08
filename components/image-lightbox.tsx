@@ -14,6 +14,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ZoomableImage, type BBox } from "@/components/zoomable-image"
@@ -126,7 +127,7 @@ export function ImageLightbox({ items, index, onIndexChange, onClose }: {
                 </div>
               )}
             </DialogHeader>
-            <div className="p-4">
+            <div className="relative p-4">
               {isVideo ? (
                 <video key={item.src ?? ""} src={item.src ?? undefined} controls autoPlay playsInline
                   className="mx-auto block max-h-[72vh] w-full rounded-xl bg-black" />
@@ -134,11 +135,36 @@ export function ImageLightbox({ items, index, onIndexChange, onClose }: {
                 <ZoomableImage src={item.src} alt={title} bbox={item.bbox ?? null} keyboard expandable={false}
                   imgClassName="max-h-[72vh]" />
               )}
+              {/* previous / next on the dark sides of the picture */}
+              {prev != null && (
+                <SideArrow side="left" label={t("ht.ev.prev")} onClick={() => onIndexChange(prev)} />
+              )}
+              {next != null && (
+                <SideArrow side="right" label={t("ht.ev.next")} onClick={() => onIndexChange(next)} />
+              )}
             </div>
           </>
         )}
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** A round arrow on a side of the picture (over the dark band), vertically centred. Pointer events stop
+ * here so the zoomable picture under it does not start a drag. */
+function SideArrow({ side, label, onClick }: { side: "left" | "right"; label: string; onClick: () => void }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight
+  return (
+    <button type="button" aria-label={label} title={label}
+      onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onClick={(e) => { e.stopPropagation(); onClick() }}
+      className={cn("absolute top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full",
+        "bg-black/55 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:scale-105 hover:bg-black/75",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+        side === "left" ? "left-6 sm:left-16" : "right-6 sm:right-16")}>
+      <Icon className="h-7 w-7" />
+    </button>
   )
 }
 

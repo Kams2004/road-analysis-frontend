@@ -39,7 +39,7 @@ export const kindOf = (r: Pick<RejectionReason, "kind">): RejectionKind => r.kin
 export function RejectionKindBadge({ kind, className }: { kind: RejectionKind; className?: string }) {
   const { t } = useM6Labels()
   return (
-    <Badge variant="outline" title={t(`rej.kind.${kind}.help`)} className={cn("whitespace-nowrap text-[10px]", KIND_BADGE[kind], className)}>
+    <Badge variant="outline" title={t(`rej.kind.${kind}.help`)} className={cn("whitespace-nowrap text-[11px]", KIND_BADGE[kind], className)}>
       {t(`rej.kind.${kind}.short`)}
     </Badge>
   )
@@ -169,7 +169,7 @@ function ReasonTypeTable({ type, total: initialTotal, readOnly, reloadKey }: {
 
   return (
     <SectionCard id={`reasons-${type}`} icon={Ban} tone="slate" title={typeLabel(type)}
-      badge={<Badge variant="secondary" className="text-[10px]">{initialTotal}</Badge>} contentClassName="p-0">
+      badge={<Badge variant="secondary" className="text-[11px]">{initialTotal}</Badge>} contentClassName="p-0">
       {initialTotal > PAGE_SIZE && (
         <div className="relative border-b border-border px-5 py-3">
           <Search className="pointer-events-none absolute left-7 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -206,7 +206,7 @@ function ReasonTypeTable({ type, total: initialTotal, readOnly, reloadKey }: {
                       ) : (
                         <span className="block text-sm font-medium">{tl(`rej.code.${r.code}`, r.label)}</span>
                       )}
-                      <code className="break-all text-[11px] text-muted-foreground">{r.code}</code>
+                      <code className="break-all text-xs text-muted-foreground">{r.code}</code>
                     </TableCell>
                     <TableCell className="hidden whitespace-normal break-words md:table-cell">
                       {isEditing ? (
@@ -248,7 +248,7 @@ function ReasonTypeTable({ type, total: initialTotal, readOnly, reloadKey }: {
         </div>
       )}
       {total > PAGE_SIZE && (
-        <TablePagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+        <TablePagination loading={loading} page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       )}
     </SectionCard>
   )
@@ -298,7 +298,7 @@ function AddReasonCard({ onAdded }: { onAdded: (r: RejectionReason) => void }) {
         <div className="space-y-1.5">
           <Label htmlFor="rr-label" className="text-xs">{t("rr.add.label")}</Label>
           <Input id="rr-label" className="h-8 text-sm" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={120} />
-          {code && <p className="text-[11px] text-muted-foreground">{t("rr.add.code", { code })}</p>}
+          {code && <p className="text-xs text-muted-foreground">{t("rr.add.code", { code })}</p>}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="rr-desc" className="text-xs">{t("rr.add.description")}</Label>
@@ -307,7 +307,7 @@ function AddReasonCard({ onAdded }: { onAdded: (r: RejectionReason) => void }) {
         <div className="space-y-1.5">
           <Label className="text-xs">{t("rej.kind.label")}</Label>
           <KindSelect value={kind} onChange={setKind} />
-          <p className="text-[11px] text-muted-foreground">{t(`rej.kind.${kind}.help`)}</p>
+          <p className="text-xs text-muted-foreground">{t(`rej.kind.${kind}.help`)}</p>
         </div>
         <div className="sm:col-span-2 lg:col-span-4">
           <Button type="submit" size="sm" disabled={busy || !code}>

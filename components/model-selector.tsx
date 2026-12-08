@@ -31,7 +31,7 @@ export const AVAILABLE_MODELS: DetectionModel[] = [
     name: "Traffic Signs",
     description: "Detect road signs (stop, speed limits…) and traffic lights",
     icon: <AlertTriangle className="h-4 w-4" />,
-    color: "bg-warning/10 text-warning border-warning/30 hover:bg-warning/20",
+    color: "bg-warning/10 text-amber-700 dark:text-warning border-warning/30 hover:bg-warning/20",
   },
   {
     id: "speed_hump",

@@ -13,11 +13,11 @@ const buttonVariants = cva(
         destructive:
           'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
         outline:
-          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50',
+          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 dark:hover:text-foreground',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost:
-          'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+          'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 dark:hover:text-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
@@ -36,6 +36,20 @@ const buttonVariants = cva(
   },
 )
 
+// Hover text colours of the outline / ghost variants (accent-foreground = white in light mode).
+const VARIANT_HOVER_TEXT = /(^|\s)(dark:)?hover:text-\S+/g
+
+/** The variant's classes. A button that sets its own hover background (e.g. `hover:bg-destructive/10`,
+ * a pale tint) but no hover text colour keeps its own text colour on hover: the variant's hover text
+ * (white, made for the teal accent background) would make it invisible on the pale tint. */
+function variantClasses(variant: VariantProps<typeof buttonVariants>['variant'],
+                        size: VariantProps<typeof buttonVariants>['size'], className?: string) {
+  const base = buttonVariants({ variant, size })
+  const ownHoverBg = !!className && /(^|\s)(dark:)?hover:bg-/.test(className)
+  const ownHoverText = !!className && /(^|\s)(dark:)?hover:text-/.test(className)
+  return ownHoverBg && !ownHoverText ? base.replace(VARIANT_HOVER_TEXT, ' ') : base
+}
+
 function Button({
   className,
   variant,
@@ -51,7 +65,7 @@ function Button({
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(variantClasses(variant, size, className), className)}
       {...props}
     />
   )

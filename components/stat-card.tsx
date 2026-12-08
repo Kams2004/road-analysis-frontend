@@ -50,7 +50,7 @@ export function StatCard({
         <Icon className="h-5 w-5" />
       </div>
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="line-clamp-2 text-xs font-medium leading-tight text-muted-foreground sm:truncate sm:leading-normal">{label}</p>
         <div className="flex items-baseline gap-2">
           <span className="text-xl font-bold leading-tight text-foreground">{value}</span>
           {trend != null && (
