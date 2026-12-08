@@ -24,6 +24,10 @@ export const en: Record<string, string> = {
   "rej.code.ai_moving_vehicle": "Moving vehicle",
   "rej.code.ai_box_too_large": "Box too large / roadside",
 
+  "pv.rule.title": "Review rule",
+  "pv.rule.validate": "Validate: any part of the vehicle is on the tarmac, or on the edge of the road right next to it.",
+  "pv.rule.reject": "Reject as “Off the road”: the whole vehicle is clearly away from the road (yard, car park, in front of a shop, behind a ditch).",
+  "rej.desc.parked_vehicle.ai_off_road": "The whole vehicle is clearly away from the road: yard, car park, in front of a shop, behind a ditch. If any part is on the tarmac or on the edge right next to it, validate instead.",
   "pv.subtype.blocking": "Blocking the lane",
   "pv.subtype.wrong_side": "Wrong side",
   "pv.subtype.roadside": "Roadside",
@@ -128,6 +132,10 @@ export const fr: Record<string, string> = {
   "rej.code.ai_moving_vehicle": "Véhicule en mouvement",
   "rej.code.ai_box_too_large": "Cadre trop grand / bas-côté",
 
+  "pv.rule.title": "Règle de validation",
+  "pv.rule.validate": "Valider : une partie du véhicule est sur le goudron, ou sur le bord de la route juste à côté.",
+  "pv.rule.reject": "Rejeter « Hors de la route » : tout le véhicule est nettement à l'écart de la route (cour, parking, devant une boutique, derrière un fossé).",
+  "rej.desc.parked_vehicle.ai_off_road": "Tout le véhicule est nettement à l'écart de la route : cour, parking, devant une boutique, derrière un fossé. Si une partie est sur le goudron ou sur le bord juste à côté, validez plutôt.",
   "pv.subtype.blocking": "Bloque la voie",
   "pv.subtype.wrong_side": "Mauvais côté",
   "pv.subtype.roadside": "Bord de route",
@@ -232,6 +240,10 @@ export const es: Record<string, string> = {
   "rej.code.ai_moving_vehicle": "Vehículo en movimiento",
   "rej.code.ai_box_too_large": "Recuadro demasiado grande / arcén",
 
+  "pv.rule.title": "Regla de validación",
+  "pv.rule.validate": "Validar: alguna parte del vehículo está sobre el asfalto, o en el borde de la vía justo al lado.",
+  "pv.rule.reject": "Rechazar «Fuera de la vía»: todo el vehículo está claramente apartado de la vía (patio, aparcamiento, delante de una tienda, detrás de una zanja).",
+  "rej.desc.parked_vehicle.ai_off_road": "Todo el vehículo está claramente apartado de la vía: patio, aparcamiento, delante de una tienda, detrás de una zanja. Si alguna parte está sobre el asfalto o en el borde justo al lado, valide.",
   "pv.subtype.blocking": "Bloquea el carril",
   "pv.subtype.wrong_side": "Lado contrario",
   "pv.subtype.roadside": "Borde de la vía",

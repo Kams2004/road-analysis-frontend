@@ -6,6 +6,7 @@
  * pagination, and a side panel with the evidence, location, cluster preview,
  * history and the Accept / Correct / Reject / Reopen actions.
  */
+import { DEGRADED_ROAD_COLOR, filterKinds, kindFilter, kindOf as hazardKind } from "@/lib/hazard-kind"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
@@ -152,8 +153,9 @@ export default function ValidationsPage() {
   // List (the same request serves the normal load and the silent background refresh).
   const fetchList = useCallback(() => {
     const f = debounced
+    const kind = kindFilter(f.type)                          // "degraded road" = potholes of that subtype
     const common = {
-      type: f.type,
+      type: kind.type ?? "all",
       date_from: f.dateFrom || undefined,
       date_to: f.dateTo || undefined,
       skip: (page - 1) * pageSize,
@@ -164,6 +166,7 @@ export default function ValidationsPage() {
       : tab === "validated"
       ? getQueue({
           ...common,
+          subtype: kind.subtype,
           status: VALIDATED_STATUSES,
           reviewer: f.reviewer.trim() || undefined,
           country: f.country.trim() || undefined,
@@ -173,6 +176,7 @@ export default function ValidationsPage() {
         })
       : getQueue({
           ...common,
+          subtype: kind.subtype,
           status: tab === "pending" ? "pending" : "location_pending",
           min_confidence: f.minConf === "all" ? undefined : Number(f.minConf),
           audit_sample: f.ai === "audit" ? true : undefined,
@@ -339,7 +343,7 @@ export default function ValidationsPage() {
                   <SelectTrigger className={TOOLBAR_SELECT} aria-label={t("m6.filter.type")}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">{t("pmap.val.allTypes")}</SelectItem>
-                    {DETECTION_TYPES.map((ty) => <SelectItem key={ty} value={ty}>{L.typeLabel(ty)}</SelectItem>)}
+                    {filterKinds(DETECTION_TYPES).map((ty) => <SelectItem key={ty} value={ty}>{L.typeLabel(ty)}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 {isQueue ? (
@@ -354,7 +358,7 @@ export default function ValidationsPage() {
                       </SelectContent>
                     </Select>
                     <Select value={filters.ai} onValueChange={(v) => setF("ai", v)}>
-                      <SelectTrigger className="h-9 w-full sm:w-48" aria-label={t("ai.filter.label")}><SelectValue /></SelectTrigger>
+                      <SelectTrigger className={TOOLBAR_SELECT} aria-label={t("ai.filter.label")}><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">{t("ai.filter.any")}</SelectItem>
                         <SelectItem value="audit">{t("ai.filter.audit")}</SelectItem>
@@ -416,12 +420,11 @@ export default function ValidationsPage() {
                     <Input className="h-9 w-full sm:w-40" placeholder={t("m6.filter.reviewer")} value={filters.reviewer} onChange={(e) => setF("reviewer", e.target.value)} aria-label={t("m6.filter.reviewer")} />
                   </>
                 )}
+                {/* the period stays on one line: "Du … Au …" never split across two rows */}
                 <div className="flex items-center gap-1.5">
                   <Label htmlFor="v-from" className="shrink-0 text-xs text-muted-foreground">{t("m6.filter.from")}</Label>
                   <Input id="v-from" type="date" className="h-9 w-36" value={filters.dateFrom} onChange={(e) => setF("dateFrom", e.target.value)} />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Label htmlFor="v-to" className="shrink-0 text-xs text-muted-foreground">{t("m6.filter.to")}</Label>
+                  <Label htmlFor="v-to" className="ml-1 shrink-0 text-xs text-muted-foreground">{t("m6.filter.to")}</Label>
                   <Input id="v-to" type="date" className="h-9 w-36" value={filters.dateTo} onChange={(e) => setF("dateTo", e.target.value)} />
                 </div>
               </DataToolbar>
@@ -471,12 +474,15 @@ export default function ValidationsPage() {
                     <TableRow key={d.id} className={cn("h-11 cursor-pointer", selected?.id === d.id && "bg-muted/40", g && "opacity-55")}
                       title={g ? goneText(g) : undefined} onClick={() => open(d)}>
                       <TableCell className="py-1.5 pl-4"><Thumb url={d.crop_url ?? d.image_url} className="h-7 w-10" /></TableCell>
-                      <TableCell className="py-1.5">
+                      {/* badges wrap inside the cell (table cells do not wrap by default: they spilled over the next column) */}
+                      <TableCell className="min-w-[13rem] max-w-[22rem] whitespace-normal py-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium">{L.typeLabel(d.type)}</span>
+                          <span className="font-medium" style={hazardKind(d.type, d.subtype) !== d.type ? { color: DEGRADED_ROAD_COLOR } : undefined}>
+                            {L.hazardLabel(d.type, d.subtype)}
+                          </span>
                           <span className="font-mono text-xs text-muted-foreground">{d.id.slice(0, 8)}</span>
                         </div>
-                        {d.subtype && <div className="text-xs text-muted-foreground">{L.subtypeLabel(d.type, d.subtype)}</div>}
+                        {d.subtype && hazardKind(d.type, d.subtype) === d.type && <div className="text-xs text-muted-foreground">{L.subtypeLabel(d.type, d.subtype)}</div>}
                         <AiBadges d={d} className="mt-0.5" />
                         <AiDetailsBadges d={d} hideSubtype className="mt-0.5" />
                       </TableCell>
@@ -627,6 +633,18 @@ type Mode = "idle" | "correct" | "reject" | "reopen" | "location"
 
 const AUTO_NEXT_KEY = "validations.autoNext"
 
+/** The review rule of parked vehicles, shown where the decision is taken: one rule for every validator. */
+function ParkedVehicleRule() {
+  const { t } = useM6Labels()
+  return (
+    <div className="rounded-lg border bg-muted/30 p-3 text-xs" role="note" aria-label={t("pv.rule.title")}>
+      <p className="mb-1.5 font-semibold uppercase tracking-wide text-muted-foreground">{t("pv.rule.title")}</p>
+      <p className="flex items-start gap-2"><CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" /><span>{t("pv.rule.validate")}</span></p>
+      <p className="mt-1 flex items-start gap-2"><XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive" /><span>{t("pv.rule.reject")}</span></p>
+    </div>
+  )
+}
+
 function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, onReasonAdded, notice, autoNext,
   onAutoNext, tick }: {
   item: M6Detection
@@ -733,6 +751,11 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
     severity_score: newType === "pothole" ? sevNum : undefined,
     note: noteVal,
   }), t("m6.toast.corrected"))
+  // a pothole detection that is in fact cracked / crumbling asphalt: accepted as "degraded road" (its own class
+  // in the training dataset and in Label Studio)
+  const acceptDegraded = () => run(() => correctDetection(cur.id, {
+    type: "pothole", subtype: "degraded_road", severity_score: sevNum, note: noteVal,
+  }), t("m6.toast.degraded"))
   const reject = () => run(() => rejectDetection(cur.id, { reason_code: reasonCode, note: noteVal }), t("m6.toast.rejected"))
   const reopen = () => run(() => reopenDetection(cur.id, reopenReason.trim()), t("m6.toast.reopened"), false)
     .then(() => { setMode("idle"); setReopenReason("") })
@@ -774,14 +797,14 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
           </span>
         </div>
       )}
-      <div className="flex items-center justify-end gap-2 border-b px-4 py-1.5 text-xs text-muted-foreground sm:px-6">
+      <div className="flex items-center justify-end gap-2 border-b py-1.5 pl-4 pr-14 text-xs text-muted-foreground sm:pl-6">
         <Label htmlFor="val-auto-next" className="cursor-pointer text-xs font-normal">{t("m6.val.autoNext")}</Label>
         <Switch id="val-auto-next" checked={autoNext} onCheckedChange={onAutoNext} />
       </div>
       <SheetHeader className="border-b p-4 sm:p-6">
         <SheetTitle className="flex flex-wrap items-center gap-2 pr-6">
-          {L.typeLabel(cur.type)}
-          {cur.subtype && <span className="text-sm font-normal text-muted-foreground">{L.subtypeLabel(cur.type, cur.subtype)}</span>}
+          {L.hazardLabel(cur.type, cur.subtype)}
+          {cur.subtype && hazardKind(cur.type, cur.subtype) === cur.type && <span className="text-sm font-normal text-muted-foreground">{L.subtypeLabel(cur.type, cur.subtype)}</span>}
           <StatusBadge status={status} />
         </SheetTitle>
         <SheetDescription className="font-mono text-xs">
@@ -839,6 +862,7 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
             {mode !== "correct" && mode !== "reject" && (
               <>
                 {cur.type === "pothole" && <SeveritySelect value={severity} onChange={setSeverity} />}
+                {cur.type === "parked_vehicle" && <ParkedVehicleRule />}
                 <NoteField value={note} onChange={setNote} />
                 <div className="flex flex-wrap gap-2">
                   <Button className="flex-1 bg-success text-white hover:bg-success/90" disabled={busy} onClick={accept}>
@@ -851,6 +875,12 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
                     <XCircle className="h-4 w-4" />{t("m6.act.reject")}
                   </Button>
                 </div>
+                {cur.type === "pothole" && cur.subtype !== "degraded_road" && (
+                  <Button variant="outline" className="w-full border-amber-500/40 text-amber-800 hover:bg-amber-500/10 dark:text-amber-300"
+                          disabled={busy} onClick={acceptDegraded} title={t("m6.act.degradedHint")}>
+                    <CheckCircle className="h-4 w-4" />{t("m6.act.degraded")}
+                  </Button>
+                )}
               </>
             )}
 
@@ -917,7 +947,9 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
               ) : !reasons.length ? (
                 <p className="py-4 text-center text-sm text-muted-foreground">{t("pmap.val.noReasons")}</p>
               ) : REJECTION_KINDS.map((k) => {
-                const group = reasons.filter((r) => kindOf(r) === k)
+                // parked vehicles: "away from the road" has ONE reason (ai_off_road, with the review rule) — the
+                // general "not road-side" would be a second answer for the same case
+                const group = reasons.filter((r) => kindOf(r) === k && !(type === "parked_vehicle" && r.code === "not_road_side"))
                 if (!group.length) return null
                 return (
                   <div key={k} className="space-y-1.5" role="group" aria-label={t(`rej.kind.${k}`)}>
@@ -931,7 +963,9 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
                         <span className={cn("mt-0.5 h-4 w-4 shrink-0 rounded-full border-2", reasonCode === r.code ? "border-destructive bg-destructive" : "border-muted-foreground")} />
                         <span className="min-w-0">
                           <span className="block text-sm font-medium">{L.tl(`rej.code.${r.code}`, r.label)}{r.is_custom && <span className="ml-1.5 text-xs text-muted-foreground">{t("pmap.val.custom")}</span>}</span>
-                          {r.description && r.description !== r.label && t(`rej.code.${r.code}`) === `rej.code.${r.code}` && <span className="block text-xs text-muted-foreground">{r.description}</span>}
+                          {t(`rej.desc.${type}.${r.code}`) !== `rej.desc.${type}.${r.code}`
+                            ? <span className="block text-xs text-muted-foreground">{t(`rej.desc.${type}.${r.code}`)}</span>
+                            : r.description && r.description !== r.label && t(`rej.code.${r.code}`) === `rej.code.${r.code}` && <span className="block text-xs text-muted-foreground">{r.description}</span>}
                         </span>
                       </button>
                     ))}
