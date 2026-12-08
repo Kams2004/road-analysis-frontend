@@ -31,6 +31,7 @@ import {
   getHazard, hazardMembers, reopenHazard, resolveHazard, type HazardDetail, type HazardMember,
 } from "@/lib/module6-api"
 import { CoordsCopy, placeLabel, placeParts, typeMeta, TypeTile, ZoneBadge } from "./shared"
+import { kindOf } from "@/lib/hazard-kind"
 
 const M6_TONE: Record<string, BadgeTone> = { location_pending: "amber", corrected: "blue", resolved: "slate" }
 export const reviewTone = (s: string | null | undefined): BadgeTone => (s && M6_TONE[s]) || toneForStatus(s)
@@ -112,7 +113,7 @@ export function ClusterDetail({ id, onBack, onChanged, onLoaded, onOpenDetection
   }
 
   const members = hazardMembers(h)
-  const meta = typeMeta(h.type)
+  const meta = typeMeta(h.type, h.subtype)
   const active = h.status === "active"
   const place = placeParts(h)
 
@@ -124,11 +125,11 @@ export function ClusterDetail({ id, onBack, onChanged, onLoaded, onOpenDetection
       <header className="relative overflow-hidden border-b px-4 pb-4 pt-4">
         <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ background: `radial-gradient(120% 90% at 0% 0%, ${meta.color}, transparent 60%)` }} />
         <div className="relative flex flex-wrap items-start gap-3">
-          <TypeTile type={h.type} size="lg" />
+          <TypeTile type={h.type} subtype={h.subtype} size="lg" />
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-semibold leading-tight">{L.typeLabel(h.type)}</h3>
-              {h.subtype && <span className="text-sm text-muted-foreground">{L.subtypeLabel(h.type, h.subtype)}</span>}
+              <h3 className="text-lg font-semibold leading-tight">{L.hazardLabel(h.type, h.subtype)}</h3>
+              {h.subtype && kindOf(h.type, h.subtype) === h.type && <span className="text-sm text-muted-foreground">{L.subtypeLabel(h.type, h.subtype)}</span>}
               <Pill tone={active ? "red" : "slate"}>{L.statusLabel(h.status)}</Pill>
               {h.recurring_spot && <RecurringBadge count={h.recurrence_count} />}
               <ZoneBadge h={h} />
@@ -180,7 +181,7 @@ export function ClusterDetail({ id, onBack, onChanged, onLoaded, onOpenDetection
             value={active ? (h.expires_at ? <ExpiresText iso={h.expires_at} now={now} className="text-sm font-semibold" /> : t("hzl.never")) : L.fmtShort(h.resolved_at)}
             hint={active ? undefined : h.resolved_by ?? undefined} />
         </dl>
-        <p className="relative mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-muted-foreground">
+        <p className="relative mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
           <span>{t("m6.col.firstSeen")}: {L.fmtDate(h.first_detected_at)}</span>
           <span>{t("m6.col.lastSeen")}: {L.fmtDate(h.last_detected_at)}</span>
           <span>{t("m6.hz.radius")}: {h.radius_m != null ? `${Math.round(h.radius_m)} m` : "—"}</span>
@@ -239,7 +240,7 @@ export function ClusterDetail({ id, onBack, onChanged, onLoaded, onOpenDetection
 function Figure({ icon: Icon, label, value, hint }: { icon: typeof Layers; label: string; value: React.ReactNode; hint?: string }) {
   return (
     <div className="rounded-lg border bg-background/70 px-3 py-2" title={hint}>
-      <dt className="flex items-center gap-1 text-[11px] text-muted-foreground"><Icon className="h-3 w-3" />{label}</dt>
+      <dt className="flex items-center gap-1 text-xs text-muted-foreground"><Icon className="h-3 w-3" />{label}</dt>
       <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums">{value}</dd>
     </div>
   )
@@ -254,7 +255,7 @@ function MemberRow({ m, index, cluster, selected, onOpen }: {
 }) {
   const L = useHzlLabels()
   const { t } = L
-  const meta = typeMeta(cluster.type)
+  const meta = typeMeta(cluster.type, cluster.subtype)
   const src = resolveMinioUrl(m.crop_url ?? m.image_url)
   const status = m.review_status ?? m.status ?? "validated"
   const when = m.recorded_at ?? m.captured_at
@@ -263,7 +264,7 @@ function MemberRow({ m, index, cluster, selected, onOpen }: {
   return (
     <li className="relative">
       {/* connector dot on the tree line */}
-      <span className="absolute -left-[27px] top-5 flex h-4 w-4 items-center justify-center rounded-full border-2 bg-background text-[9px] font-bold"
+      <span className="absolute -left-[27px] top-5 flex h-4 w-4 items-center justify-center rounded-full border-2 bg-background text-[11px] font-bold"
         style={{ borderColor: meta.color }} aria-hidden />
       <button type="button" onClick={onOpen} aria-current={selected ? "true" : undefined}
         className={cn(
@@ -275,16 +276,16 @@ function MemberRow({ m, index, cluster, selected, onOpen }: {
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={src} alt="" loading="lazy" className="h-full w-full bg-black object-contain" />
             : <div className="flex h-full items-center justify-center"><ImageIcon className="h-4 w-4 text-muted-foreground/60" /></div>}
-          <span className="absolute left-1 top-1 rounded bg-slate-900/80 px-1 text-[10px] font-semibold text-white">#{index + 1}</span>
+          <span className="absolute left-1 top-1 rounded bg-slate-900/80 px-1 text-[11px] font-semibold text-white">#{index + 1}</span>
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <span className="text-xs font-medium" title={when ? t("pv.time.recordedHint") : undefined}>
               {when ? L.fmtDate(when) : <span className="text-muted-foreground">{t("ht.det.noTime")}</span>}
             </span>
-            <Pill tone={reviewTone(status)} className="text-[10px]">{L.statusLabel(status)}</Pill>
+            <Pill tone={reviewTone(status)} className="text-[11px]">{L.statusLabel(status)}</Pill>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <span className="h-1.5 w-10 overflow-hidden rounded-full bg-muted">
                 <span className="block h-full rounded-full" style={{ width: `${Math.round(m.confidence * 100)}%`, background: meta.color }} />
@@ -300,8 +301,8 @@ function MemberRow({ m, index, cluster, selected, onOpen }: {
             {m.reviewed_by && <span>· {m.reviewed_by === "system" ? t("m6.hist.system") : m.reviewed_by}</span>}
           </div>
           <AiBadges d={{ ai_decision: m.ai_decision ?? null, ai_decision_reason: m.ai_decision_reason ?? null, audit_sample: m.audit_sample ?? null }} />
-          {m.ai_decision_reason && <p className="line-clamp-1 text-[11px] italic text-muted-foreground">{m.ai_decision_reason}</p>}
-          {differs && <p className="truncate text-[11px] text-muted-foreground">{own}</p>}
+          {m.ai_decision_reason && <p className="line-clamp-1 text-xs italic text-muted-foreground">{m.ai_decision_reason}</p>}
+          {differs && <p className="truncate text-xs text-muted-foreground">{own}</p>}
         </div>
       </button>
     </li>

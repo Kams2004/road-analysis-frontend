@@ -613,7 +613,7 @@ export const saveValidationSettings = (body: Partial<ValidationSettings>) =>
 
 export const DETECTION_TYPES = ["pothole", "traffic_sign", "speed_bump", "parked_vehicle"] as const
 export const SUBTYPES: Record<string, string[]> = {
-  pothole: [],
+  pothole: ["degraded_road"],                 // cracked / crumbling asphalt, not a hole (class 1 of the detector v2)
   traffic_sign: ["speed_limit", "stop", "yield", "no_entry", "warning", "direction", "other"],
   speed_bump: [],
   parked_vehicle: ["blocking", "wrong_side", "roadside"],

@@ -8,9 +8,10 @@
  */
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { Car, CircleDot, Copy, MapPin, Signpost, TriangleAlert, Waves } from "lucide-react"
+import { Car, CircleDot, Construction, Copy, MapPin, Signpost, TriangleAlert, Waves } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useT } from "@/lib/i18n"
+import { DEGRADED_ROAD_COLOR, kindOf } from "@/lib/hazard-kind"
 import { cn } from "@/lib/utils"
 
 // ── hazard types ─────────────────────────────────────────────────────────────
@@ -30,6 +31,10 @@ const TYPE_META: Record<string, TypeMeta> = {
     color: "#ef4444", Icon: CircleDot,
     tile: "bg-red-500/10 text-red-600 ring-red-500/25 dark:text-red-400", accent: "before:bg-red-500",
   },
+  degraded_road: {
+    color: DEGRADED_ROAD_COLOR, Icon: Construction,
+    tile: "bg-amber-800/10 text-amber-800 ring-amber-800/25 dark:text-amber-500", accent: "before:bg-amber-800",
+  },
   traffic_sign: {
     color: "#3b82f6", Icon: Signpost,
     tile: "bg-blue-500/10 text-blue-600 ring-blue-500/25 dark:text-blue-400", accent: "before:bg-blue-500",
@@ -48,10 +53,14 @@ const DEFAULT_META: TypeMeta = {
   tile: "bg-violet-500/10 text-violet-600 ring-violet-500/25 dark:text-violet-400", accent: "before:bg-violet-500",
 }
 
-export const typeMeta = (type: string | null | undefined): TypeMeta => (type && TYPE_META[type]) || DEFAULT_META
+/** Colour / icon of a type — of a degraded road when the subtype says so (lib/hazard-kind). */
+export const typeMeta = (type: string | null | undefined, subtype?: string | null): TypeMeta =>
+  TYPE_META[kindOf(type, subtype)] || DEFAULT_META
 
-export function TypeTile({ type, size = "md", className }: { type: string; size?: "sm" | "md" | "lg"; className?: string }) {
-  const m = typeMeta(type)
+export function TypeTile({ type, subtype, size = "md", className }: {
+  type: string; subtype?: string | null; size?: "sm" | "md" | "lg"; className?: string
+}) {
+  const m = typeMeta(type, subtype)
   const box = size === "sm" ? "h-7 w-7 rounded-md" : size === "lg" ? "h-11 w-11 rounded-xl" : "h-9 w-9 rounded-lg"
   const icon = size === "sm" ? "h-3.5 w-3.5" : size === "lg" ? "h-5 w-5" : "h-4 w-4"
   return (
@@ -122,7 +131,7 @@ export function CoordsCopy({ lat, lon, className }: { lat: number | null | undef
     }
   }
   return (
-    <span className={cn("inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground", className)}>
+    <span className={cn("inline-flex items-center gap-1 font-mono text-xs text-muted-foreground", className)}>
       {text}
       <button type="button" onClick={copy} title={t("ht.coords.copy")} aria-label={t("ht.coords.copy")}
         className="rounded p-0.5 hover:bg-muted hover:text-foreground">
@@ -174,7 +183,7 @@ export function ZoneBadge({ h, className }: {
   ].filter(Boolean)
   return (
     <span title={t("ht.zone.title")} className={cn(
-      "inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-inset ring-border",
+      "inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-border",
       className,
     )}>
       {parts.join(" · ")}

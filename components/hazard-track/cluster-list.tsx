@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { DETECTION_TYPES, RESOLUTION_SOURCES, type Hazard, type HazardPlace } from "@/lib/module6-api"
 import { ClusterCard } from "./cluster-card"
 import { TypeTile } from "./shared"
+import { DEGRADED_ROAD, filterKinds } from "@/lib/hazard-kind"
 
 export type ClusterStatus = "active" | "resolved"
 
@@ -73,7 +74,7 @@ export function ClusterList(props: {
   className?: string
 }) {
   const L = useHzlLabels()
-  const { t } = L
+  const { t, locale } = L
   const { filters: f, onFilter } = props
   const [more, setMore] = useState(!!(f.dateFrom || f.dateTo || f.recurring !== "all" || f.resolution !== "all"))
   const activeFilters = [f.type !== "all", !!f.place, f.recurring !== "all", f.resolution !== "all", !!f.dateFrom, !!f.dateTo]
@@ -95,7 +96,7 @@ export function ClusterList(props: {
           <h2 id="ht-clusters-title" className="flex items-center gap-2 text-base font-semibold">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"><MapPin className="h-4 w-4" /></span>
             {t("ht.clusters.title")}
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{props.total}</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{props.loading && !props.items.length ? "…" : props.total.toLocaleString(locale)}</span>
           </h2>
           <div className="inline-flex rounded-lg bg-muted p-0.5 text-xs font-medium" role="tablist" aria-label={t("common.status")}>
             {(["active", "resolved"] as const).map((s) => (
@@ -104,7 +105,7 @@ export function ClusterList(props: {
                   props.status === s ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
                 {s === "active" ? <TriangleAlert className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                 {t(`ht.status.${s}`)}
-                {props.counts[s] != null && <span className="tabular-nums opacity-70">{props.counts[s]}</span>}
+                {props.counts[s] != null && <span className="tabular-nums opacity-70">{props.counts[s]?.toLocaleString(locale)}</span>}
               </button>
             ))}
           </div>
@@ -124,9 +125,9 @@ export function ClusterList(props: {
             <SelectTrigger className="h-9 w-full" aria-label={t("m6.filter.type")}><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("pmap.val.allTypes")}</SelectItem>
-              {DETECTION_TYPES.map((ty) => (
+              {filterKinds(DETECTION_TYPES).map((ty) => (
                 <SelectItem key={ty} value={ty}>
-                  <span className="flex items-center gap-2"><TypeTile type={ty} size="sm" className="h-5 w-5" />{L.typeLabel(ty)}</span>
+                  <span className="flex items-center gap-2"><TypeTile type={ty === DEGRADED_ROAD ? "pothole" : ty} subtype={ty === DEGRADED_ROAD ? DEGRADED_ROAD : null} size="sm" className="h-5 w-5" />{L.typeLabel(ty)}</span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -137,7 +138,7 @@ export function ClusterList(props: {
               <SelectItem value="all">{t("ht.filter.allPlaces")}</SelectItem>
               {props.places.map((p) => (
                 <SelectGroup key={p.town}>
-                  <SelectLabel className="text-[11px] uppercase tracking-wide">{p.town}</SelectLabel>
+                  <SelectLabel className="text-xs uppercase tracking-wide">{p.town}</SelectLabel>
                   <SelectItem value={`t:${p.town}`}>{t("ht.filter.wholeTown", { town: p.town })} ({p.count})</SelectItem>
                   {p.localities.map((l) => (
                     <SelectItem key={l.name} value={`l:${p.town}\u0000${l.name}`}>
@@ -159,7 +160,7 @@ export function ClusterList(props: {
           <div className="flex gap-1">
             <Button variant={more ? "secondary" : "outline"} size="sm" className="h-9 flex-1" onClick={() => setMore((m) => !m)} aria-expanded={more}>
               <Filter className="h-3.5 w-3.5" />{t("ht.filter.more")}
-              {activeFilters > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{activeFilters}</span>}
+              {activeFilters > 0 && <span className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground">{activeFilters}</span>}
             </Button>
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={props.onReset} title={t("m6.filter.reset")} aria-label={t("m6.filter.reset")}>
               <RotateCcw className="h-3.5 w-3.5" />
@@ -186,11 +187,11 @@ export function ClusterList(props: {
               </Select>
             ) : <span />}
             <div className="space-y-1">
-              <Label htmlFor="ht-from" className="text-[11px] text-muted-foreground">{t("m6.filter.from")}</Label>
+              <Label htmlFor="ht-from" className="text-xs text-muted-foreground">{t("m6.filter.from")}</Label>
               <Input id="ht-from" type="date" className="h-9" value={f.dateFrom} onChange={(e) => onFilter("dateFrom", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="ht-to" className="text-[11px] text-muted-foreground">{t("m6.filter.to")}</Label>
+              <Label htmlFor="ht-to" className="text-xs text-muted-foreground">{t("m6.filter.to")}</Label>
               <Input id="ht-to" type="date" className="h-9" value={f.dateTo} onChange={(e) => onFilter("dateTo", e.target.value)} />
             </div>
           </div>

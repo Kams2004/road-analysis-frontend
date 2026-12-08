@@ -17,6 +17,7 @@
  * ?detection=<id>. Resolve / Reopen need detections:edit; the rejected-data
  * export needs datasets:view. Components: components/hazard-track/*.
  */
+import { kindFilter } from "@/lib/hazard-kind"
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
@@ -67,7 +68,7 @@ export default function HazardTrackPage() {
 
 function HazardTrack() {
   const L = useM6Labels()
-  const { t } = L
+  const { t, locale } = L
   const { can } = useAuth()
   const canExport = can("datasets", "view")
   const now = useNow()
@@ -184,7 +185,7 @@ function HazardTrack() {
     const f = debounced
     return {
       status: clusterStatus,
-      type: f.type,
+      ...kindFilter(f.type),
       ...placeQuery(f.place),
       date_from: f.dateFrom || undefined,
       date_to: f.dateTo || undefined,
@@ -218,13 +219,13 @@ function HazardTrack() {
 
   useEffect(() => {
     if (!isClusters) return
-    listHazardPlaces({ status: clusterStatus, type: debounced.type }).then(setPlaces).catch(() => setPlaces([]))
+    listHazardPlaces({ status: clusterStatus, type: kindFilter(debounced.type).type ?? "all" }).then(setPlaces).catch(() => setPlaces([]))
   }, [isClusters, clusterStatus, debounced.type, reload])
 
   const doExport = async (format: "csv" | "json") => {
     setExporting(format)
     try {
-      await downloadRejectedExport(format, { type: filters.type, date_from: filters.dateFrom || undefined, date_to: filters.dateTo || undefined })
+      await downloadRejectedExport(format, { type: kindFilter(filters.type).type ?? "all", date_from: filters.dateFrom || undefined, date_to: filters.dateTo || undefined })
     } catch (err) {
       toast.error(errorText(t, err, "m6"))
     } finally {
@@ -284,7 +285,7 @@ function HazardTrack() {
             {/* KPI strip */}
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
               {cards.map(({ key, label, Icon, tone }) => (
-                <StatCard key={key} icon={Icon} tone={tone} value={counts[key] ?? "—"} label={label}
+                <StatCard key={key} icon={Icon} tone={tone} value={counts[key]?.toLocaleString(locale) ?? "—"} label={label}
                   onClick={() => switchTab(key)}
                   className={cn(tab === key && "border-primary/60 ring-1 ring-primary/30")} />
               ))}

@@ -21,6 +21,7 @@ import { errorText } from "@/lib/auth-api"
 import { cn } from "@/lib/utils"
 import { DETECTION_TYPES, listDetections, type M6Detection } from "@/lib/module6-api"
 import { placeParts, TypeTile, useDebounced } from "./shared"
+import { filterKinds, kindFilter, kindOf } from "@/lib/hazard-kind"
 import { reviewTone } from "./cluster-detail"
 
 interface Filters { search: string; type: string; status: string; town: string; dateFrom: string; dateTo: string }
@@ -34,7 +35,7 @@ export function AllDetectionsView({ jobId, onClearJob, onOpenDetection, onOpenCl
   reloadKey?: number
 }) {
   const L = useM6Labels()
-  const { t } = L
+  const { t, locale } = L
   const [filters, setFilters] = useState<Filters>(EMPTY)
   const debounced = useDebounced(filters)
   const [page, setPage] = useState(1)
@@ -52,7 +53,7 @@ export function AllDetectionsView({ jobId, onClearJob, onOpenDetection, onOpenCl
     setError(null)
     const f = debounced
     listDetections({
-      type: f.type, review_status: f.status, town: f.town.trim() || undefined,
+      ...kindFilter(f.type), review_status: f.status, town: f.town.trim() || undefined,
       date_from: f.dateFrom || undefined, date_to: f.dateTo || undefined, search: f.search.trim() || undefined,
       job_id: jobId ?? undefined, sort, skip: (page - 1) * pageSize, limit: pageSize,
     })
@@ -70,7 +71,7 @@ export function AllDetectionsView({ jobId, onClearJob, onOpenDetection, onOpenCl
           <h2 id="ht-flat-title" className="flex items-center gap-2 text-base font-semibold">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400"><List className="h-4 w-4" /></span>
             {t("ht.flat.title")}
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{total}</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{loading ? "…" : total.toLocaleString(locale)}</span>
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">{t("ht.flat.hint")}</p>
         </div>
@@ -79,13 +80,13 @@ export function AllDetectionsView({ jobId, onClearJob, onOpenDetection, onOpenCl
         search={filters.search}
         onSearch={(v) => setF("search", v)}
         placeholder={t("ht.filter.searchDetections")}
-        actions={<Button variant="ghost" size="sm" className="h-9" onClick={() => { setFilters(EMPTY); setPage(1) }}><RotateCcw className="h-3.5 w-3.5" />{t("m6.filter.reset")}</Button>}
+        actions={<Button variant="ghost" size="icon" className="h-9 w-9" title={t("m6.filter.reset")} aria-label={t("m6.filter.reset")} onClick={() => { setFilters(EMPTY); setPage(1) }}><RotateCcw className="h-4 w-4" /></Button>}
       >
         <Select value={filters.type} onValueChange={(v) => setF("type", v)}>
           <SelectTrigger className={TOOLBAR_SELECT} aria-label={t("m6.filter.type")}><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("pmap.val.allTypes")}</SelectItem>
-            {DETECTION_TYPES.map((ty) => <SelectItem key={ty} value={ty}>{L.typeLabel(ty)}</SelectItem>)}
+            {filterKinds(DETECTION_TYPES).map((ty) => <SelectItem key={ty} value={ty}>{L.typeLabel(ty)}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filters.status} onValueChange={(v) => setF("status", v)}>
@@ -148,10 +149,10 @@ export function AllDetectionsView({ jobId, onClearJob, onOpenDetection, onOpenCl
                 <TableCell className="py-1.5 pl-4"><Thumb url={d.crop_url ?? d.image_url} className="h-9 w-12" /></TableCell>
                 <TableCell className="py-1.5">
                   <div className="flex items-center gap-2">
-                    <TypeTile type={d.type} size="sm" />
+                    <TypeTile type={d.type} subtype={d.subtype} size="sm" />
                     <div className="min-w-0">
-                      <div className="font-medium">{L.typeLabel(d.type)}</div>
-                      <div className="font-mono text-[11px] text-muted-foreground">{d.id.slice(0, 8)}{d.subtype ? ` · ${L.subtypeLabel(d.type, d.subtype)}` : ""}</div>
+                      <div className="font-medium">{L.hazardLabel(d.type, d.subtype)}</div>
+                      <div className="font-mono text-xs text-muted-foreground">{d.id.slice(0, 8)}{d.subtype && kindOf(d.type, d.subtype) === d.type ? ` · ${L.subtypeLabel(d.type, d.subtype)}` : ""}</div>
                     </div>
                   </div>
                 </TableCell>
@@ -178,7 +179,7 @@ export function AllDetectionsView({ jobId, onClearJob, onOpenDetection, onOpenCl
           })}
         </TableBody>
       </Table>
-      <TablePagination page={page} pageSize={pageSize} total={total} onPageChange={setPage}
+      <TablePagination loading={loading} page={page} pageSize={pageSize} total={total} onPageChange={setPage}
         onPageSizeChange={(n) => { setPageSize(n); setPage(1) }} />
     </section>
   )

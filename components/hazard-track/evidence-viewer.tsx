@@ -21,6 +21,7 @@ import { errorText } from "@/lib/auth-api"
 import { bboxOf, ZoomableImage } from "@/components/zoomable-image"
 import { getDetection, type DetectionDetail, type M6Detection } from "@/lib/module6-api"
 import { CoordsCopy, placeParts, TypeTile } from "./shared"
+import { kindOf } from "@/lib/hazard-kind"
 import { reviewTone } from "./cluster-detail"
 import { StatusBadge as Pill } from "@/components/status-badge"
 
@@ -100,12 +101,12 @@ function EvidenceBody({ id, siblings, onNavigate, onOpenCluster }: {
     <>
       <DialogHeader className="sticky top-0 z-10 flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b bg-background/95 p-4 pr-12 backdrop-blur">
         <div className="flex min-w-0 items-center gap-3">
-          <TypeTile type={d.type} />
+          <TypeTile type={d.type} subtype={d.subtype} />
           <div className="min-w-0">
             <DialogTitle className="flex flex-wrap items-center gap-2 text-base">
-              {t("ht.ev.title")} · {L.typeLabel(d.type)}
-              {d.subtype && <span className="text-sm font-normal text-muted-foreground">{L.subtypeLabel(d.type, d.subtype)}</span>}
-              <Pill tone={reviewTone(d.review_status)} className="text-[10px]">{L.statusLabel(d.review_status)}</Pill>
+              {t("ht.ev.title")} · {L.hazardLabel(d.type, d.subtype)}
+              {d.subtype && kindOf(d.type, d.subtype) === d.type && <span className="text-sm font-normal text-muted-foreground">{L.subtypeLabel(d.type, d.subtype)}</span>}
+              <Pill tone={reviewTone(d.review_status)} className="text-[11px]">{L.statusLabel(d.review_status)}</Pill>
             </DialogTitle>
             <DialogDescription className="flex flex-wrap items-center gap-x-2 font-mono text-xs">
               {t("m6.val.idLine", { id: d.id.slice(0, 8), frame: d.frame_number })}
@@ -163,7 +164,7 @@ function EvidenceBody({ id, siblings, onNavigate, onOpenCluster }: {
             </div>
             <Info label={t("m6.ev.model")}>
               {d.model_name ?? "—"}
-              {d.model_version && <p className="break-all font-mono text-[11px] text-muted-foreground">{d.model_version}</p>}
+              {d.model_version && <p className="break-all font-mono text-xs text-muted-foreground">{d.model_version}</p>}
             </Info>
           </section>
 

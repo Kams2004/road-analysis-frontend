@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { TableHead } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { signLabel, useI18n } from "@/lib/i18n"
+import { kindOf } from "@/lib/hazard-kind"
 import { resolveMinioUrl } from "@/lib/api"
 import type { DetectionReview, LocationStatus, M6Detection } from "@/lib/module6-api"
 
@@ -33,6 +34,8 @@ export function useM6Labels() {
     if (type === "traffic_sign") return signLabel(sub, lang)
     return tl(`pmap.label.${sub}`, sub.replace(/_/g, " "))
   }
+  /** The label shown for a hazard / detection: "Degraded road" for a degraded-road pothole, else its type. */
+  const hazardLabel = (type: string, sub?: string | null) => typeLabel(kindOf(type, sub))
   const statusLabel = (s: string) => tl(`m6.status.${s}`, s)
   const locStatusLabel = (s: string) => tl(`m6.loc.${s}`, s)
   const locSourceLabel = (s: string) => tl(`m6.src.${s}`, s)
@@ -42,7 +45,7 @@ export function useM6Labels() {
   const fmtShort = (iso: string | null | undefined) =>
     iso ? parseApiDate(iso).toLocaleString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"
   const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`)
-  return { t, locale, lang, tl, typeLabel, subtypeLabel, statusLabel, locStatusLabel, locSourceLabel, actionLabel, fmtDate, fmtShort, pct }
+  return { t, locale, lang, tl, typeLabel, hazardLabel, subtypeLabel, statusLabel, locStatusLabel, locSourceLabel, actionLabel, fmtDate, fmtShort, pct }
 }
 
 export const STATUS_COLORS: Record<string, string> = {
@@ -211,7 +214,7 @@ export function HistoryTimeline({ items }: { items: DetectionReview[] }) {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-medium">{actionLabel(h.action)}</span>
               {h.from_status && <span className="text-xs text-muted-foreground">{statusLabel(h.from_status)} →</span>}
-              <StatusBadge status={h.to_status} className="text-[10px]" />
+              <StatusBadge status={h.to_status} className="text-[11px]" />
             </div>
             <p className="text-xs text-muted-foreground">
               {h.actor_type === "system" ? t("m6.hist.system") : (h.actor ?? "—")} · {fmtDate(h.created_at)}

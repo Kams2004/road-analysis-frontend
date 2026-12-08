@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils"
 import { DETECTION_TYPES, type Hazard, type HazardMember } from "@/lib/module6-api"
 import { useM6Labels } from "@/components/m6-shared"
 import { placeLabel, typeMeta } from "./shared"
+import { filterKinds, kindOf } from "@/lib/hazard-kind"
 
 type LNS = typeof import("leaflet")
 type LMap = import("leaflet").Map
@@ -140,7 +141,7 @@ export function ClusterMap({
         const n = hs.reduce((s, h) => s + h.detection_count, 0)
         // Ring segments = share of each type in the group.
         const byType = new Map<string, number>()
-        for (const h of hs) byType.set(h.type, (byType.get(h.type) ?? 0) + 1)
+        for (const h of hs) { const k = kindOf(h.type, h.subtype); byType.set(k, (byType.get(k) ?? 0) + 1) }
         let acc = 0
         const stops = [...byType.entries()].map(([ty, c]) => {
           const from = (acc / hs.length) * 360
@@ -162,7 +163,7 @@ export function ClusterMap({
         continue
       }
       const h = hs[0]
-      const meta = typeMeta(h.type)
+      const meta = typeMeta(h.type, h.subtype)
       const isSel = h.id === selected?.id
       const resolved = h.status !== "active"
       const r = dotRadius(h.detection_count) + (isSel ? 2 : 0)
@@ -177,7 +178,7 @@ export function ClusterMap({
       dotsRef.current.set(h.id, { m: dot, r })
       const place = placeLabel(h)
       dot.bindTooltip(
-        `<b>${esc(h.code)}</b> · ${esc(L6.typeLabel(h.type))}<br/>${esc(place ?? `${h.latitude.toFixed(5)}, ${h.longitude.toFixed(5)}`)}<br/>${esc(t("ht.map.dets", { n: h.detection_count }))}`,
+        `<b>${esc(h.code)}</b> · ${esc(L6.hazardLabel(h.type, h.subtype))}<br/>${esc(place ?? `${h.latitude.toFixed(5)}, ${h.longitude.toFixed(5)}`)}<br/>${esc(t("ht.map.dets", { n: h.detection_count }))}`,
         { direction: "top", offset: [0, -r] },
       )
       dot.on("mouseover", () => cb.current.onHover(h.id))
@@ -203,7 +204,7 @@ export function ClusterMap({
     if (!L || !focus) return
     focus.clearLayers()
     if (!selected) return
-    const meta = typeMeta(selected.type)
+    const meta = typeMeta(selected.type, selected.subtype)
     L.circle([selected.latitude, selected.longitude], {
       radius: selected.radius_m ?? 25, color: meta.color, weight: 2, dashArray: "6 4", fillOpacity: 0.08, interactive: false,
     }).addTo(focus)
@@ -242,7 +243,7 @@ export function ClusterMap({
     }
   }, [ready, selected?.id, members?.length, selected ? "" : clusterKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const types = DETECTION_TYPES.filter((ty) => clusters.some((h) => h.type === ty))
+  const types = filterKinds(DETECTION_TYPES).filter((ty) => clusters.some((h) => kindOf(h.type, h.subtype) === ty))
   return (
     <>
       <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
@@ -250,7 +251,7 @@ export function ClusterMap({
         <div ref={boxRef} className="h-full w-full" />
         {/* Legend */}
         {types.length > 0 && (
-          <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-background/90 px-2.5 py-1.5 text-[11px] shadow-sm ring-1 ring-border backdrop-blur">
+          <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-background/90 px-2.5 py-1.5 text-xs shadow-sm ring-1 ring-border backdrop-blur">
             {types.map((ty) => (
               <span key={ty} className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-slate-900" style={{ background: typeMeta(ty).color }} />
@@ -261,17 +262,17 @@ export function ClusterMap({
         )}
         <div className="absolute right-2 top-2 z-[1000] flex flex-col items-end gap-1">
           <button type="button" onClick={fitAll} title={t("ht.map.fit")} aria-label={t("ht.map.fit")}
-            className="inline-flex items-center gap-1 rounded-lg bg-background/90 px-2 py-1 text-[11px] font-medium shadow-sm ring-1 ring-border backdrop-blur hover:bg-background">
+            className="inline-flex items-center gap-1 rounded-lg bg-background/90 px-2 py-1 text-xs font-medium shadow-sm ring-1 ring-border backdrop-blur hover:bg-background">
             <Expand className="h-3.5 w-3.5" />{t("ht.map.fit")}
           </button>
           {capped != null && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/90 px-2 py-1 text-[10px] font-medium text-white shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/90 px-2 py-1 text-[11px] font-medium text-amber-950 shadow-sm">
               <Layers className="h-3 w-3" />{t("ht.map.capped", { n: capped })}
             </span>
           )}
         </div>
         {(tiles.fallbackReason === "google_not_configured" || tiles.fallbackReason === "google_unavailable") && (
-          <div className="pointer-events-none absolute bottom-10 left-2 z-[1000] rounded bg-background/85 px-2 py-0.5 text-[10px] text-muted-foreground shadow-sm">
+          <div className="pointer-events-none absolute bottom-10 left-2 z-[1000] rounded bg-background/85 px-2 py-0.5 text-[11px] text-muted-foreground shadow-sm">
             {t("pmap.common.googleFallback")}
           </div>
         )}
