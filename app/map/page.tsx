@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { kindFilter, kindOf } from "@/lib/hazard-kind"
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import { Sidebar } from "@/components/sidebar"
 import { Topbar } from "@/components/topbar"
@@ -11,7 +12,7 @@ import { StatusBadge as Pill, type BadgeTone } from "@/components/status-badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { MapPin, RefreshCw, X, ImageIcon, ChevronLeft, CheckCircle2, Clock, Loader2, ZoomIn } from "lucide-react"
+import { MapPin, RefreshCw, X, ImageIcon, ChevronDown, ChevronLeft, ChevronUp, CheckCircle2, Clock, Loader2, ZoomIn } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
   fetchAllDetections, fetchClusters, resolveCluster, resolveMinioUrl,
@@ -20,10 +21,13 @@ import {
 import { getDetection } from "@/lib/module6-api"
 import { subtypeText, useI18n, useT } from "@/lib/i18n"
 import { useAuth } from "@/components/auth-provider"
+import { useLiveSegments } from "@/components/road-risk/live-segments"
+import { arrApi } from "@/lib/road-risk-api"
+import { corridorIndex, TRIANGLE_LEGS } from "@/lib/network"
 import { RequirePermission } from "@/components/require-permission"
 import { RouteSearchBar, type RouteSearchResult } from "@/components/route-search-bar"
-import { PathRiskPanel, usePathRisk, usePathRiskLayer } from "@/components/path-risk-panel"
-import { filterAlongRoute, type LatLon } from "@/lib/routes-api"
+import { PathRiskPanel, RiskLegend, RiskSectionCard, usePathRisk, usePathRiskLayer } from "@/components/path-risk-panel"
+import { fetchRoutePreview, filterAlongRoute, type LatLon } from "@/lib/routes-api"
 import { placeLabel, TypeTile } from "@/components/hazard-track/shared"
 import { useM6Labels } from "@/components/m6-shared"
 import { bboxOf } from "@/components/zoomable-image"
@@ -92,11 +96,11 @@ function clusterInfo(c: ClusterOut, byId: Map<string, ApiDetection>): ClusterInf
     else missing.push(id)
   }
   const typeCount = new Map<string, number>()
-  for (const d of found) typeCount.set(d.type, (typeCount.get(d.type) ?? 0) + 1)
+  for (const d of found) { const k = kindOf(d.type, d.subtype); typeCount.set(k, (typeCount.get(k) ?? 0) + 1) }
   const types = [...typeCount.entries()].sort((a, b) => b[1] - a[1])
   const rank = new Map(types.map(([ty], i) => [ty, i]))
   const members = [...found].sort((a, b) =>
-    (rank.get(a.type)! - rank.get(b.type)!) || (timeMs(detTime(b)) - timeMs(detTime(a))))
+    (rank.get(kindOf(a.type, a.subtype))! - rank.get(kindOf(b.type, b.subtype))!) || (timeMs(detTime(b)) - timeMs(detTime(a))))
   const codes = new Map<string, number>()
   for (const d of found) if (d.hazard_code) codes.set(d.hazard_code, (codes.get(d.hazard_code) ?? 0) + 1)
   const last = found.reduce<string | null>((m, d) => (!m || timeMs(detTime(d)) > timeMs(m) ? detTime(d) : m), null)
@@ -132,7 +136,7 @@ function useDetLabels() {
     return cls ? L.tl(`pv.class.${cls}`, cls) : ""
   }
   const fullLabel = (d: ApiDetection) =>
-    [L.typeLabel(d.type), subLabel(d), vehicleClass(d)].filter(Boolean).join(" · ")
+    [L.hazardLabel(d.type, d.subtype), kindOf(d.type, d.subtype) === d.type ? subLabel(d) : "", vehicleClass(d)].filter(Boolean).join(" · ")
   const place = (d: ApiDetection) =>
     placeLabel(d) ?? (d.latitude != null && d.longitude != null ? `${d.latitude.toFixed(5)}, ${d.longitude.toFixed(5)}` : "—")
   return { ...L, subLabel, vehicleClass, fullLabel, place }
@@ -142,6 +146,7 @@ export default function MapPage() {
   const { t } = useI18n()
   const tl = (key: string, raw: string) => { const s = t(key); return s === key ? raw : s }
   const { can } = useAuth()
+  const arr = useLiveSegments(can("road_risk"), can("road_risk", "edit"))   // ARR segments layer + plotting
   const [detections, setDetections]           = useState<ApiDetection[]>([])
   /** Members fetched one by one because they were not in the bulk list. */
   const [extraDetections, setExtraDetections] = useState<Record<string, ApiDetection>>({})
@@ -162,13 +167,31 @@ export default function MapPage() {
   // route search: only the clusters along the searched route
   const [routeRes, setRouteRes] = useState<RouteSearchResult | null>(null)
 
+  // The followed network: the national triangle (main axes) + the itineraries defined in the ARR. By
+  // default the map shows the detections on it; the others along a route searched or a section chosen.
+  const [scope, setScope] = useState<"network" | "all">("network")
+  const [network, setNetwork] = useState<LatLon[][] | null>(null)
+  const canArr = can("road_risk")
+  useEffect(() => {
+    let alive = true
+    const triangleFromRouting = () => Promise.all(TRIANGLE_LEGS.map(([a, b]) =>
+      fetchRoutePreview(a, b, false).then((r) => r[0].geometry).catch(() => [] as LatLon[])))
+    const load = canArr
+      ? arrApi.network().then(async (n) => [n.triangle?.length ? n.triangle : (await triangleFromRouting()).flat(), ...n.routes.map((r) => r.line)])
+          .catch(async () => triangleFromRouting())
+      : triangleFromRouting()
+    load.then((lines) => { if (alive) setNetwork(lines.filter((l) => l.length > 1)) })
+    return () => { alive = false }
+  }, [canArr])
+  const onNetwork = useMemo(() => (network?.length ? corridorIndex(network) : null), [network])
+
   const load = useCallback(async () => {
     setLoading(true)
     try {
       // Independent: a failing detection list must not hide the clusters.
       const [detRes, clusterSettled] = await Promise.allSettled([
         fetchAllDetections({ review_status: CLUSTERED_STATUSES }, 2000),
-        fetchClusters({ type: typeFilter !== "all" ? typeFilter : undefined }),
+        fetchClusters(kindFilter(typeFilter)),
       ])
       if (detRes.status === "fulfilled") {
         setDetections(detRes.value.items.filter((d) => d.latitude != null && d.longitude != null))
@@ -201,7 +224,7 @@ export default function MapPage() {
     return m
   }, [detections, extraDetections])
 
-  const types = useMemo(() => [...new Set(detections.map((d) => d.type))], [detections])
+  const types = useMemo(() => [...new Set(detections.map((d) => kindOf(d.type, d.subtype)))], [detections])
 
   const mainRoute = routeRes?.routes[0]?.geometry ?? null
   const alternatives = useMemo(() => routeRes?.routes.slice(1).map((r) => r.geometry) ?? [], [routeRes])
@@ -209,18 +232,46 @@ export default function MapPage() {
   const pathRisk = usePathRisk(mainRoute, routeRes?.corridorM)
   const [showRisk, setShowRisk] = useState(true)
   const [riskFocus, setRiskFocus] = useState<{ id: string; n: number } | null>(null)
-  const riskLayer = usePathRiskLayer(pathRisk.risk, showRisk)
+  // The section chosen (map or table): its detail in the side panel, only its detected hazards shown.
+  const [riskSection, setRiskSection] = useState<number | null>(null)
+  // the legend folds; it folds itself when the risk along a route is shown (it is tall then)
+  const [legendOpen, setLegendOpen] = useState(true)
+  useEffect(() => { if (pathRisk.risk) setLegendOpen(false) }, [pathRisk.risk])
+  useEffect(() => { setRiskSection(null) }, [pathRisk.risk])
+  const riskSec = (riskSection !== null && pathRisk.risk?.sections.find((s) => s.index === riskSection)) || null
+  const riskLayer = usePathRiskLayer(pathRisk.risk, showRisk, riskSec ? riskSec.index : null)
+  const focusRisk = (id: string) => { setShowRisk(true); setRiskFocus((f) => ({ id, n: (f?.n ?? 0) + 1 })) }
+  const chooseRiskSection = (index: number | null) => {
+    setRiskSection(index)
+    setSelectedCluster(null)
+    setSelectedDetection(null)
+    if (index !== null) focusRisk(`sec:${index}`)
+  }
+  // km along the searched route of a point (to know which section a cluster lies on)
+  const kmOnRoute = useMemo(() => (mainRoute ? routeKm(mainRoute) : null), [mainRoute])
   // A cluster is "along the route" when its centre or any of its detections
   // lies within the corridor (Settings → Mobile app → route corridor).
   const viewData = useMemo<ClusteredDetectionsOut | null>(() => {
-    if (!clusterData || !mainRoute) return clusterData
-    const corridor = routeRes!.corridorM
-    const keep = new Set(
-      [...filterAlongRoute(clusterData.clusters, mainRoute, corridor, (c) => [c.centroid_lat, c.centroid_lon] as LatLon),
-       ...clusterData.clusters.filter((c) =>
-         filterAlongRoute(c.detection_coords ?? [], mainRoute, corridor, (p) => p as LatLon).length > 0)]
-        .map((c) => c.cluster_id))
-    const clusters = clusterData.clusters.filter((c) => keep.has(c.cluster_id))
+    if (!clusterData) return clusterData
+    let keep: Set<number>
+    if (mainRoute) {                                   // a route searched / a section chosen: along it
+      const corridor = routeRes!.corridorM
+      keep = new Set(
+        [...filterAlongRoute(clusterData.clusters, mainRoute, corridor, (c) => [c.centroid_lat, c.centroid_lon] as LatLon),
+         ...clusterData.clusters.filter((c) =>
+           filterAlongRoute(c.detection_coords ?? [], mainRoute, corridor, (p) => p as LatLon).length > 0)]
+          .map((c) => c.cluster_id))
+    } else if (scope === "network" && onNetwork) {      // default: on the followed network
+      keep = new Set(clusterData.clusters.filter((c) => onNetwork([c.centroid_lat, c.centroid_lon])
+        || (c.detection_coords ?? []).some((p) => onNetwork(p as LatLon))).map((c) => c.cluster_id))
+    } else {
+      return clusterData
+    }
+    let clusters = clusterData.clusters.filter((c) => keep.has(c.cluster_id))
+    if (riskSec && kmOnRoute) {                         // a risk section chosen: only what lies on it
+      const inSec = (p: LatLon) => { const km = kmOnRoute(p); return km >= riskSec.from_km && km <= riskSec.to_km }
+      clusters = clusters.filter((c) => inSec([c.centroid_lat, c.centroid_lon]))
+    }
     return {
       ...clusterData,
       clusters,
@@ -229,7 +280,7 @@ export default function MapPage() {
       resolved_clusters: clusters.filter((c) => c.is_resolved).length,
       total_detections: clusters.reduce((n, c) => n + c.count, 0),
     }
-  }, [clusterData, mainRoute, routeRes])
+  }, [clusterData, mainRoute, routeRes, scope, onNetwork, riskSec, kmOnRoute])
 
   const infos = useMemo(() => {
     const m = new Map<number, ClusterInfo>()
@@ -277,7 +328,8 @@ export default function MapPage() {
     if (!routeRes || !viewData) return []
     const acc: Record<string, number> = {}
     for (const c of viewData.clusters) for (const id of c.detection_ids) {
-      const ty = byId.get(id)?.type ?? "other"
+      const d = byId.get(id)
+      const ty = d ? kindOf(d.type, d.subtype) : "other"
       acc[ty] = (acc[ty] ?? 0) + 1
     }
     return Object.entries(acc).sort((a, b) => b[1] - a[1])
@@ -340,7 +392,8 @@ export default function MapPage() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="lg:pl-64 h-screen flex flex-col">
+      {/* phones: the page scrolls (map, then its panel); from lg: one screen, map beside the panel */}
+      <main className="lg:pl-64 flex flex-col lg:h-screen">
         <Topbar />
         <RequirePermission module="map">
 
@@ -366,6 +419,13 @@ export default function MapPage() {
                 {types.map((ty) => (
                   <SelectItem key={ty} value={ty} className="capitalize">{tl(`pmap.type.${ty}`, ty.replace(/_/g, " "))}</SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+            <Select value={scope} onValueChange={(v) => { setScope(v as "network" | "all"); resetSelection() }} disabled={!!mainRoute}>
+              <SelectTrigger size="sm" className="h-8 w-56 text-xs" title={t("net.hint")}><SelectValue /></SelectTrigger>
+              <SelectContent className="z-[9999]">
+                <SelectItem value="network">{t("net.scope.network")}</SelectItem>
+                <SelectItem value="all">{t("net.scope.all")}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -401,17 +461,17 @@ export default function MapPage() {
               </div>
             )}
             {routeRes && (
-              <PathRiskPanel {...pathRisk} show={showRisk} onShow={setShowRisk}
-                onFocus={(id) => { setShowRisk(true); setRiskFocus((f) => ({ id, n: (f?.n ?? 0) + 1 })) }} />
+              <PathRiskPanel {...pathRisk} show={showRisk} onShow={setShowRisk} onFocus={focusRisk}
+                selected={riskSec ? riskSec.index : null} onSelect={chooseRiskSection} />
             )}
           </div>
         </div>
 
         {/* Map + panel */}
-        <div className="flex-1 px-4 pb-4 sm:px-6 lg:px-8 flex gap-3 min-h-0">
+        <div className="flex-1 px-4 pb-4 sm:px-6 lg:px-8 flex flex-col gap-3 lg:flex-row lg:min-h-0">
 
           {/* Map — `isolate` keeps Leaflet's pane z-indexes inside it (dialogs stay on top). */}
-          <div className="isolate flex-1 relative rounded-xl overflow-hidden border border-border shadow-sm min-h-0">
+          <div className="isolate relative h-[60vh] min-h-[320px] rounded-xl overflow-hidden border border-border shadow-sm lg:h-auto lg:min-h-0 lg:flex-1">
             {!loading && viewData?.total_clusters === 0 && (
               <div className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-background/40 pointer-events-none">
                 <MapPin className="h-12 w-12 text-muted-foreground/40 mb-2" />
@@ -428,13 +488,18 @@ export default function MapPage() {
               routeLabels={routeLabels}
               routeRisk={riskLayer}
               riskFocus={riskFocus}
+              onRiskSection={(id) => chooseRiskSection(Number(id.split(":")[1]))}
+              network={!mainRoute && scope === "network" ? network : null}
+              arrSegments={arr.layer}
+              onArrSegment={arr.onSegment}
+              onArrPick={arr.onPick}
               radiusM={viewData?.radius_m}
               onClusterClick={handleClusterClick}
               selectedCluster={selectedCluster}
               expandedDetections={members}
               onDetectionClick={setSelectedDetection}
               selectedDetectionId={selectedDetection?.id ?? null}
-              onMapClick={resetSelection}
+              onMapClick={() => { if (!selectedCluster && !selectedDetection) setRiskSection(null); resetSelection() }}
               clusterTitles={clusterTitles}
             />
 
@@ -451,14 +516,26 @@ export default function MapPage() {
               </div>
             )}
 
-            {/* Legend */}
-            <div className="absolute bottom-3 left-3 z-[1000] rounded-lg border border-border bg-card/95 backdrop-blur px-2.5 py-2 text-xs space-y-1 shadow-sm">
-              <p className="font-semibold text-muted-foreground uppercase tracking-wide text-[10px]">{t("pmap.map.legendClusters")}</p>
+            {arr.panel}
+
+            {/* Legend (can be folded: with the risk along a route it is tall) */}
+            <div className="absolute bottom-3 left-3 z-[1000] max-w-[min(20rem,calc(100%-1.5rem))] rounded-lg border border-border bg-card/95 backdrop-blur px-2.5 py-2 text-xs space-y-1 shadow-sm">
+              <button type="button" onClick={() => setLegendOpen((o) => !o)} aria-expanded={legendOpen}
+                className="flex w-full items-center justify-between gap-3 font-semibold text-muted-foreground uppercase tracking-wide text-[11px] hover:text-foreground">
+                {t("pmap.map.legend")}
+                {legendOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+              </button>
+              {legendOpen && <>
+              <p className="font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">{t("pmap.map.legendClusters")}</p>
               <div className="flex items-center gap-2"><div className="h-3 w-3 rounded-full bg-orange-500" /><span>{t("pmap.map.active")}</span></div>
               <div className="flex items-center gap-2"><div className="h-3 w-3 rounded-full bg-indigo-500" /><span>{t("pmap.map.selected")}</span></div>
               <div className="flex items-center gap-2"><div className="h-3 w-3 rounded-full bg-green-500" /><span>{t("pmap.map.resolved")}</span></div>
+              {!mainRoute && scope === "network" && !!network?.length && (
+                <div className="flex items-center gap-2"><div className="h-1.5 w-4 rounded-full bg-blue-700/50" /><span>{t("net.legend")}</span></div>
+              )}
+              {riskLayer && <div className="border-t border-border mt-1 pt-1"><RiskLegend /></div>}
               <div className="border-t border-border mt-1 pt-1 space-y-1">
-                <p className="font-semibold text-muted-foreground uppercase tracking-wide text-[10px]">{t("pmap.map.legendDetections")}</p>
+                <p className="font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">{t("pmap.map.legendDetections")}</p>
                 {types.map((ty) => (
                   <div key={ty} className="flex items-center gap-2">
                     <div className="h-2.5 w-2.5 rounded-full" style={{ background: DETECTION_TYPE_COLORS[ty] ?? DETECTION_TYPE_COLORS.default }} />
@@ -466,6 +543,7 @@ export default function MapPage() {
                   </div>
                 ))}
               </div>
+              </>}
             </div>
           </div>
 
@@ -498,6 +576,10 @@ export default function MapPage() {
               clusterData={viewData}
               infos={infos}
               onClusterClick={handleClusterClick}
+              header={riskSec && pathRisk.risk ? (
+                <RiskSectionCard risk={pathRisk.risk} section={riskSec} clusters={viewData?.total_clusters ?? 0}
+                  onClose={() => chooseRiskSection(null)} onFocus={focusRisk} onStep={chooseRiskSection} />
+              ) : null}
             />
           )}
         </div>
@@ -515,13 +597,34 @@ export default function MapPage() {
 
 // ─── Small pieces ─────────────────────────────────────────────────────────────
 
+/** km along a route of the closest point of the route to `p` (flat projection, fine at road scale). */
+function routeKm(route: LatLon[]): (p: LatLon) => number {
+  const cum = [0]
+  const k = Math.cos((route[0][0] * Math.PI) / 180)
+  const xy = (q: LatLon) => [q[1] * k * 111.32, q[0] * 110.57] as const
+  const pts = route.map(xy)
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  return (p) => {
+    const [px, py] = xy(p)
+    let best = Infinity, at = 0
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1]
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy
+      const f = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2))
+      const d = Math.hypot(ax + f * dx - px, ay + f * dy - py)
+      if (d < best) { best = d; at = cum[i] + f * (cum[i + 1] - cum[i]) }
+    }
+    return at
+  }
+}
+
 function TypeBreakdown({ types, className }: { types: [string, number][]; className?: string }) {
   const L = useM6Labels()
   if (!types.length) return null
   return (
     <div className={cn("flex flex-wrap gap-1", className)}>
       {types.map(([ty, n]) => (
-        <span key={ty} className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">
+        <span key={ty} className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
           <span className="h-2 w-2 rounded-full" style={{ background: detectionTypeColor(ty) }} />
           {L.typeLabel(ty)} · {n}
         </span>
@@ -532,7 +635,7 @@ function TypeBreakdown({ types, className }: { types: [string, number][]; classN
 
 function NumberDot({ n, type, className }: { n: number; type: string; className?: string }) {
   return (
-    <span className={cn("inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-background", className)}
+    <span className={cn("inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white ring-2 ring-background", className)}
       style={{ background: detectionTypeColor(type) }}>
       {n}
     </span>
@@ -568,15 +671,19 @@ function ClusterListPanel({
   clusterData,
   infos,
   onClusterClick,
+  header,
 }: {
   clusterData: ClusteredDetectionsOut | null
   infos: Map<number, ClusterInfo>
   onClusterClick: (c: ClusterOut) => void
+  /** Above the summary (the risk section chosen). */
+  header?: ReactNode
 }) {
   const L = useM6Labels()
   const { t } = L
   return (
-    <div className="w-80 xl:w-96 shrink-0 flex flex-col gap-2 overflow-y-auto">
+    <div className="flex max-h-[70vh] w-full flex-col gap-2 overflow-y-auto lg:max-h-none lg:w-80 lg:shrink-0 xl:w-96">
+      {header && <div className="shrink-0">{header}</div>}
       {clusterData && (
         <div className="shrink-0 rounded-xl border border-border bg-card px-3 py-2.5 shadow-sm">
           <p className="mb-1.5 text-sm font-semibold">{t("pmap.map.summary")}</p>
@@ -616,7 +723,7 @@ function ClusterListPanel({
                   {c.is_resolved
                     ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
                     : <span className="h-2.5 w-2.5 rounded-full bg-orange-500" title={t("pmap.map.active")} />}
-                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{c.count}</Badge>
+                  <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">{c.count}</Badge>
                 </div>
               </div>
               <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
@@ -624,7 +731,7 @@ function ClusterListPanel({
                 <span className="truncate">{info?.place ?? `${c.centroid_lat.toFixed(5)}, ${c.centroid_lon.toFixed(5)}`}</span>
               </p>
               {info && info.types.length > 1 && <TypeBreakdown types={info.types} />}
-              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
                 {info?.lastDetected && (
                   <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{t("pmap.map.lastDetected", { time: L.fmtShort(info.lastDetected) })}</span>
                 )}
@@ -676,11 +783,11 @@ function ClusterDetailPanel({
   const count = parseInt(newDetectionCount, 10) || 0
   const willResolve = count < cluster.count
   const numberOf = new Map(info.members.map((d, i) => [d.id, i + 1]))
-  const sections = info.types.map(([ty]) => ({ type: ty, items: info.members.filter((d) => d.type === ty) }))
+  const sections = info.types.map(([ty]) => ({ type: ty, items: info.members.filter((d) => kindOf(d.type, d.subtype) === ty) }))
   const stillMissing = info.missing.length
 
   return (
-    <div className="w-80 xl:w-96 shrink-0 flex flex-col gap-2 overflow-y-auto">
+    <div className="flex max-h-[70vh] w-full flex-col gap-2 overflow-y-auto lg:max-h-none lg:w-80 lg:shrink-0 xl:w-96">
       <Button variant="ghost" size="sm" className="h-8 gap-1 self-start" onClick={onBack}>
         <ChevronLeft className="h-4 w-4" /> {t("pmap.map.backAll")}
       </Button>
@@ -757,7 +864,7 @@ function ClusterDetailPanel({
       {/* Detections, by type */}
       <div className="px-1">
         <p className="text-xs font-medium text-foreground">{t("pmap.map.inCluster")}</p>
-        <p className="text-[11px] text-muted-foreground">{t("pmap.map.splitHint")}</p>
+        <p className="text-xs text-muted-foreground">{t("pmap.map.splitHint")}</p>
       </div>
       {membersLoading && info.members.length === 0 && (
         <p className="flex items-center gap-2 px-1 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("pmap.map.loadingMembers")}</p>
@@ -767,7 +874,7 @@ function ClusterDetailPanel({
           <div className="sticky top-0 z-10 flex items-center gap-2 rounded-md bg-background/95 px-1 py-1 backdrop-blur">
             <TypeTile type={type} size="sm" />
             <span className="text-sm font-medium">{DL.typeLabel(type)}</span>
-            <Badge variant="secondary" className="ml-auto h-5 px-1.5 text-[10px]">{items.length}</Badge>
+            <Badge variant="secondary" className="ml-auto h-5 px-1.5 text-[11px]">{items.length}</Badge>
           </div>
           {items.map((det) => (
             <div
@@ -781,12 +888,12 @@ function ClusterDetailPanel({
               <Thumb d={det} onOpen={onOpenImage} className="h-16 w-16" />
               <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex items-center gap-1.5">
-                  <NumberDot n={numberOf.get(det.id)!} type={det.type} />
-                  <span className="truncate text-sm font-medium">{DL.subLabel(det) || DL.typeLabel(det.type)}</span>
+                  <NumberDot n={numberOf.get(det.id)!} type={kindOf(det.type, det.subtype)} />
+                  <span className="truncate text-sm font-medium">{(kindOf(det.type, det.subtype) === det.type && DL.subLabel(det)) || DL.hazardLabel(det.type, det.subtype)}</span>
                 </div>
-                {DL.vehicleClass(det) && <p className="text-[11px] text-muted-foreground">{DL.vehicleClass(det)}</p>}
+                {DL.vehicleClass(det) && <p className="text-xs text-muted-foreground">{DL.vehicleClass(det)}</p>}
                 <p className="truncate text-xs text-muted-foreground" title={DL.place(det)}>{DL.place(det)}</p>
-                <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                   <span>{t("pmap.detMap.confidence")} <b className="text-foreground">{Math.round(det.confidence * 100)}%</b></span>
                   <span className="flex items-center gap-0.5"><Clock className="h-3 w-3" />{DL.fmtShort(detTime(det))}</span>
                 </div>
@@ -796,7 +903,7 @@ function ClusterDetailPanel({
         </section>
       ))}
       {!membersLoading && stillMissing > 0 && (
-        <p className="px-1 text-[11px] text-muted-foreground">{t("pmap.map.missingMembers", { n: stillMissing })}</p>
+        <p className="px-1 text-xs text-muted-foreground">{t("pmap.map.missingMembers", { n: stillMissing })}</p>
       )}
     </div>
   )
@@ -817,16 +924,16 @@ function DetectionDetailPanel({ detection: d, number, onOpenImage, onClose }: {
   const crop = resolveMinioUrl(d.crop_url)
   const canOpen = number > 0
   return (
-    <div className="w-80 xl:w-96 shrink-0 flex flex-col gap-2 overflow-y-auto">
+    <div className="flex max-h-[70vh] w-full flex-col gap-2 overflow-y-auto lg:max-h-none lg:w-80 lg:shrink-0 xl:w-96">
       <Button variant="ghost" size="sm" className="h-8 gap-1 self-start" onClick={onClose}>
         <ChevronLeft className="h-4 w-4" /> {t("pmap.map.backToCluster")}
       </Button>
       <div className="space-y-2.5 rounded-xl border border-border bg-card p-3 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-start gap-2">
-              {canOpen ? <NumberDot n={number} type={d.type} className="mt-0.5" /> : <TypeTile type={d.type} size="sm" />}
+              {canOpen ? <NumberDot n={number} type={kindOf(d.type, d.subtype)} className="mt-0.5" /> : <TypeTile type={d.type} subtype={d.subtype} size="sm" />}
               <div className="min-w-0">
-                <p className="font-semibold">{DL.typeLabel(d.type)}{d.subtype && <span className="font-normal"> / {DL.subLabel(d)}</span>}</p>
+                <p className="font-semibold">{DL.hazardLabel(d.type, d.subtype)}{d.subtype && kindOf(d.type, d.subtype) === d.type && <span className="font-normal"> / {DL.subLabel(d)}</span>}</p>
                 {DL.vehicleClass(d) && <p className="text-xs text-muted-foreground">{DL.vehicleClass(d)}</p>}
                 <p className="text-xs text-muted-foreground">
                   {t("pmap.map.frame", { frame: d.frame_number })}

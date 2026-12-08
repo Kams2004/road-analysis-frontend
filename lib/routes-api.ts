@@ -137,8 +137,17 @@ export function filterAlongRoute<T>(items: T[], route: LatLon[], corridorM: numb
 export interface PathSection {
   index: number; from_km: number; to_km: number; length_km: number
   score: number; level: 1 | 2 | 3 | 4; has_data: boolean
-  events: number; events_by_type: Record<string, number>; hazards: Record<string, number>
+  events: number; events_by_type: Record<string, number>; events_by_severity?: Record<string, number>
+  hazards: Record<string, number>
   black_spots: number; density_score: number; hotspot_score: number
+  geometry: LatLon[]
+}
+export type Severity = "high" | "medium" | "low" | "unknown"
+/** Where fleet exceptions happened on the path: the events of one 150 m cell (how many, how bad). */
+export interface PathZone {
+  grid_cell_id: string; km: number; from_km: number; to_km: number
+  events: number; points: number; score: number; severity: Severity
+  by_type: Record<string, number>; by_severity: Record<string, number>
   geometry: LatLon[]
 }
 export interface PathHotspot { grid_cell_id: string; latitude: number; longitude: number; km: number; score: number; events: number; place: string | null }
@@ -147,7 +156,7 @@ export interface PathRisk {
   length_km: number; score: number; level: 1 | 2 | 3 | 4; arr_score: number; arr_level: 1 | 2 | 3 | 4
   events: number; hazards: number; black_spots: number; km_without_data: number
   corridor_m: number; unit_m: number
-  sections: PathSection[]; hotspots: PathHotspot[]; hazard_list: PathHazard[]
+  sections: PathSection[]; hotspots: PathHotspot[]; hazard_list: PathHazard[]; zones?: PathZone[]
 }
 
 export async function fetchPathRisk(waypoints: LatLon[], corridorM?: number, signal?: AbortSignal): Promise<PathRisk> {
@@ -162,3 +171,6 @@ export async function fetchPathRisk(waypoints: LatLon[], corridorM?: number, sig
 /** ARR levels: 1 low, 2 medium, 3 high, 4 very high. */
 export const LEVEL_COLORS: Record<number, string> = { 1: "#16a34a", 2: "#eab308", 3: "#ea580c", 4: "#dc2626" }
 export const NO_DATA_COLOR = "#94a3b8"
+/** Exceptions by their worst severity (the line's width tells how many happened at the same place). */
+export const SEVERITY_COLORS: Record<Severity, string> = { high: "#b91c1c", medium: "#ea580c", low: "#ca8a04", unknown: "#7c3aed" }
+export const SEVERITIES: Severity[] = ["high", "medium", "low", "unknown"]
