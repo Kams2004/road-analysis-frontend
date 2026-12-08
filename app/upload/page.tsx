@@ -137,7 +137,8 @@ export default function UploadPage() {
     if (!files) return
     Array.from(files).forEach((file) => {
       const isImage = file.type.startsWith("image/")
-      const isVideo = file.type.startsWith("video/")
+      // recorder files (.asf) come without a video type from some systems: taken by their name
+      const isVideo = file.type.startsWith("video/") || (!isImage && /\.asf$/i.test(file.name))
       if (!isImage && !isVideo) return
       const id = `staged-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
       setStaged((prev) => [...prev, { id, file, previewUrl: URL.createObjectURL(file), isImage }])
@@ -451,7 +452,7 @@ export default function UploadPage() {
                     )}
                   >
                     <input
-                      type="file" accept="video/*,image/*" multiple
+                      type="file" accept="video/*,image/*,.asf" multiple
                       onChange={(e) => stageFiles(e.target.files)}
                       disabled={selectedModels.length === 0}
                       className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
