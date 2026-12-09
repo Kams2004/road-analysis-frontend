@@ -10,7 +10,7 @@ import { DEGRADED_ROAD_COLOR, filterKinds, kindFilter, kindOf as hazardKind } fr
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
-  AlertTriangle, CheckCircle, Clock, Edit2, Eye, Layers, Loader2, MapPin, Plus, RotateCcw,
+  AlertTriangle, CheckCircle, ChevronRight, Clock, Edit2, Eye, Layers, Loader2, MapPin, Plus, RotateCcw,
   Video, XCircle,
 } from "lucide-react"
 import { Sidebar } from "@/components/sidebar"
@@ -50,7 +50,7 @@ import {
   type DetectionDetail, type M6Detection,
 } from "@/lib/module6-api"
 import { AiBadges, AiReasonBadge, VerifierScore } from "@/components/ai-badges"
-import { AiDetailsBadges, AiReasoningPanel } from "@/components/ai-reasoning"
+import { AiDetailsBadges, AiDisclosure, AiReasoningPanel } from "@/components/ai-reasoning"
 import { SignPicker } from "@/components/sign-picker"
 import { KIND_BADGE, kindOf } from "@/components/settings/hazards/rejection-reasons"
 
@@ -591,7 +591,9 @@ export default function ValidationsPage() {
       </main>
 
       <Sheet open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null) }}>
-        <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-2xl">
+        {/* Large screens: a wide panel in two columns (the picture and the clip | the decision), each
+            scrolling on its own, so the decision is taken beside the evidence. Below: one column. */}
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-2xl lg:max-w-[min(96vw,84rem)] lg:overflow-hidden">
           {selected && (
             <DetectionPanel
               key={selected.id}
@@ -797,20 +799,22 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
           </span>
         </div>
       )}
-      <div className="flex items-center justify-end gap-2 border-b py-1.5 pl-4 pr-14 text-xs text-muted-foreground sm:pl-6">
-        <Label htmlFor="val-auto-next" className="cursor-pointer text-xs font-normal">{t("m6.val.autoNext")}</Label>
-        <Switch id="val-auto-next" checked={autoNext} onCheckedChange={onAutoNext} />
-      </div>
-      <SheetHeader className="border-b p-4 sm:p-6">
-        <SheetTitle className="flex flex-wrap items-center gap-2 pr-6">
-          {L.hazardLabel(cur.type, cur.subtype)}
-          {cur.subtype && hazardKind(cur.type, cur.subtype) === cur.type && <span className="text-sm font-normal text-muted-foreground">{L.subtypeLabel(cur.type, cur.subtype)}</span>}
-          <StatusBadge status={status} />
-        </SheetTitle>
-        <SheetDescription className="font-mono text-xs">
-          {t("m6.val.idLine", { id: cur.id.slice(0, 8), frame: cur.frame_number })}
-          {cur.video_time_s != null && ` · ${t("m6.val.videoTime", { s: cur.video_time_s.toFixed(1) })}`}
-        </SheetDescription>
+      <SheetHeader className="flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3 pl-4 pr-14 sm:pl-6">
+        <div className="min-w-0 space-y-1">
+          <SheetTitle className="flex flex-wrap items-center gap-2">
+            {L.hazardLabel(cur.type, cur.subtype)}
+            {cur.subtype && hazardKind(cur.type, cur.subtype) === cur.type && <span className="text-sm font-normal text-muted-foreground">{L.subtypeLabel(cur.type, cur.subtype)}</span>}
+            <StatusBadge status={status} />
+          </SheetTitle>
+          <SheetDescription className="font-mono text-xs">
+            {t("m6.val.idLine", { id: cur.id.slice(0, 8), frame: cur.frame_number })}
+            {cur.video_time_s != null && ` · ${t("m6.val.videoTime", { s: cur.video_time_s.toFixed(1) })}`}
+          </SheetDescription>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Label htmlFor="val-auto-next" className="cursor-pointer text-xs font-normal">{t("m6.val.autoNext")}</Label>
+          <Switch id="val-auto-next" checked={autoNext} onCheckedChange={onAutoNext} />
+        </div>
       </SheetHeader>
 
       {external && (
@@ -829,12 +833,11 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
         </div>
       )}
       <fieldset disabled={!!external} className="contents">
-      <div className={cn("space-y-5 p-4 sm:p-6", external && "opacity-60")}>
-        {loadError && <p className="text-sm text-destructive">{loadError}</p>}
-
-        {/* Evidence */}
-        <section className="space-y-3">
-          <EvidenceFrame d={cur} />
+      <div className={cn("p-4 sm:p-6 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(24rem,1fr)] lg:p-0", external && "opacity-60")}>
+        {/* Evidence: the frame, then its crop and the clip side by side */}
+        <section className="space-y-3 lg:overflow-y-auto lg:p-5">
+          {loadError && <p className="text-sm text-destructive">{loadError}</p>}
+          <EvidenceFrame d={cur} imgClassName="lg:max-h-[min(46vh,34rem)]" />
           <div className="flex flex-wrap gap-4">
             {crop && (
               <div>
@@ -850,16 +853,43 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
                 <p className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
                   <Video className="h-3.5 w-3.5" /> {t("m6.ev.clip")}
                 </p>
-                <VideoPlayer src={clip} className="max-h-56 w-full" />
+                <VideoPlayer src={clip} className="max-h-56 w-full lg:max-h-[min(24vh,15rem)]" />
               </div>
+            )}
+          </div>
+          {/* What was detected — under the evidence it describes: class, confidence, measured size, speed, times */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border p-4 sm:grid-cols-3 xl:grid-cols-4">
+            <Info label={t("m6.ev.class")}>
+              {L.typeLabel(cur.type)}{cur.subtype ? ` · ${L.subtypeLabel(cur.type, cur.subtype)}` : ""}
+              {classChanged && (
+                <p className="text-xs text-muted-foreground">
+                  {t("m6.ev.predicted", { cls: `${L.typeLabel(cur.predicted_type!)}${cur.predicted_subtype ? ` · ${L.subtypeLabel(cur.predicted_type!, cur.predicted_subtype)}` : ""}` })}
+                </p>
+              )}
+            </Info>
+            <Info label={t("pmap.val.thConfidence")}>
+              <ConfidenceBar value={cur.confidence} />
+              <VerifierScore value={cur.verifier_score} />
+            </Info>
+            {cur.type === "pothole" && <PotholeSize d={cur} />}
+            {cur.speed_kmh != null && <Info label={t("pmap.val.speed")}>{Math.round(cur.speed_kmh)} km/h</Info>}
+            {cur.recorded_at && (
+              <Info label={t("pv.time.recorded")}><span title={t("pv.time.recordedHint")}>{L.fmtDate(cur.recorded_at)}</span></Info>
+            )}
+            {cur.captured_at && <Info label={t("pmap.val.captured")}>{L.fmtDate(cur.captured_at)}</Info>}
+            {cur.type === "traffic_sign" && !!cur.class_candidates?.length && (
+              <p className="col-span-full text-xs text-muted-foreground">
+                {t("sign.candidates")}: {cur.class_candidates.slice(0, 3).map((c) => `${L.subtypeLabel("traffic_sign", c.code)} ${Math.round(c.score * 100)}%`).join(" · ")}
+              </p>
             )}
           </div>
         </section>
 
-        {/* Decision — right under the evidence: decide without scrolling */}
-        {status === "pending" && canEdit && (
+        <div className="mt-5 flex flex-col gap-4 lg:mt-0 lg:overflow-y-auto lg:border-l lg:p-5">
+        {/* Decision — first thing beside the evidence: decide without scrolling */}
+        {status === "pending" && canEdit && mode !== "reject" && (
           <section className="space-y-4 rounded-lg border p-4">
-            {mode !== "correct" && mode !== "reject" && (
+            {mode !== "correct" && (
               <>
                 {cur.type === "pothole" && <SeveritySelect value={severity} onChange={setSeverity} />}
                 {cur.type === "parked_vehicle" && <ParkedVehicleRule />}
@@ -996,60 +1026,6 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
           </section>
         )}
 
-        {/* Classification */}
-        <section className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
-          <Info label={t("m6.ev.class")}>
-            {L.typeLabel(cur.type)}{cur.subtype ? ` · ${L.subtypeLabel(cur.type, cur.subtype)}` : ""}
-            {classChanged && (
-              <p className="text-xs text-muted-foreground">
-                {t("m6.ev.predicted", { cls: `${L.typeLabel(cur.predicted_type!)}${cur.predicted_subtype ? ` · ${L.subtypeLabel(cur.predicted_type!, cur.predicted_subtype)}` : ""}` })}
-              </p>
-            )}
-          </Info>
-          <Info label={t("pmap.val.thConfidence")}>
-            <ConfidenceBar value={cur.confidence} />
-            <VerifierScore value={cur.verifier_score} />
-            {cur.type === "traffic_sign" && !!cur.class_candidates?.length && (
-              <p className="text-xs text-muted-foreground">
-                {t("sign.candidates")}: {cur.class_candidates.slice(0, 3).map((c) => `${L.subtypeLabel("traffic_sign", c.code)} ${Math.round(c.score * 100)}%`).join(" · ")}
-              </p>
-            )}
-          </Info>
-          <Info label={t("m6.ev.model")}>
-            {cur.model_name ?? "—"}{cur.model_card_version && <span className="text-xs text-muted-foreground"> · {cur.model_card_version}</span>}
-            {cur.model_version && <p className="break-all font-mono text-[11px] text-muted-foreground">{cur.model_version}</p>}
-            {cur.verifier_model && (
-              <p className="break-all font-mono text-[11px] text-muted-foreground">
-                {t("ai.verifierShort")}: {cur.verifier_card_version ? `${cur.verifier_card_version} · ` : ""}{cur.verifier_model}
-              </p>
-            )}
-          </Info>
-          {cur.ai_decision && (
-            <Info label={t("ai.ev.decision")}>
-              <span className="flex flex-wrap items-center gap-1.5">
-                {t(`ai.decision.${cur.ai_decision}`)}
-                <AiBadges d={cur} />
-              </span>
-              {cur.ai_decision_reason && (
-                <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <AiReasonBadge reason={cur.ai_decision_reason} />{cur.ai_decision_reason}
-                </p>
-              )}
-              {cur.audit_sample && <p className="text-xs text-muted-foreground">{t("ai.badge.auditHint")}</p>}
-            </Info>
-          )}
-          {cur.recorded_at && (
-            <Info label={t("pv.time.recorded")}><span title={t("pv.time.recordedHint")}>{L.fmtDate(cur.recorded_at)}</span></Info>
-          )}
-          {cur.captured_at && <Info label={t("pmap.val.captured")}>{L.fmtDate(cur.captured_at)}</Info>}
-          <Info label={t("pv.time.processed")}>{L.fmtDate(cur.created_at)}</Info>
-          {cur.speed_kmh != null && <Info label={t("pmap.val.speed")}>{Math.round(cur.speed_kmh)} km/h</Info>}
-          <Info label={t("m6.ev.job")}><span className="font-mono text-xs">{cur.job_id.slice(0, 8)}</span></Info>
-        </section>
-
-        {/* AI reasoning (rule-based pipelines: ai_details) */}
-        <AiReasoningPanel d={cur} />
-
         {/* Location */}
         <section className="space-y-2 rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1074,8 +1050,11 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
 
         {/* Location review */}
         {d && (status === "location_pending" || mode === "location") && (
-          <LocationReview d={d} canEdit={canEdit && (status === "location_pending" || status === "pending")}
-            onSaved={() => { setMode("idle"); load(); onChanged() }} />
+          // A detection waiting for its position: the position review is the task, so it comes first.
+          <div className={cn(status === "location_pending" && "order-first")}>
+            <LocationReview d={d} canEdit={canEdit && (status === "location_pending" || status === "pending")}
+              onSaved={() => { setMode("idle"); load(); onChanged() }} />
+          </div>
         )}
 
         {/* Cluster */}
@@ -1139,14 +1118,74 @@ function DetectionPanel({ item, initialMode, reasonLabel, onDecided, onChanged, 
           </section>
         )}
 
+        {/* The AI's own record (model, decision, reasoning): not needed to decide — folded away */}
+        <AiDisclosure d={cur}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Info label={t("m6.ev.model")}>
+              {cur.model_name ?? "—"}{cur.model_card_version && <span className="text-xs text-muted-foreground"> · {cur.model_card_version}</span>}
+              {cur.model_version && <p className="break-all font-mono text-[11px] text-muted-foreground">{cur.model_version}</p>}
+              {cur.verifier_model && (
+                <p className="break-all font-mono text-[11px] text-muted-foreground">
+                  {t("ai.verifierShort")}: {cur.verifier_card_version ? `${cur.verifier_card_version} · ` : ""}{cur.verifier_model}
+                </p>
+              )}
+            </Info>
+            {cur.ai_decision && (
+              <Info label={t("ai.ev.decision")}>
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {t(`ai.decision.${cur.ai_decision}`)}
+                  <AiBadges d={cur} />
+                </span>
+                {cur.ai_decision_reason && (
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <AiReasonBadge reason={cur.ai_decision_reason} />{cur.ai_decision_reason}
+                  </p>
+                )}
+                {cur.audit_sample && <p className="text-xs text-muted-foreground">{t("ai.badge.auditHint")}</p>}
+              </Info>
+            )}
+            <Info label={t("pv.time.processed")}>{L.fmtDate(cur.created_at)}</Info>
+            <Info label={t("m6.ev.job")}><span className="font-mono text-xs">{cur.job_id.slice(0, 8)}</span></Info>
+          </div>
+          <AiReasoningPanel d={cur} className="border-0 p-0" />
+        </AiDisclosure>
+
         {/* History */}
-        <section className="space-y-3 border-t pt-4">
-          <p className="text-sm font-medium">{t("m6.hist.title")}</p>
-          {d ? <HistoryTimeline items={d.history ?? []} /> : <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-        </section>
+        <details className="group rounded-lg border">
+          <summary className="flex cursor-pointer select-none list-none items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+            {t("m6.hist.title")}
+          </summary>
+          <div className="border-t p-3">
+            {d ? <HistoryTimeline items={d.history ?? []} /> : <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+          </div>
+        </details>
+        </div>
       </div>
       </fieldset>
     </>
+  )
+}
+
+/**
+ * Measured size of a pothole: the width of its box on the road, from the camera calibration of the
+ * video (ai_details.size, written by the processor). Not every video gives one — the camera calibrates
+ * itself on the cars it meets — and only the width is measured: the length along the road is not.
+ */
+function PotholeSize({ d }: { d: Pick<M6Detection, "ai_details"> }) {
+  const { t, locale } = useM6Labels()
+  const size = d.ai_details?.size
+  const w = typeof size?.width_m === "number" && size.width_m > 0 ? size.width_m : null
+  if (w == null) {
+    return <Info label={t("m6.ev.size")}><span className="text-muted-foreground" title={t("m6.ev.sizeNoneHint")}>{t("m6.ev.sizeNone")}</span></Info>
+  }
+  const text = w < 1
+    ? `${Math.round(w * 100)} cm`
+    : `${w.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} m`
+  return (
+    <Info label={t("m6.ev.size")}>
+      <span title={t("m6.ev.sizeHint")}>{t("m6.ev.sizeWidth", { w: text })}</span>
+    </Info>
   )
 }
 

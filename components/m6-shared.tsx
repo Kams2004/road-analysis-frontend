@@ -120,7 +120,11 @@ export function Thumb({ url, className }: { url: string | null; className?: stri
 }
 
 /** Annotated frame with the detection's bounding box (pixel coords) overlaid. */
-export function EvidenceFrame({ d }: { d: Pick<M6Detection, "image_url" | "bbox_x1" | "bbox_y1" | "bbox_x2" | "bbox_y2"> }) {
+export function EvidenceFrame({ d, imgClassName }: {
+  d: Pick<M6Detection, "image_url" | "bbox_x1" | "bbox_y1" | "bbox_x2" | "bbox_y2">
+  /** Height limit of the picture where the frame has more room than the default 22rem. */
+  imgClassName?: string
+}) {
   const { t } = useI18n()
   const lightbox = useImageLightbox()
   const src = resolveMinioUrl(d.image_url)
@@ -148,7 +152,7 @@ export function EvidenceFrame({ d }: { d: Pick<M6Detection, "image_url" | "bbox_
             src={src}
             alt={t("m6.ev.frame")}
             onClick={() => openFull()}
-            className="block max-h-[22rem] w-auto max-w-full cursor-zoom-in"
+            className={cn("block max-h-[22rem] w-auto max-w-full cursor-zoom-in", imgClassName)}
             onLoad={(e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
           />
           {hasBox && size && showBox && (

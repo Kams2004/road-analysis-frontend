@@ -13,6 +13,7 @@ export const en: Record<string, string> = {
   "rej.code.image_quality": "Poor image quality",
   "rej.code.duplicate": "Duplicate detection",
   "rej.code.out_of_frame": "Out of frame",
+  "rej.code.inside_view": "Inside view (camera facing the driver)",
   "rej.code.low_confidence": "Low confidence",
   "rej.code.ai_verifier": "Rejected by AI verifier",
   // Potholes
@@ -93,6 +94,7 @@ export const fr: Record<string, string> = {
   "rej.code.image_quality": "Image de mauvaise qualité",
   "rej.code.duplicate": "Détection en double",
   "rej.code.out_of_frame": "Hors du cadre",
+  "rej.code.inside_view": "Vue intérieure (caméra tournée vers le conducteur)",
   "rej.code.low_confidence": "Confiance faible",
   "rej.code.ai_verifier": "Rejeté par le vérificateur IA",
   "rej.code.shadow": "Ombre / éclairage",
@@ -167,6 +169,7 @@ export const es: Record<string, string> = {
   "rej.code.image_quality": "Imagen de mala calidad",
   "rej.code.duplicate": "Detección duplicada",
   "rej.code.out_of_frame": "Fuera del encuadre",
+  "rej.code.inside_view": "Vista interior (cámara orientada al conductor)",
   "rej.code.low_confidence": "Confianza baja",
   "rej.code.ai_verifier": "Rechazado por el verificador IA",
   "rej.code.shadow": "Sombra / iluminación",

@@ -11,7 +11,7 @@
  * codes fall back to "code: value (threshold)" + the server's `detail`.
  * Both render nothing when the detection has no `ai_details`.
  */
-import { AlertTriangle, BrainCircuit, CheckCircle2, MinusCircle, XCircle } from "lucide-react"
+import { AlertTriangle, BrainCircuit, CheckCircle2, ChevronRight, MinusCircle, XCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { useI18n } from "@/lib/i18n"
 import type { AiDetails, AiReason, M6Detection } from "@/lib/module6-api"
@@ -237,6 +237,26 @@ function fmtFeature(v: unknown, num: (v: number, d?: number) => string): string 
   if (typeof v === "boolean") return v ? "true" : "false"
   if (typeof v === "object") return JSON.stringify(v)
   return String(v)
+}
+
+/**
+ * What the AI recorded about a detection — model and version, its decision, its reasoning — folded
+ * away by default: a reviewer decides on the picture and opens this only when a decision needs
+ * explaining. The summary line keeps the few badges that matter at a glance (kind, severity, score).
+ */
+export function AiDisclosure({ d, children, className }: { d: WithAi; children: React.ReactNode; className?: string }) {
+  const { t } = useI18n()
+  return (
+    <details className={cn("group rounded-lg border", className)}>
+      <summary className="flex cursor-pointer select-none list-none flex-wrap items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+        <BrainCircuit className="h-4 w-4 shrink-0 text-muted-foreground" />
+        {t("ai.details.title")}
+        <AiDetailsBadges d={d} className="ml-auto" />
+      </summary>
+      <div className="space-y-4 border-t p-3">{children}</div>
+    </details>
+  )
 }
 
 export function AiReasoningPanel({ d, className }: { d: WithAi; className?: string }) {

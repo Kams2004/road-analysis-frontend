@@ -134,6 +134,8 @@ export interface AiDetails {
   camera_profile?: string | null
   target_position?: { latitude: number; longitude: number } | null
   road_distance_m?: number | null
+  /** Potholes: width of the box on the road (m), measured with the video's camera calibration. */
+  size?: { width_m?: number | null; cm_per_px?: number | null; calibration?: string | null } | null
   reasons?: AiReason[] | null
   features?: Record<string, unknown> | null
   [k: string]: unknown

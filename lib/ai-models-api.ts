@@ -48,6 +48,8 @@ export interface AiValidationSettings {
   /** Ignore pothole / sign / bump boxes lying on the dashcam's text overlay (default on). */
   ignore_osd_text_boxes?: boolean
   ignore_cabin_boxes?: boolean
+  /** A video of the camera facing the driver / the cabin is not analysed: its job fails with that reason (default on). */
+  skip_inside_view?: boolean
   ignore_boxes_on_vehicles?: boolean
 }
 

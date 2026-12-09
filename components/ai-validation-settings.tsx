@@ -45,6 +45,7 @@ interface Form {
   agree: boolean
   osdMask: boolean
   cabinMask: boolean
+  insideView: boolean
   vehicleMask: boolean
   overrides: Record<string, Record<ThresholdField, string>>
   /** type → sign code → verifier thresholds (traffic_sign only). */
@@ -66,6 +67,7 @@ function toForm(v: AiValidationSettings, types: string[]): Form {
     agree: v.require_classifier_agreement,
     osdMask: v.ignore_osd_text_boxes ?? true,
     cabinMask: v.ignore_cabin_boxes ?? true,
+    insideView: v.skip_inside_view ?? true,
     vehicleMask: v.ignore_boxes_on_vehicles ?? true,
     overrides: Object.fromEntries(all.map((ty) => [ty, Object.fromEntries(
       THRESHOLD_FIELDS.map((f) => [f, str(v.type_overrides?.[ty]?.[f])]),
@@ -109,6 +111,7 @@ function fromForm(f: Form): AiValidationSettings {
     require_classifier_agreement: f.agree,
     ignore_osd_text_boxes: f.osdMask,
     ignore_cabin_boxes: f.cabinMask,
+    skip_inside_view: f.insideView,
     ignore_boxes_on_vehicles: f.vehicleMask,
     type_overrides,
   }
@@ -300,6 +303,14 @@ export function AiValidationCard({ readOnly }: { readOnly: boolean }) {
                   onCheckedChange={(v) => patch({ cabinMask: v })} />
               </div>
               <p className="text-xs text-muted-foreground">{t("ai.set.cabinMaskHint")}</p>
+            </div>
+            <div className="space-y-1.5 rounded-lg border p-3">
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="ai-inside-view">{t("ai.set.insideView")}</Label>
+                <Switch id="ai-inside-view" checked={form.insideView} disabled={readOnly}
+                  onCheckedChange={(v) => patch({ insideView: v })} />
+              </div>
+              <p className="text-xs text-muted-foreground">{t("ai.set.insideViewHint")}</p>
             </div>
             <div className="space-y-1.5 rounded-lg border p-3">
               <div className="flex items-center justify-between gap-3">

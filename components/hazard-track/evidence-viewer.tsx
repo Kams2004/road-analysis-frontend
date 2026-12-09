@@ -14,7 +14,7 @@ import { LightboxTrigger } from "@/components/image-lightbox"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { VideoPlayer } from "@/components/video-player"
 import { AiBadges, VerifierScore } from "@/components/ai-badges"
-import { AiReasoningPanel } from "@/components/ai-reasoning"
+import { AiDisclosure, AiReasoningPanel } from "@/components/ai-reasoning"
 import { ConfidenceBar, HistoryTimeline, Info, LocationBadge, useM6Labels } from "@/components/m6-shared"
 import { resolveMinioUrl } from "@/lib/api"
 import { errorText } from "@/lib/auth-api"
@@ -162,13 +162,15 @@ function EvidenceBody({ id, siblings, onNavigate, onOpenCluster }: {
               {d.speed_kmh != null && <Info label={t("ht.ev.speed")}>{Math.round(d.speed_kmh)} km/h</Info>}
               {d.video_time_s != null && <Info label={t("ht.ev.videoTime")}>{d.video_time_s.toFixed(1)} s</Info>}
             </div>
+          </section>
+
+          {/* The AI's own record (model, decision, reasoning): folded away, as in the validation panel */}
+          <AiDisclosure d={d}>
             <Info label={t("m6.ev.model")}>
               {d.model_name ?? "—"}
               {d.model_version && <p className="break-all font-mono text-xs text-muted-foreground">{d.model_version}</p>}
             </Info>
-          </section>
-
-          <section className="space-y-2 rounded-lg border p-3">
+            <div className="space-y-2">
             <p className="flex items-center gap-1.5 text-sm font-medium"><BrainCircuit className="h-4 w-4 text-muted-foreground" />{t("ht.ev.ai")}</p>
             <AiBadges d={d} />
             {d.ai_decision_reason
@@ -183,8 +185,9 @@ function EvidenceBody({ id, siblings, onNavigate, onOpenCluster }: {
                 ))}
               </ul>
             )}
-          </section>
-          <AiReasoningPanel d={d} />
+            </div>
+            <AiReasoningPanel d={d} className="border-0 p-0" />
+          </AiDisclosure>
 
           <details className="rounded-lg border p-3">
             <summary className="cursor-pointer select-none text-sm font-medium">{t("m6.hist.title")}</summary>

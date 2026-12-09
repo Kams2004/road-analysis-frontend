@@ -45,6 +45,11 @@ const PAGE_SIZE = 20
 const REFRESH_MS = 5000
 const SCOPE = "m7.jobs"
 
+/** A job's error as the server wrote it (English), or its text in the console's language for the reasons the console knows. */
+function jobErrorText(t: (key: string) => string, error: string): string {
+  return error.startsWith("Inside view") ? t(`${SCOPE}.err.inside_view`) : error
+}
+
 const JOB_STATUS_TONE: Record<JobStatus, BadgeTone> = {
   pending: "amber", processing: "blue", done: "green", failed: "red", cancelled: "slate",
 }
@@ -348,7 +353,7 @@ export default function JobsPage() {
                           <p className="mt-0.5 text-xs text-muted-foreground">{t(`${SCOPE}.cancelRequested`)}</p>
                         )}
                         {job.error && job.status === "failed" && (
-                          <p className="mt-0.5 max-w-[160px] truncate text-xs text-destructive" title={job.error}>{job.error}</p>
+                          <p className="mt-0.5 max-w-[160px] truncate text-xs text-destructive" title={jobErrorText(t, job.error)}>{jobErrorText(t, job.error)}</p>
                         )}
                       </TableCell>
                       <TableCell className="py-1.5">
@@ -613,7 +618,7 @@ function JobDetailBody({ job, fmtDate, sourceLabel, actions, onAction }: {
       {job.error && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertDescription className="break-words">{job.error}</AlertDescription>
+          <AlertDescription className="break-words">{jobErrorText(t, job.error)}</AlertDescription>
         </Alert>
       )}
 
