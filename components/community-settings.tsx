@@ -189,6 +189,30 @@ function CollisionCard({ data, onSaved, readOnly }: {
           <NumField form={form} scope={S} name="resolve_after_s" readOnly={readOnly} step="0.5" />
         </div>
       </Field>
+      <Field label={t(`${S}.road`)} hint={t(`${S}.roadHint`)}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="space-y-1">
+            <span className="block text-xs font-medium text-foreground">{t(`${S}.lane_unknown_level`)}</span>
+            <select
+              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm disabled:opacity-60"
+              value={String(form.values.lane_unknown_level ?? "MONITOR")} disabled={readOnly}
+              onChange={(e) => form.set("lane_unknown_level", e.target.value)}>
+              {["MONITOR", "WARNING", "NONE"].map((v) => <option key={v} value={v}>{t(`${S}.laneUnknown.${v}`)}</option>)}
+            </select>
+            <span className="block text-xs text-muted-foreground">{t(`${S}.lane_unknown_levelHint`)}</span>
+          </label>
+          <NumField form={form} scope={S} name="lane_window_s" readOnly={readOnly} step="1" />
+          <NumField form={form} scope={S} name="lane_split_m" readOnly={readOnly} step="0.05" />
+          <NumField form={form} scope={S} name="lane_confidence_z" readOnly={readOnly} step="0.1" />
+          <NumField form={form} scope={S} name="lane_same_z" readOnly={readOnly} step="0.1" />
+          <NumField form={form} scope={S} name="crawl_speed_mps" readOnly={readOnly} step="0.5" />
+          <NumField form={form} scope={S} name="stopped_hold_s" readOnly={readOnly} step="10" />
+          <NumField form={form} scope={S} name="stopped_unsure_min_speed_mps" readOnly={readOnly} step="0.5" />
+          <NumField form={form} scope={S} name="crossing_clear_gap_s" readOnly={readOnly} step="0.5" />
+          <NumField form={form} scope={S} name="headway_min_s" readOnly={readOnly} step="0.1" />
+          <NumField form={form} scope={S} name="headway_min_speed_mps" readOnly={readOnly} step="0.5" />
+        </div>
+      </Field>
       <Field label={t(`${S}.levels`)} hint={t(`${S}.levelsHint`)} error={form.errors.levels}>
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-xs">

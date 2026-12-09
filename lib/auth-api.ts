@@ -346,6 +346,18 @@ export interface CollisionSettings {
   lateral_max_accuracy_m: number
   deescalate_after_s: number
   resolve_after_s: number
+  /** Road situations (docs/COLLISION-PREVENTION.md §2.2). */
+  lane_unknown_level?: "NONE" | "MONITOR" | "WARNING"
+  lane_window_s?: number
+  lane_split_m?: number
+  lane_confidence_z?: number
+  lane_same_z?: number
+  crawl_speed_mps?: number
+  stopped_hold_s?: number
+  stopped_unsure_min_speed_mps?: number
+  crossing_clear_gap_s?: number
+  headway_min_s?: number
+  headway_min_speed_mps?: number
   levels: Record<CollisionLevelName, CollisionLevel>
   scenario_multipliers: Record<"head_on" | "crossing" | "same_direction", number>
   context?: CollisionContextSettings
