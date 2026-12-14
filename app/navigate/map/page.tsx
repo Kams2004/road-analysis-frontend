@@ -19,7 +19,10 @@ import {
 } from "@/lib/recent-destinations"
 import type { LatLng } from "@/components/navigation-map"
 import { useT } from "@/lib/i18n"
-import { fetchRoutePreview, reversePlace, searchPlaces as apiSearchPlaces } from "@/lib/routes-api"
+import {
+  fetchRoutePreview, fetchTrafficRoute, resolvePlace, reversePlace, searchPlaces as apiSearchPlaces,
+  type FoundPlace, type TrafficRoute,
+} from "@/lib/routes-api"
 import { RequirePermission } from "@/components/require-permission"
 
 function NavMapLoading() {
@@ -46,6 +49,8 @@ interface NominatimResult {
   display_name: string
   lat: string
   lon: string
+  /** The search result itself: a place of the Google map has no position until it is chosen. */
+  found?: FoundPlace
   address?: {
     city?: string
     town?: string
@@ -61,8 +66,9 @@ async function searchPlaces(query: string): Promise<NominatimResult[]> {
   return places.map((p, i) => ({
     place_id: i,
     display_name: [p.label, p.secondary].filter(Boolean).join(", "),
-    lat: String(p.lat),
-    lon: String(p.lon),
+    lat: p.lat == null ? "" : String(p.lat),
+    lon: p.lon == null ? "" : String(p.lon),
+    found: p,
   }))
 }
 
@@ -99,6 +105,8 @@ function NavigateMap() {
   const [userLocation, setUserLocation] = useState<LatLng | null>(null)
   const [destination, setDestination] = useState<LatLng | null>(null)
   const [routePoints, setRoutePoints] = useState<LatLng[]>([])
+  // Google map: the route with the traffic of the moment (time, slow stretches), read again every two minutes
+  const [trafficRoute, setTrafficRoute] = useState<TrafficRoute | null>(null)
 
   // Bottom sheet state
   const [sheetOpen, setSheetOpen] = useState(false)     // "Where to?" panel expanded
@@ -169,13 +177,21 @@ function NavigateMap() {
       setDestination(dest)
       setDestLabel(name)
 
-      // Route through the platform's own OSRM server (API /routes/preview)
+      // An account on the Google map gets Google's route with the traffic of the moment; the others,
+      // and whenever Google does not answer, the platform's own OSRM route (API /routes/preview).
+      setTrafficRoute(null)
       if (userLocation) {
-        try {
-          const [route] = await fetchRoutePreview([userLocation.lat, userLocation.lng], [lat, lng], false)
-          setRoutePoints(route.geometry.map(([la, lo]) => ({ lat: la, lng: lo })))
-        } catch {
-          setRoutePoints([])
+        const live = await fetchTrafficRoute([userLocation.lat, userLocation.lng], [lat, lng])
+        if (live) {
+          setTrafficRoute(live)
+          setRoutePoints(live.geometry.map(([la, lo]) => ({ lat: la, lng: lo })))
+        } else {
+          try {
+            const [route] = await fetchRoutePreview([userLocation.lat, userLocation.lng], [lat, lng], false)
+            setRoutePoints(route.geometry.map(([la, lo]) => ({ lat: la, lng: lo })))
+          } catch {
+            setRoutePoints([])
+          }
         }
       }
 
@@ -193,15 +209,15 @@ function NavigateMap() {
 
   // ── Handle a search result click ──
   const handleResultClick = useCallback(
-    (result: NominatimResult) => {
+    async (result: NominatimResult) => {
       const name = shortName(result.display_name).split(", ")[0]
       const address = subLabel(result)
-      selectDestination(
-        parseFloat(result.lat),
-        parseFloat(result.lon),
-        name,
-        address
-      )
+      // A place of the Google map gets its position once chosen.
+      const place = result.found ? await resolvePlace(result.found, "en") : null
+      const lat = place ? place.lat : parseFloat(result.lat)
+      const lon = place ? place.lon : parseFloat(result.lon)
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
+      selectDestination(lat, lon, name, address)
     },
     [selectDestination]
   )
@@ -218,8 +234,35 @@ function NavigateMap() {
   const clearRoute = useCallback(() => {
     setDestination(null)
     setRoutePoints([])
+    setTrafficRoute(null)
     setDestLabel(null)
   }, [])
+
+  // ── The traffic changes: the route of the Google map is read again every two minutes ──
+  const live = trafficRoute != null
+  useEffect(() => {
+    if (!live || !destination || !userLocation) return
+    let alive = true
+    const timer = window.setInterval(async () => {
+      const next = await fetchTrafficRoute([userLocation.lat, userLocation.lng], [destination.lat, destination.lng])
+      if (!next || !alive) return           // no answer this time: the last reading stays
+      setTrafficRoute(next)
+      setRoutePoints(next.geometry.map(([la, lo]) => ({ lat: la, lng: lo })))
+    }, 120_000)
+    return () => { alive = false; window.clearInterval(timer) }
+  }, [live, destination, userLocation])
+
+  const minutes = (seconds: number) => Math.max(1, Math.round(seconds / 60))
+  const travelTime = (seconds: number) => {
+    const min = minutes(seconds)
+    return min < 60
+      ? t("pmap.navmap.duration", { min })
+      : t("pmap.navmap.durationH", { h: Math.floor(min / 60), min: String(min % 60).padStart(2, "0") })
+  }
+  const routeLine = trafficRoute == null
+    ? t("pmap.navmap.routeActive")
+    : `${travelTime(trafficRoute.duration_s)} · ${
+        trafficRoute.delay_s >= 60 ? t("pmap.navmap.trafficDelay", { min: minutes(trafficRoute.delay_s) }) : t("pmap.navmap.trafficFree")}`
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-gray-100 select-none">
@@ -229,18 +272,19 @@ function NavigateMap() {
           userLocation={userLocation}
           destination={destination}
           routePoints={routePoints}
+          traffic={trafficRoute?.traffic}
         />
       </div>
 
       {/* ── Active route banner ────────────────────────────── */}
       {destLabel && !sheetOpen && (
-        <div className="absolute top-4 left-4 right-4 z-20 flex items-center gap-2 rounded-2xl bg-white shadow-lg px-4 py-3">
+        <div className="absolute top-4 left-14 right-14 z-20 flex items-center gap-2 rounded-2xl bg-white shadow-lg px-4 py-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-100">
             <MapPin className="h-4 w-4 text-red-500" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold truncate">{destLabel}</p>
-            <p className="text-xs text-gray-400">{t("pmap.navmap.routeActive")}</p>
+            <p className="text-xs text-gray-500">{routeLine}</p>
           </div>
           <button onClick={clearRoute} aria-label={t("pmap.navmap.clearRoute")} className="h-7 w-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors">
             <X className="h-4 w-4 text-gray-500" />

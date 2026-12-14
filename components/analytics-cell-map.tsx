@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef } from "react"
 import { useMapTiles, type LeafletTiles } from "@/hooks/use-map-tiles"
+import { baseTileLayer } from "@/lib/map-layers"
 
 export type LatLon = [number, number]
 
@@ -168,9 +169,5 @@ export default function AnalyticsCellMap({
 }
 
 function makeTileLayer(L: typeof import("leaflet"), tiles: LeafletTiles) {
-  return L.tileLayer(tiles.url, {
-    subdomains: tiles.subdomains.length ? tiles.subdomains : undefined,
-    attribution: tiles.attribution,
-    maxZoom: tiles.maxZoom,
-  })
+  return baseTileLayer(L, tiles)
 }

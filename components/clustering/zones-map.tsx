@@ -9,6 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react"
 import { useMapTiles, type LeafletTiles } from "@/hooks/use-map-tiles"
+import { baseTileLayer } from "@/lib/map-layers"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { zoneColor, type Environment, type Geometry, type ZoneCollection } from "@/lib/clustering-api"
@@ -45,11 +46,7 @@ const PIN_HTML = `<div style="width:20px;height:20px;border-radius:50% 50% 50% 0
 const VERTEX_HTML = `<div style="width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #7c3aed;box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>`
 
 function tileLayer(L: L, tiles: LeafletTiles) {
-  return L.tileLayer(tiles.url, {
-    subdomains: tiles.subdomains.length ? tiles.subdomains : undefined,
-    attribution: tiles.attribution,
-    maxZoom: tiles.maxZoom,
-  })
+  return baseTileLayer(L, tiles)
 }
 
 /** Bounds of a GeoJSON geometry, or null. */

@@ -283,7 +283,7 @@ const en = {
   "platform.notConfigured": "Not configured",
   "platform.configured": "Configured",
   "platform.maps": "Maps",
-  "platform.mapsHint": "OpenStreetMap is free and used by default. Enter a Google Maps Platform key (with the Map Tiles API enabled), then give the Google map to an account in Users.",
+  "platform.mapsHint": "OpenStreetMap is free and used by default. With a Google Maps Platform key, the accounts you give the Google map to (in Users) also get Google's live traffic, satellite view, place search, place names and routes with traffic. \"Test Google key\" lists what answers; OpenStreetMap stands in for the rest.",
   "platform.defaultProvider": "Default provider",
   "platform.osmUrl": "OpenStreetMap tile URL",
   "platform.googleKey": "Google Maps API key",

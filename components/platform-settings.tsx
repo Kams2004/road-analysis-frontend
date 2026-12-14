@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { AlertTriangle, KeyRound, Loader2, Lock, Mail, Map as MapIcon, Send, ShieldCheck } from "lucide-react"
+import { AlertTriangle, CheckCircle2, KeyRound, Loader2, Lock, Mail, Map as MapIcon, Send, ShieldCheck } from "lucide-react"
 import { SectionCard, SectionHeading } from "@/components/section-card"
 import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
@@ -21,9 +21,10 @@ import { useAuth } from "@/components/auth-provider"
 import { invalidateMapTiles } from "@/hooks/use-map-tiles"
 import {
   ApiError, errorText, getPlatformSettings, savePlatformSection, testGoogleMaps, testSmtp,
-  type PlatformSettings,
+  type GoogleMapsTest, type PlatformSettings,
 } from "@/lib/auth-api"
 import { useT } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
 
 type Section = keyof PlatformSettings
 type FieldErrors = Record<string, string>
@@ -292,20 +293,28 @@ function SmtpCard({ data, onSaved, readOnly }: {
   )
 }
 
+/** The services of GET /platform-settings/maps/test, in the order they are listed. */
+const GOOGLE_SERVICES = ["tiles", "traffic", "satellite", "terrain", "search", "names", "routes"] as const
+
 function MapsCard({ data, onSaved, readOnly }: {
   data: PlatformSettings["maps"]; onSaved: (v: PlatformSettings["maps"]) => void; readOnly: boolean
 }) {
   const t = useT()
   const form = useSectionForm("maps", data, ["google_api_key"], (v) => { invalidateMapTiles(); onSaved(v) }) as unknown as Form
   const [testing, setTesting] = useState(false)
+  const [services, setServices] = useState<GoogleMapsTest["services"] | null>(null)
 
   const test = async () => {
     if (form.dirty) { toast.warning(t(`${SCOPE}.saveFirst`)); return }
     setTesting(true)
     try {
-      await testGoogleMaps()
-      toast.success(t(`${SCOPE}.googleOk`))
+      const out = await testGoogleMaps()
+      setServices(out.services ?? null)
+      const missing = Object.values(out.services ?? {}).filter((s) => !s.ok).length
+      if (missing) toast.warning(t(`${SCOPE}.googlePartly`))
+      else toast.success(t(`${SCOPE}.googleOk`))
     } catch (err) {
+      setServices(null)
       toast.error(errorText(t, err, SCOPE))
     } finally {
       setTesting(false)
@@ -332,6 +341,29 @@ function MapsCard({ data, onSaved, readOnly }: {
             { value: "terrain", label: t(`${SCOPE}.typeTerrain`) },
           ]} />
         </div>
+        {services && (
+          <div className="rounded-md border border-border">
+            <p className="border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground">{t(`${SCOPE}.svcTitle`)}</p>
+            <ul className="divide-y divide-border text-sm">
+              {GOOGLE_SERVICES.filter((k) => services[k]).map((k) => (
+                <li key={k} className="flex items-start gap-2.5 px-3 py-2">
+                  {services[k].ok
+                    ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                    : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />}
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium">{t(`${SCOPE}.svc.${k}`)}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {services[k].ok ? t(`${SCOPE}.svcApi.${k}`) : t(`${SCOPE}.svcOff.${services[k].reason === "not_enabled" ? "not_enabled" : services[k].reason === "quota" ? "quota" : "other"}`, { api: t(`${SCOPE}.svcApi.${k}`) })}
+                    </span>
+                  </span>
+                  <span className={cn("shrink-0 text-xs font-medium", services[k].ok ? "text-emerald-700" : "text-amber-700")}>
+                    {services[k].ok ? t(`${SCOPE}.svcOn`) : t(`${SCOPE}.svcFallback.${k}`)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <SaveBar form={form} readOnly={readOnly} t={t}>
           {!readOnly && (
             <Button size="sm" variant="outline" onClick={test} disabled={testing || !data.google_api_key_set}>

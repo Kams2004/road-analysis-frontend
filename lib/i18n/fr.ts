@@ -280,7 +280,7 @@ const fr: Messages = {
   "platform.notConfigured": "Non configuré",
   "platform.configured": "Configuré",
   "platform.maps": "Cartes",
-  "platform.mapsHint": "OpenStreetMap est gratuit et utilisé par défaut. Saisissez une clé Google Maps Platform (avec l'API Map Tiles activée), puis attribuez la carte Google à un compte dans Utilisateurs.",
+  "platform.mapsHint": "OpenStreetMap est gratuit et utilisé par défaut. Avec une clé Google Maps Platform, les comptes auxquels vous attribuez la carte Google (dans Utilisateurs) obtiennent aussi le trafic en temps réel, la vue satellite, la recherche de lieux, les noms de lieux et les itinéraires avec trafic de Google. « Tester la clé Google » indique ce qui répond ; OpenStreetMap remplace le reste.",
   "platform.defaultProvider": "Fournisseur par défaut",
   "platform.osmUrl": "URL des tuiles OpenStreetMap",
   "platform.googleKey": "Clé API Google Maps",

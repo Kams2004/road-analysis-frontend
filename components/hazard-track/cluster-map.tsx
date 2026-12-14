@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Expand, Layers } from "lucide-react"
 import { useMapTiles, type LeafletTiles } from "@/hooks/use-map-tiles"
+import { baseTileLayer } from "@/lib/map-layers"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { DETECTION_TYPES, type Hazard, type HazardMember } from "@/lib/module6-api"
@@ -31,11 +32,7 @@ const GRID_PX = 56
 const GROUP_BELOW_ZOOM = 14
 
 function tileLayer(L: LNS, tiles: LeafletTiles) {
-  return L.tileLayer(tiles.url, {
-    subdomains: tiles.subdomains.length ? tiles.subdomains : undefined,
-    attribution: tiles.attribution,
-    maxZoom: tiles.maxZoom,
-  })
+  return baseTileLayer(L, tiles)
 }
 
 const dotRadius = (n: number) => Math.min(18, 6 + Math.sqrt(Math.max(1, n)) * 2.2)

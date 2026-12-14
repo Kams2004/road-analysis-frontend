@@ -280,7 +280,7 @@ const es: Messages = {
   "platform.notConfigured": "No configurado",
   "platform.configured": "Configurado",
   "platform.maps": "Mapas",
-  "platform.mapsHint": "OpenStreetMap es gratuito y se utiliza de forma predeterminada. Introduzca una clave de Google Maps Platform (con la API Map Tiles habilitada) y asigne el mapa de Google a una cuenta en Usuarios.",
+  "platform.mapsHint": "OpenStreetMap es gratuito y se utiliza de forma predeterminada. Con una clave de Google Maps Platform, las cuentas a las que asigne el mapa de Google (en Usuarios) obtienen también el tráfico en tiempo real, la vista de satélite, la búsqueda de lugares, los nombres de lugares y las rutas con tráfico de Google. «Probar clave de Google» indica lo que responde; OpenStreetMap sustituye al resto.",
   "platform.defaultProvider": "Proveedor predeterminado",
   "platform.osmUrl": "URL de teselas de OpenStreetMap",
   "platform.googleKey": "Clave de API de Google Maps",

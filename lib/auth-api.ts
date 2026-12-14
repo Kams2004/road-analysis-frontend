@@ -143,8 +143,15 @@ export interface MapConfig {
   requested: string
   fallback_reason: string | null
   google_configured: boolean
+  /** Google map only. */
+  traffic_tile_urls?: string[] | null
+  satellite_tile_urls?: string[] | null
+  terrain_tile_urls?: string[] | null
+  roadmap_tile_urls?: string[] | null
+  services?: Partial<Record<"search" | "names" | "routes", "google" | "osm">>
 }
-export const getMapConfig = () => request<MapConfig>(`${P}/map-config/`)
+export const getMapConfig = (lang?: string) =>
+  request<MapConfig>(`${P}/map-config/${lang ? `?lang=${encodeURIComponent(lang)}` : ""}`)
 
 // ── Users ────────────────────────────────────────────────────────────────────
 
@@ -389,5 +396,10 @@ export const savePlatformSection = <K extends keyof PlatformSettings>(section: K
   request<PlatformSettings[K]>(`${P}/platform-settings/${section}`, { method: "PUT", ...json(body) })
 export const testSmtp = (to: string) =>
   request<{ message: string }>(`${P}/platform-settings/smtp/test`, { method: "POST", ...json({ to }) })
+/** What the saved Google key can do: one entry per service (tiles, traffic, satellite, search, names, routes). */
+export interface GoogleMapsTest {
+  message: string
+  services?: Record<string, { ok: boolean; reason: string | null }>
+}
 export const testGoogleMaps = () =>
-  request<{ message: string }>(`${P}/platform-settings/maps/test`, { method: "POST", ...json({}) })
+  request<GoogleMapsTest>(`${P}/platform-settings/maps/test`, { method: "POST", ...json({}) })

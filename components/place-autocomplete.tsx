@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { usePlaceSearch, PLACE_SEARCH_MIN_CHARS } from "@/hooks/use-place-search"
 import { useI18n } from "@/lib/i18n"
-import { reversePlace, type Place, type ViewBox } from "@/lib/routes-api"
+import { resolvePlace, reversePlace, type FoundPlace, type Place, type ViewBox } from "@/lib/routes-api"
 import { cn } from "@/lib/utils"
 
 export type { Place } from "@/lib/routes-api"
@@ -65,10 +65,13 @@ export function PlaceAutocomplete({
 
   useEffect(() => { setActive(items.length ? 0 : -1) }, [items])
 
-  const pick = (p: Place) => {
+  const pick = async (found: FoundPlace) => {
     setTyping(false)
-    setText(p.label)
+    setText(found.label)
     setOpen(false)
+    // A place of the Google map gets its position now; if that fails the list opens again.
+    const p = await resolvePlace(found, lang)
+    if (!p) { setTyping(true); setOpen(true); return }
     onChange(p)
   }
 
@@ -84,7 +87,7 @@ export function PlaceAutocomplete({
       // Pick the highlighted suggestion instead of submitting the form.
       if (open && items.length && typing) {
         e.preventDefault()
-        pick(items[Math.max(0, active)])
+        void pick(items[Math.max(0, active)])
       }
     } else if (e.key === "Escape") {
       if (open) { e.preventDefault(); setOpen(false) }
@@ -101,7 +104,7 @@ export function PlaceAutocomplete({
         setText(t("rt.locatingName"))
         const place = await reversePlace(lat, lon, lang)
         setLocating(false)
-        pick(place)
+        void pick(place)
       },
       () => { setLocating(false); setGeoErr(t("hist.route.geoError")) },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
@@ -165,14 +168,14 @@ export function PlaceAutocomplete({
                 <li className="px-3 py-2 text-xs text-muted-foreground">{t("rt.noPlaces")}</li>
               ) : items.map((p, i) => (
                 <li
-                  key={`${p.lat},${p.lon},${i}`}
+                  key={`${p.place_id ?? `${p.lat},${p.lon}`},${i}`}
                   id={`${listId}-${i}`}
                   role="option"
                   aria-selected={i === active}
                   className={cn("flex cursor-pointer items-start gap-2 px-3 py-1.5", i === active ? "bg-muted" : "hover:bg-muted/60")}
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActive(i)}
-                  onClick={() => pick(p)}
+                  onClick={() => { void pick(p) }}
                 >
                   <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   <span className="min-w-0">

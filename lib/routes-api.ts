@@ -4,8 +4,14 @@
  *
  *   GET /routes/sections          predefined road sections (tronçons) + corridor
  *   GET /routes/preview           OSRM route(s) between two points
- *   GET /routes/geocode/search    place autocomplete (Nominatim via the API)
+ *   GET /routes/geocode/search    place autocomplete (through the API)
+ *   GET /routes/geocode/place     position of a place found by Google, once chosen
  *   GET /routes/geocode/reverse   "Ndoghem, Douala" for a position
+ *
+ * Who answers follows the signed-in account: Google Places and Geocoding for an
+ * account on the Google map, Photon / Nominatim otherwise. A place found by
+ * Google comes without a position (`place_id` only): resolvePlace() asks for it
+ * when the user chooses it.
  *
  * Geocoding falls back to calling Nominatim directly when the API proxy is
  * unavailable (older backend).
@@ -21,6 +27,15 @@ export interface Place {
   secondary?: string
   lat: number
   lon: number
+}
+
+/** A search result: a place of Google has no position until it is chosen (resolvePlace). */
+export interface FoundPlace {
+  label: string
+  secondary?: string
+  lat: number | null
+  lon: number | null
+  place_id?: string | null
 }
 
 export interface RouteEndpoint { lat: number; lon: number; label: string }
@@ -60,20 +75,110 @@ export async function fetchRoutePreview(from: LatLon, to: LatLon, alternatives =
   return data.routes
 }
 
+/** A stretch of a route where the traffic is slow or stopped: indices into its `geometry`. */
+export type TrafficStretch = [from: number, to: number, level: "slow" | "jam"]
+
+/** A route of the Google map: travel time with the traffic of the moment. */
+export interface TrafficRoute {
+  geometry: LatLon[]
+  distance_m: number
+  /** With the traffic of the moment. */
+  duration_s: number
+  /** What the traffic costs, seconds (0: the road is clear). */
+  delay_s: number
+  traffic: TrafficStretch[]
+}
+
+/** Path encoded by Google (precision 5) → [lat, lon] points. */
+function decodePolyline(encoded: string): LatLon[] {
+  const out: LatLon[] = []
+  let i = 0, lat = 0, lon = 0
+  while (i < encoded.length) {
+    for (let k = 0; k < 2; k++) {
+      let shift = 0, result = 0, b: number
+      do {
+        if (i >= encoded.length) return out
+        b = encoded.charCodeAt(i++) - 63
+        result |= (b & 0x1f) << shift
+        shift += 5
+      } while (b >= 0x20)
+      const delta = result & 1 ? ~(result >> 1) : result >> 1
+      if (k === 0) lat += delta; else lon += delta
+    }
+    out.push([lat / 1e5, lon / 1e5])
+  }
+  return out
+}
+
+/**
+ * Fastest route with the traffic of the moment (GET /maps/route) — for an account on the Google
+ * map. Null for the other accounts and whenever Google does not answer: the caller then draws the
+ * platform's own route (fetchRoutePreview).
+ */
+export async function fetchTrafficRoute(from: LatLon, to: LatLon): Promise<TrafficRoute | null> {
+  const qs = new URLSearchParams({ from: `${from[0]},${from[1]}`, to: `${to[0]},${to[1]}`, alternatives: "false" })
+  try {
+    const r = await fetch(`${P}/maps/route?${qs}`, { cache: "no-store" })
+    if (!r.ok) return null
+    const data: { routes?: { polyline: string; distance_m: number; duration_s: number; delay_s?: number; traffic?: TrafficStretch[] }[] } = await r.json()
+    const best = data.routes?.[0]
+    const geometry = best ? decodePolyline(best.polyline) : []
+    if (!best || geometry.length < 2) return null
+    return {
+      geometry, distance_m: best.distance_m, duration_s: best.duration_s, delay_s: Math.max(0, best.delay_s ?? 0),
+      traffic: (best.traffic ?? []).filter((x) => x[1] > x[0] && x[1] < geometry.length),
+    }
+  } catch {
+    return null
+  }
+}
+
 // ── Geocoding ────────────────────────────────────────────────────────────────
 
-const CAMEROON: ViewBox = [8.4, 13.1, 16.2, 1.6]
 
-/** Place autocomplete through the API's server-side geocoder (the browser never calls Nominatim). */
-export async function searchPlaces(q: string, lang: string, signal?: AbortSignal, viewbox?: ViewBox | null): Promise<Place[]> {
-  const vb = (viewbox ?? CAMEROON).map((n) => n.toFixed(4)).join(",")
+// One identifier per typing session, repeated until a place is chosen: Google bills one search
+// instead of one request per keystroke.
+let searchSession: { id: string; at: number } | null = null
+
+function sessionId(): string {
+  const now = Date.now()
+  if (!searchSession || now - searchSession.at > 180_000) {
+    const abc = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    let id = ""
+    for (let i = 0; i < 22; i++) id += abc[Math.floor(Math.random() * abc.length)]
+    searchSession = { id, at: now }
+  }
+  return searchSession.id
+}
+
+/** Place autocomplete through the API's server-side geocoder (the browser never calls the geocoder itself). */
+export async function searchPlaces(q: string, lang: string, signal?: AbortSignal, viewbox?: ViewBox | null): Promise<FoundPlace[]> {
   try {
-    const qs = new URLSearchParams({ q, lang, viewbox: vb })
+    const qs = new URLSearchParams({ q, lang, session: sessionId() })
+    // An explicit area only: without one the server looks in the whole country.
+    if (viewbox) qs.set("viewbox", viewbox.map((n) => n.toFixed(4)).join(","))
     const r = await fetch(`${P}/routes/geocode/search?${qs}`, { cache: "no-store", signal })
-    return r.ok ? ((await r.json()) as Place[]) : []
+    return r.ok ? ((await r.json()) as FoundPlace[]) : []
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e
     return []
+  }
+}
+
+/** The chosen place with its position; null when it could not be found (the user picks again). */
+export async function resolvePlace(p: FoundPlace, lang: string): Promise<Place | null> {
+  if (p.lat != null && p.lon != null) return { label: p.label, secondary: p.secondary, lat: p.lat, lon: p.lon }
+  if (!p.place_id) return null
+  const session = searchSession?.id
+  searchSession = null
+  try {
+    const qs = new URLSearchParams({ id: p.place_id, lang, ...(session ? { session } : {}) })
+    const r = await fetch(`${P}/routes/geocode/place?${qs}`, { cache: "no-store" })
+    if (!r.ok) return null
+    const d = (await r.json()) as FoundPlace
+    return d.lat != null && d.lon != null ? { label: p.label, secondary: p.secondary, lat: d.lat, lon: d.lon } : null
+  } catch {
+    return null
   }
 }
 

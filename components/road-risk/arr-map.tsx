@@ -13,6 +13,7 @@
  */
 import { useEffect, useRef } from "react"
 import { useMapTiles, type LeafletTiles } from "@/hooks/use-map-tiles"
+import { baseTileLayer } from "@/lib/map-layers"
 import {
   LEVEL_COLOURS, NO_LEVEL, type BlackSpot, type LatLon, type RouteGeometry, type Section, type Segment, type Stop,
 } from "@/lib/road-risk-api"
@@ -307,9 +308,5 @@ function stopIcon(letter: string): string {
 }
 
 function makeTileLayer(L: typeof import("leaflet"), tiles: LeafletTiles) {
-  return L.tileLayer(tiles.url, {
-    subdomains: tiles.subdomains.length ? tiles.subdomains : undefined,
-    attribution: tiles.attribution,
-    maxZoom: tiles.maxZoom,
-  })
+  return baseTileLayer(L, tiles)
 }

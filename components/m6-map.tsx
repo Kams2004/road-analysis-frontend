@@ -10,6 +10,7 @@
  */
 import { useEffect, useRef, useState } from "react"
 import { useMapTiles, type LeafletTiles } from "@/hooks/use-map-tiles"
+import { baseTileLayer } from "@/lib/map-layers"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -47,11 +48,7 @@ const PIN_HTML = `<div style="width:22px;height:22px;border-radius:50% 50% 50% 0
 const GHOST_HTML = `<div style="width:16px;height:16px;border-radius:50%;background:rgba(245,158,11,.35);border:2px dashed #f59e0b"></div>`
 
 function tileLayer(L: L, tiles: LeafletTiles) {
-  return L.tileLayer(tiles.url, {
-    subdomains: tiles.subdomains.length ? tiles.subdomains : undefined,
-    attribution: tiles.attribution,
-    maxZoom: tiles.maxZoom,
-  })
+  return baseTileLayer(L, tiles)
 }
 
 export function M6Map(props: M6MapProps) {

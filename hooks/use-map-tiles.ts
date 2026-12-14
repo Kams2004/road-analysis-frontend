@@ -21,6 +21,14 @@ export interface LeafletTiles {
   /** Set when Google was requested but OSM is shown instead. */
   fallbackReason: string | null
   loaded: boolean
+  /** Google map: transparent live-traffic tiles (lib/map-layers.ts lays them over the base map). */
+  trafficUrl: string | null
+  /** Google map: satellite imagery with the road names. */
+  satelliteUrl: string | null
+  /** Google map: relief (shaded terrain with the roads). */
+  terrainUrl: string | null
+  /** Google map: the plan, when the platform's base map is the satellite or the relief one. */
+  roadmapUrl: string | null
 }
 
 const OSM_FALLBACK: LeafletTiles = {
@@ -31,6 +39,10 @@ const OSM_FALLBACK: LeafletTiles = {
   maxZoom: 19,
   fallbackReason: null,
   loaded: false,
+  trafficUrl: null,
+  satelliteUrl: null,
+  terrainUrl: null,
+  roadmapUrl: null,
 }
 
 let cached: Promise<MapConfig> | null = null
@@ -57,6 +69,10 @@ export function toLeaflet(cfg: MapConfig): LeafletTiles {
     maxZoom: cfg.max_zoom,
     fallbackReason: cfg.fallback_reason,
     loaded: true,
+    trafficUrl: cfg.traffic_tile_urls?.[0] ?? null,
+    satelliteUrl: cfg.satellite_tile_urls?.[0] ?? null,
+    terrainUrl: cfg.terrain_tile_urls?.[0] ?? null,
+    roadmapUrl: cfg.roadmap_tile_urls?.[0] ?? null,
   }
 }
 
@@ -64,7 +80,8 @@ export function useMapTiles(): LeafletTiles {
   const [tiles, setTiles] = useState<LeafletTiles>(OSM_FALLBACK)
   useEffect(() => {
     let alive = true
-    cached = cached ?? getMapConfig()
+    // the labels of the Google tiles are drawn in the console's language
+    cached = cached ?? getMapConfig(document.documentElement.lang.slice(0, 2) || undefined)
     cached
       .then((cfg) => alive && setTiles(toLeaflet(cfg)))
       .catch(() => { cached = null; if (alive) setTiles({ ...OSM_FALLBACK, loaded: true }) })

@@ -1,21 +1,22 @@
 "use client"
 
 /**
- * Debounced place autocomplete (Nominatim through GET /routes/geocode/search,
- * biased to Cameroon or to the given view box).
+ * Debounced place autocomplete (GET /routes/geocode/search: Google for an account
+ * on the Google map, Photon / Nominatim otherwise; biased to Cameroon or to the
+ * given view box). A place of Google has no position yet: resolvePlace() when chosen.
  *
  *   const { items, busy } = usePlaceSearch(text, enabled, viewbox)
  */
 import { useEffect, useState } from "react"
 import { useI18n } from "@/lib/i18n"
-import { searchPlaces, type Place, type ViewBox } from "@/lib/routes-api"
+import { searchPlaces, type FoundPlace, type ViewBox } from "@/lib/routes-api"
 
 export const PLACE_SEARCH_DEBOUNCE_MS = 350
 export const PLACE_SEARCH_MIN_CHARS = 2
 
 export function usePlaceSearch(text: string, enabled: boolean, viewbox?: ViewBox | null) {
   const { lang } = useI18n()
-  const [items, setItems] = useState<Place[]>([])
+  const [items, setItems] = useState<FoundPlace[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const [doneFor, setDoneFor] = useState<string | null>(null)   // query the current items answer

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { useMapTiles, type LeafletTiles } from "@/hooks/use-map-tiles"
+import { baseTileLayer } from "@/lib/map-layers"
 import { useT } from "@/lib/i18n"
 
 export interface LatLng {
@@ -13,20 +14,28 @@ interface NavigationMapProps {
   userLocation: LatLng | null
   destination: LatLng | null
   routePoints?: LatLng[]
+  /** Google map: stretches of `routePoints` where the traffic is slow or stopped ([from, to, level]). */
+  traffic?: [number, number, "slow" | "jam"][]
   onMapReady?: () => void
 }
+
+/** Slow traffic, stopped traffic: the colours Google draws them with. */
+const TRAFFIC_COLOR = { slow: "#F59E0B", jam: "#B91C1C" } as const
 
 export default function NavigationMap({
   userLocation,
   destination,
   routePoints,
+  traffic,
   onMapReady,
 }: NavigationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<import("leaflet").Map | null>(null)
   const startMarkerRef = useRef<import("leaflet").Marker | null>(null)
   const destMarkerRef = useRef<import("leaflet").Marker | null>(null)
-  const routeLayerRef = useRef<import("leaflet").Polyline | null>(null)
+  const routeLayerRef = useRef<import("leaflet").LayerGroup | null>(null)
+  // the route is framed once per destination, not each time its traffic is read again
+  const framedRef = useRef<string | null>(null)
   const userCircleRef = useRef<import("leaflet").CircleMarker | null>(null)
   const tileLayerRef = useRef<import("leaflet").TileLayer | null>(null)
   const t = useT()
@@ -183,16 +192,24 @@ export default function NavigationMap({
           : [[destination.lat, destination.lng]]
 
       if (points.length >= 2) {
-        const polyline = L.polyline(points, {
-          color: "#3b82f6",
-          weight: 5,
-          opacity: 0.85,
-          lineJoin: "round",
-          lineCap: "round",
-          dashArray: undefined,
-        }).addTo(map)
-        routeLayerRef.current = polyline
+        const line = { lineJoin: "round", lineCap: "round" } as const
+        const group = L.layerGroup([
+          L.polyline(points, { ...line, color: "#ffffff", weight: 8, opacity: 0.9 }),
+          L.polyline(points, { ...line, color: "#3b82f6", weight: 5, opacity: 0.95 }),
+        ])
+        // slow and stopped stretches over the blue line, as on the Google map
+        if (routePoints && routePoints.length > 0) {
+          for (const [from, to, level] of traffic ?? []) {
+            const part = points.slice(from, to + 1)
+            if (part.length >= 2) group.addLayer(L.polyline(part, { ...line, color: TRAFFIC_COLOR[level], weight: 5, opacity: 1 }))
+          }
+        }
+        routeLayerRef.current = group.addTo(map)
       }
+
+      const frame = `${destination.lat},${destination.lng}`
+      if (framedRef.current === frame && routePoints && routePoints.length > 0) return
+      framedRef.current = routePoints && routePoints.length > 0 ? frame : null
 
       // Fit bounds to show both points
       const bounds: [number, number][] = userLocation
@@ -206,7 +223,7 @@ export default function NavigationMap({
       }
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [destination, routePoints])
+  }, [destination, routePoints, traffic])
 
   return (
     <>
@@ -234,9 +251,5 @@ export default function NavigationMap({
 }
 
 function makeTileLayer(L: typeof import("leaflet"), tiles: LeafletTiles) {
-  return L.tileLayer(tiles.url, {
-    subdomains: tiles.subdomains.length ? tiles.subdomains : undefined,
-    attribution: tiles.attribution,
-    maxZoom: tiles.maxZoom,
-  })
+  return baseTileLayer(L, tiles)
 }

@@ -14,6 +14,7 @@
  */
 import { useEffect, useRef, useState } from "react"
 import { useMapTiles, type LeafletTiles } from "@/hooks/use-map-tiles"
+import { baseTileLayer } from "@/lib/map-layers"
 import { subtypeText, useI18n } from "@/lib/i18n"
 import type { ApiDetection, ClusterOut } from "@/lib/api"
 import { DEGRADED_ROAD_COLOR, kindOf } from "@/lib/hazard-kind"
@@ -697,11 +698,7 @@ export default function DetectionMap({
 }
 
 function makeTileLayer(L: typeof import("leaflet"), tiles: LeafletTiles) {
-  return L.tileLayer(tiles.url, {
-    subdomains: tiles.subdomains.length ? tiles.subdomains : undefined,
-    attribution: tiles.attribution,
-    maxZoom: tiles.maxZoom,
-  })
+  return baseTileLayer(L, tiles)
 }
 
 
