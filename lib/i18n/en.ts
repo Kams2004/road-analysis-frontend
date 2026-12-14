@@ -283,7 +283,7 @@ const en = {
   "platform.notConfigured": "Not configured",
   "platform.configured": "Configured",
   "platform.maps": "Maps",
-  "platform.mapsHint": "OpenStreetMap is free and used by default. Enter a Google Maps Platform key (with the Map Tiles API enabled) to let users choose Google Maps.",
+  "platform.mapsHint": "OpenStreetMap is free and used by default. Enter a Google Maps Platform key (with the Map Tiles API enabled), then give the Google map to an account in Users.",
   "platform.defaultProvider": "Default provider",
   "platform.osmUrl": "OpenStreetMap tile URL",
   "platform.googleKey": "Google Maps API key",

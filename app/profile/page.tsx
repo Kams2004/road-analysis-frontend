@@ -177,9 +177,12 @@ function PreferencesCard() {
           <Select value={user.map_provider} onValueChange={changeMap} disabled={busy !== null}>
             <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {(["default", "osm", "google"] as const).map((p) => (
-                <SelectItem key={p} value={p}>{t(`map.${p}`)}</SelectItem>
-              ))}
+              {/* The Google map is given by an administrator (Users): offered here only to who has it or manages users. */}
+              {(["default", "osm", "google"] as const)
+                .filter((p) => p !== "google" || user.map_provider === "google" || !!user.permissions?.users?.includes("edit"))
+                .map((p) => (
+                  <SelectItem key={p} value={p}>{t(`map.${p}`)}</SelectItem>
+                ))}
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">{t("profile.mapProviderHint")}</p>
