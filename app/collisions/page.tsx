@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { usePolling } from "@/hooks/use-polling"
 import { AlertTriangle, Car, Radio, Siren } from "lucide-react"
 import { PageHeader } from "@/components/page-header"
 import { SettingsLinkButton } from "@/components/settings-index"
@@ -88,9 +89,8 @@ function Collisions() {
 
   useEffect(() => {
     load()
-    const iv = setInterval(load, 5_000)
-    return () => clearInterval(iv)
   }, [load])
+  usePolling(load, 5_000)
 
   const severe = alerts.filter((a) => a.level === "CRITICAL" || a.level === "HIGH_WARNING").length
   const time = (iso: string) => parseUtc(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" })

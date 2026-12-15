@@ -13,10 +13,10 @@ import { RequirePermission } from "@/components/require-permission"
 import { useAuth } from "@/components/auth-provider"
 import { useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { usePolling } from "@/hooks/use-polling"
 import { usePeriod } from "@/components/dashboard/period"
 import { Panel } from "@/components/dashboard/panel"
-import { TrendChart } from "@/components/dashboard/trend-chart"
-import { Donut, type DonutSlice } from "@/components/dashboard/donut"
+import type { DonutSlice } from "@/components/dashboard/donut"
 import { RecentJobs } from "@/components/dashboard/recent-jobs"
 import {
   CATEGORY_COLORS, OTHER_COLOR, RISK_COLORS, trendPct, type DashboardData, type RiskLevel,
@@ -30,6 +30,11 @@ const RiskMap = dynamic(() => import("@/components/dashboard/risk-map"), {
     </div>
   ),
 })
+
+// The charts' library weighs a quarter of the page: the figures show first, the charts follow.
+const chartLoading = () => <div className="h-full min-h-40" aria-hidden />
+const TrendChart = dynamic(() => import("@/components/dashboard/trend-chart").then((m) => m.TrendChart), { ssr: false, loading: chartLoading })
+const Donut = dynamic(() => import("@/components/dashboard/donut").then((m) => m.Donut), { ssr: false, loading: chartLoading })
 
 export default function DashboardPage() {
   return (
@@ -57,7 +62,7 @@ function Dashboard() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await fetch(`/api/proxy/stats/dashboard?period=${period}`, { cache: "no-store" })
+      const res = await fetch(`/api/proxy/stats/dashboard?period=${period}`, { cache: "no-cache" })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setData(await res.json())
       setError(null)
@@ -71,10 +76,7 @@ function Dashboard() {
   useEffect(() => { load() }, [load])
 
   // Keep live numbers fresh: every 15 s while jobs run, else every minute.
-  useEffect(() => {
-    const iv = setInterval(load, data?.kpis.processing_jobs.value ? 15_000 : 60_000)
-    return () => clearInterval(iv)
-  }, [load, data?.kpis.processing_jobs.value])
+  usePolling(load, data?.kpis.processing_jobs.value ? 15_000 : 60_000)
 
   const typeSlices = useMemo<DonutSlice[]>(() => {
     if (!data) return []

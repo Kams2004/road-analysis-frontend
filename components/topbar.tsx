@@ -24,16 +24,11 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { useAuth } from "@/components/auth-provider"
+import { useLiveStats } from "@/hooks/use-live-stats"
 import { LanguageSelect } from "@/components/language-select"
 import { adminNavigation, canSee, navigation } from "@/components/sidebar"
 import { useT } from "@/lib/i18n"
 import { PERIODS, setPeriod, usePeriod, type Period } from "@/components/dashboard/period"
-
-interface TopbarStats {
-  pending_validations: number
-  active_jobs: number
-  event_alerts: { connection_id: string; name: string; missing: string[]; failed: string[] }[]
-}
 
 interface PageEntry {
   href: string
@@ -212,34 +207,7 @@ function Notifications() {
   const canSeeStats = can("dashboard")
   const canValidations = can("validations")
   const canJobs = can("jobs")
-  const [stats, setStats] = useState<TopbarStats | null>(null)
-
-  useEffect(() => {
-    if (!canSeeStats) return
-    let cancelled = false
-    const load = async () => {
-      try {
-        const res = await fetch("/api/proxy/stats/", { cache: "no-store" })
-        if (!res.ok) return
-        const data = await res.json()
-        if (!cancelled) {
-          setStats({
-            pending_validations: Number(data.pending_validations ?? 0),
-            active_jobs: Number(data.active_jobs ?? 0),
-            event_alerts: Array.isArray(data.event_alerts) ? data.event_alerts : [],
-          })
-        }
-      } catch {
-        // notifications are a nice-to-have; a failed poll just keeps the last value
-      }
-    }
-    load()
-    const iv = setInterval(load, 30_000)
-    return () => {
-      cancelled = true
-      clearInterval(iv)
-    }
-  }, [canSeeStats])
+  const stats = useLiveStats(canSeeStats)
 
   const pending = canSeeStats && canValidations ? stats?.pending_validations ?? 0 : 0
   const jobs = canSeeStats && canJobs ? stats?.active_jobs ?? 0 : 0

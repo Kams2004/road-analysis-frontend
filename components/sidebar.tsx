@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/button"
 import { BrandLockup } from "@/components/brand"
 import { WaveLine } from "@/components/wave-line"
 import { useAuth } from "@/components/auth-provider"
+import { useLiveStats } from "@/hooks/use-live-stats"
 import { useT } from "@/lib/i18n"
 
 type BadgeKey = "active_jobs" | "pending_validations"
@@ -101,54 +102,20 @@ export const canSee = (item: NavItem, can: (module: string) => boolean) =>
 const isActiveHref = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
 
-interface SidebarStats {
-  active_jobs: number
-  pending_validations: number
-}
-
 export function Sidebar() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [stats, setStats] = useState<SidebarStats | null>(null)
   const { user, can } = useAuth()
   const t = useT()
   const visibleNav = navigation.filter((item) => canSee(item, can))
   const visibleAdmin = adminNavigation.filter((item) => canSee(item, can))
   const adminActive = visibleAdmin.some((item) => isActiveHref(pathname, item.href))
   const [adminOpen, setAdminOpen] = useState(adminActive)
-  const canSeeStats = can("dashboard")
+  const stats = useLiveStats(can("dashboard"))
 
   useEffect(() => {
     if (adminActive) setAdminOpen(true)
   }, [adminActive])
-
-  // Same /stats endpoint the dashboard uses — just the two counts this rail
-  // needs. A failed fetch simply leaves the badges off, nothing more.
-  useEffect(() => {
-    if (!canSeeStats) return
-    let cancelled = false
-    const load = async () => {
-      try {
-        const res = await fetch("/api/proxy/stats/", { cache: "no-store" })
-        if (!res.ok) return
-        const data = await res.json()
-        if (!cancelled) {
-          setStats({
-            active_jobs: data.active_jobs ?? 0,
-            pending_validations: data.pending_validations ?? 0,
-          })
-        }
-      } catch {
-        // sidebar badges are a nice-to-have, not load-bearing
-      }
-    }
-    load()
-    const iv = setInterval(load, 20_000)
-    return () => {
-      cancelled = true
-      clearInterval(iv)
-    }
-  }, [canSeeStats])
 
   function renderItem(item: NavItem) {
     const isActive = isActiveHref(pathname, item.href)

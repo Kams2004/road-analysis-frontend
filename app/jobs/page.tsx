@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import { usePolling } from "@/hooks/use-polling"
 import Link from "next/link"
 import { toast } from "sonner"
 import { Sidebar } from "@/components/sidebar"
@@ -162,14 +163,10 @@ export default function JobsPage() {
   // Auto-refresh every 5 s while anything is pending/processing
   const anyActive = items.some(isActiveJob) || (capacity ? capacity.running + capacity.pending > 0 : false)
     || (detail ? isActiveJob(detail) : false)
-  useEffect(() => {
-    if (!anyActive) return
-    const h = setInterval(() => {
-      load(true)
-      if (detailId) loadDetail(detailId)
-    }, REFRESH_MS)
-    return () => clearInterval(h)
-  }, [anyActive, load, loadDetail, detailId])
+  usePolling(() => {
+    load(true)
+    if (detailId) loadDetail(detailId)
+  }, anyActive ? REFRESH_MS : null)
 
   const runAction = async () => {
     if (!pending) return

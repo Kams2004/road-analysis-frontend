@@ -6,6 +6,7 @@
  * Contract: docs/spec-module7-jobs.md §4.
  */
 import { Fragment, useCallback, useEffect, useState } from "react"
+import { usePolling } from "@/hooks/use-polling"
 import Link from "next/link"
 import { toast } from "sonner"
 import {
@@ -115,11 +116,7 @@ export default function StreamsPage() {
 
   // Keep last-segment / status fresh while feeds are being captured
   const anyActive = streams.some((s) => s.status === "active")
-  useEffect(() => {
-    if (!anyActive) return
-    const h = setInterval(() => load(true), 15000)
-    return () => clearInterval(h)
-  }, [anyActive, load])
+  usePolling(() => load(true), anyActive ? 15_000 : null)
 
   const replace = (s: StreamSource) => setStreams((prev) => prev.map((x) => (x.id === s.id ? s : x)))
 

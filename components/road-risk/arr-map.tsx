@@ -5,7 +5,8 @@
  *  - every route (thin, in its level colour, grey when not computed) — a click selects it;
  *  - the selected route: its sections coloured by level (1 green … 4 red, grey when not scored) once
  *    computed, else its road; its stops lettered A, B, C … in order; its black spots numbered as in the
- *    road-book;
+ *    road-book — those that would touch on the screen are gathered in one bubble with their count (a
+ *    click zooms in until they part); a click on a black spot zooms to it and shows its details;
  *  - the analyst's segments: a translucent indigo band (a colour neither the levels nor the map's roads
  *    use) with a tag at each end (A′, B′ …) — a click selects one;
  *  - while a segment is being placed: the points clicked so far (a click on the map = `onPick`).
@@ -44,7 +45,7 @@ export default function ArrMap({
   picking: boolean
   pending: PendingPoint[]
   onPick: (lat: number, lon: number) => void
-  labels: { stop: (letter: string, label: string) => string; segment: (s: Segment) => string; drag?: string }
+  labels: { stop: (letter: string, label: string) => string; segment: (s: Segment) => string; drag?: string; spotGroup?: (n: number, from: number, to: number) => string }
   /** Segment ends can be dragged along the route (each drop: `onMoveEnd`). */
   editable?: boolean
   onMoveEnd?: (id: string, side: "from" | "to", lat: number, lon: number) => void
@@ -55,7 +56,11 @@ export default function ArrMap({
   const mapRef = useRef<import("leaflet").Map | null>(null)
   const tileRef = useRef<import("leaflet").TileLayer | null>(null)
   const layerRef = useRef<import("leaflet").LayerGroup | null>(null)
+  // black spots: their own layer, the only one redrawn when the zoom changes
+  const spotGroupRef = useRef<import("leaflet").LayerGroup | null>(null)
   const spotLayers = useRef<Map<string, import("leaflet").Marker>>(new Map())
+  // the spot last zoomed to: never put back in a bubble while it is the one being looked at
+  const focused = useRef<string | null>(null)
   const fitted = useRef<string>("")
   const tiles = useMapTiles()
   const tilesRef = useRef<LeafletTiles>(tiles)
@@ -69,7 +74,6 @@ export default function ArrMap({
     const group = layerRef.current
     if (!map || !group) return
     group.clearLayers()
-    spotLayers.current.clear()
     const p = props.current
     const interactive = !p.picking                              // while placing points, clicks go to the map
 
@@ -139,23 +143,7 @@ export default function ArrMap({
       }
     }
 
-    // 4. black spots, numbered as in the road-book
-    let n = 0
-    p.spots.forEach((sp) => {
-      if (sp.hidden) return
-      n += 1
-      // zoomed out (the whole route): small dots, they would pile up; closer: a pill as wide as its number
-      const m = L.marker([sp.latitude, sp.longitude], {
-        icon: L.divIcon({ className: "", iconSize: [0, 0], html: map.getZoom() < SPOT_NUMBER_ZOOM ? spotDot() : spotPill(n) }),
-        interactive, keyboard: false, riseOnHover: true,
-      })
-        .bindTooltip(`<b>${n} · km ${sp.km.toFixed(1)}</b><br/>${escapeHtml(sp.label)}`, { direction: "top", offset: [0, -8] })
-        .on("click", (e) => { L.DomEvent.stopPropagation(e); props.current.onSpot?.(sp.id) })
-        .addTo(group)
-      spotLayers.current.set(sp.id, m)
-    })
-
-    // 5. stops, lettered in the order travelled
+    // 4. stops, lettered in the order travelled
     p.stops.forEach((s, i) => {
       const letter = String.fromCharCode(65 + (i % 26))
       L.marker([s.lat, s.lon], {
@@ -165,7 +153,7 @@ export default function ArrMap({
         .addTo(group)
     })
 
-    // 6. the points of the segment being placed
+    // 5. the points of the segment being placed
     for (const pt of p.pending) {
       L.marker([pt.lat, pt.lon], {
         icon: L.divIcon({ className: "", iconSize: [0, 0], html: tag(pt.label, "#c026d3") }), interactive: false,
@@ -178,9 +166,68 @@ export default function ArrMap({
       const pts: LatLon[] = all.length > 1 ? all : p.routeId && stopsPts.length > 1 ? stopsPts : (p.overview ?? []).flatMap((r) => r.line)
       if (pts.length > 1) {
         fitted.current = key
+        focused.current = null
         map.fitBounds(L.latLngBounds(pts), { padding: [24, 24] })
       }
     }
+    drawSpots(L)
+  }
+
+  /** The black spots at the zoom shown: alone with their number, or gathered in a bubble with their count. */
+  const drawSpots = (L: typeof import("leaflet")) => {
+    const map = mapRef.current
+    const layer = spotGroupRef.current
+    if (!map || !layer) return
+    layer.clearLayers()
+    spotLayers.current.clear()
+    const p = props.current
+    const interactive = !p.picking
+    const z = map.getZoom()
+    let n = 0
+    const shown = p.spots.flatMap((sp) => (sp.hidden ? [] : [{ sp, n: (n += 1), at: map.project([sp.latitude, sp.longitude], z) }]))
+    for (const g of groupSpots(shown, z >= SPOT_ALONE_ZOOM ? 0 : SPOT_GAP_PX, focused.current)) {
+      if (g.length === 1) {
+        const { sp, n: num } = g[0]
+        const m = L.marker([sp.latitude, sp.longitude], {
+          icon: L.divIcon({ className: "", iconSize: [0, 0], html: spotPill(num, sp.id === focused.current) }),
+          interactive, keyboard: false, riseOnHover: true, zIndexOffset: sp.id === focused.current ? 1000 : 500,
+        })
+          .bindTooltip(`<b>${num} · km ${sp.km.toFixed(1)}</b><br/>${escapeHtml(sp.label)}`, { direction: "top", offset: [0, -8] })
+          .on("click", (e) => { L.DomEvent.stopPropagation(e); zoomToSpot(sp); props.current.onSpot?.(sp.id) })
+          .addTo(layer)
+        spotLayers.current.set(sp.id, m)
+        continue
+      }
+      // a bubble stands on one of its own spots (the middle one along the route): always on the road
+      const mid = [...g].sort((a, b) => a.sp.km - b.sp.km)[Math.floor(g.length / 2)].sp
+      const kms = g.map((x) => x.sp.km)
+      L.marker([mid.latitude, mid.longitude], {
+        icon: L.divIcon({ className: "", iconSize: [0, 0], html: spotBubble(g.length) }),
+        interactive, keyboard: false, riseOnHover: true, zIndexOffset: 400,
+      })
+        .bindTooltip(escapeHtml(p.labels.spotGroup?.(g.length, Math.min(...kms), Math.max(...kms)) ?? String(g.length)),
+          { direction: "top", offset: [0, -16] })
+        .on("click", (e) => {
+          L.DomEvent.stopPropagation(e)
+          const b = L.latLngBounds(g.map((x) => [x.sp.latitude, x.sp.longitude] as LatLon))
+          // at least two levels closer: a long bubble would otherwise only be centred
+          const to = Math.min(Math.max(map.getBoundsZoom(b, false, L.point(48, 48)), z + 2), SPOT_ALONE_ZOOM)
+          map.setView(b.getCenter(), to)
+        })
+        .addTo(layer)
+    }
+  }
+
+  /** Zooms to a black spot, set left of the details card that covers the right of a wide map. */
+  const zoomToSpot = (sp: { id: string; latitude: number; longitude: number }) => {
+    const map = mapRef.current
+    if (!map) return
+    focused.current = sp.id
+    const z = Math.max(map.getZoom(), SPOT_ZOOM)
+    const wide = map.getSize().x >= 640 && !!props.current.onSpot
+    const at = map.project([sp.latitude, sp.longitude], z).add([wide ? CARD_PX / 2 : 0, 0])
+    if (z === map.getZoom()) import("leaflet").then((L) => drawSpots(L))      // no zoom, so no "zoomend" to redraw them
+    map.setView(map.unproject(at, z), z)
   }
 
   useEffect(() => {
@@ -192,14 +239,11 @@ export default function ArrMap({
       mapRef.current = map
       tileRef.current = makeTileLayer(L, tilesRef.current).addTo(map)
       layerRef.current = L.layerGroup().addTo(map)
+      spotGroupRef.current = L.layerGroup().addTo(map)
       map.on("click", (e: import("leaflet").LeafletMouseEvent) => {
         if (props.current.picking) props.current.onPick(e.latlng.lat, e.latlng.lng)
       })
-      let zoomed = map.getZoom() < SPOT_NUMBER_ZOOM
-      map.on("zoomend", () => {                       // black spots: dots ↔ numbered pills
-        const z = map.getZoom() < SPOT_NUMBER_ZOOM
-        if (z !== zoomed) { zoomed = z; draw(L) }
-      })
+      map.on("zoomend", () => drawSpots(L))           // bubbles open and close with the zoom
       draw(L)
     })
     return () => {
@@ -208,6 +252,7 @@ export default function ArrMap({
       mapRef.current = null
       tileRef.current = null
       layerRef.current = null
+      spotGroupRef.current = null
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -261,10 +306,13 @@ export default function ArrMap({
   useEffect(() => {
     const map = mapRef.current
     if (!map || !focusSpot) return
-    const m = spotLayers.current.get(focusSpot.id)
-    if (!m) return
-    map.setView(m.getLatLng(), 16)
-    m.openTooltip()
+    const sp = spots.find((x) => x.id === focusSpot.id)
+    if (!sp) return
+    zoomToSpot(sp)
+    // its marker is drawn once the zoom is done (it may come out of a bubble)
+    const show = window.setTimeout(() => spotLayers.current.get(sp.id)?.openTooltip(), 450)
+    return () => window.clearTimeout(show)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSpot])
 
   return (
@@ -287,18 +335,53 @@ function tag(text: string, colour: string, grab = false): string {
     + `<div style="position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:${colour};border:2px solid #fff"></div>`
 }
 
-const SPOT_NUMBER_ZOOM = 12        // black spots numbered from this zoom; plain dots below (they would cover the road)
+const SPOT_ZOOM = 17               // a black spot clicked is seen from this close
+const SPOT_ALONE_ZOOM = 17         // from this zoom no black spot is put in a bubble
+const SPOT_GAP_PX = 44             // two markers are never closer than this on the screen
+const CARD_PX = 320                // the details card over the right of the map (page.tsx: sm:w-80)
+
+type Spot = { sp: BlackSpot; n: number; at: { x: number; y: number } }
+
+/** Gathers the spots whose markers would touch: each joins the nearest group begun within `gap` pixels,
+ * or begins one. `alone` (the spot being looked at) stays by itself. */
+function groupSpots(spots: Spot[], gap: number, alone: string | null): Spot[][] {
+  if (gap <= 0) return spots.map((s) => [s])
+  const groups: Spot[][] = []
+  const grid = new Map<string, Spot[][]>()
+  for (const s of spots) {
+    if (s.sp.id === alone) { groups.push([s]); continue }
+    const gx = Math.floor(s.at.x / gap), gy = Math.floor(s.at.y / gap)
+    let best: Spot[] | null = null, bestD = gap * gap
+    for (let i = gx - 1; i <= gx + 1; i++) for (let j = gy - 1; j <= gy + 1; j++) {
+      for (const g of grid.get(`${i}:${j}`) ?? []) {
+        const d = (g[0].at.x - s.at.x) ** 2 + (g[0].at.y - s.at.y) ** 2
+        if (d < bestD) { best = g; bestD = d }
+      }
+    }
+    if (best) { best.push(s); continue }
+    const g = [s]
+    groups.push(g)
+    const key = `${gx}:${gy}`
+    grid.set(key, [...(grid.get(key) ?? []), g])
+  }
+  return groups
+}
 
 /** A black spot, numbered as in the road-book: a dark pill as wide as its number (1 … 131 …). */
-function spotPill(n: number): string {
-  return `<div style="transform:translate(-50%,-50%);display:inline-block;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;`
-    + `border-radius:10px;background:#111827;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);`
+function spotPill(n: number, on = false): string {
+  return `<div style="transform:translate(-50%,-50%);display:inline-block;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;cursor:pointer;`
+    + `border-radius:10px;background:#111827;border:2px solid #fff;box-shadow:${on ? "0 0 0 3px #2663E6," : ""}0 1px 3px rgba(0,0,0,.4);`
     + `color:#fff;font:700 11px/16px system-ui;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums">${n}</div>`
 }
 
-/** A black spot seen from far: a small dark dot. */
-function spotDot(): string {
-  return `<div style="width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#111827;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.35)"></div>`
+/** Black spots too close to be told apart: a disc with how many, in a dashed ring (as on the risk map). */
+function spotBubble(count: number): string {
+  const disc = count >= 100 ? 34 : count >= 10 ? 28 : 24
+  const size = disc + 10
+  return `<div style="width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;box-sizing:border-box;border-radius:50%;`
+    + `border:2px dashed #111827;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;cursor:pointer">`
+    + `<div style="width:${disc}px;height:${disc}px;box-sizing:border-box;border-radius:50%;background:#111827;border:2px solid #fff;color:#fff;`
+    + `font:700 12px/1 system-ui;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums">${count}</div></div>`
 }
 
 /** A stop: its letter in a dark disc. */

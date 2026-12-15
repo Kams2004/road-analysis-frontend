@@ -6,6 +6,7 @@
  * detection latency (telemetry fix → alert) and the drivers' "false alert" feedback.
  */
 import { useCallback, useEffect, useState } from "react"
+import { usePolling } from "@/hooks/use-polling"
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { AlertTriangle, Gauge, Layers, MessageSquareWarning, Siren, Timer } from "lucide-react"
 import { StatCard } from "@/components/stat-card"
@@ -64,9 +65,8 @@ export function CollisionMetricsPanel() {
 
   useEffect(() => {
     load()
-    const iv = setInterval(load, 60_000)
-    return () => clearInterval(iv)
   }, [load])
+  usePolling(load, 60_000)
 
   const m = data?.period === period ? data : null
   const ms = (v: number | null | undefined) => (v == null ? "—" : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${Math.round(v)} ms`)

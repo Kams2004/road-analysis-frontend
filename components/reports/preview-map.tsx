@@ -177,5 +177,5 @@ function escapeHtml(s: string) {
 }
 
 function makeTileLayer(L: typeof import("leaflet"), tiles: LeafletTiles) {
-  return baseTileLayer(L, tiles, { extras: false })
+  return baseTileLayer(L, tiles)
 }

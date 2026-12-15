@@ -1,0 +1,82 @@
+/**
+ * Extra strings for the "account" area. Keys must be namespaced (e.g. "account.title")
+ * and present in all three languages; missing ones fall back to English.
+ */
+const texts: Record<string, string> = {
+  // Profile
+  "account.noRoles": "No role assigned",
+  "account.mfaStatusOn": "On",
+  "account.mfaStatusOff": "Off",
+  "account.mfaActivate": "Activate",
+  "account.mfaDisableTitle": "Disable two-step verification",
+  "account.mfaDisableHint": "Confirm with your password and a current code from your authenticator app.",
+  "account.mfaRequiredHint": "Your role requires two-step verification, so it cannot be disabled.",
+  "account.languageSaved": "Language updated.",
+  "account.mapSaved": "Map provider updated. Maps opened from now on use it.",
+
+  // API clients
+  "account.clients.created": "API client created.",
+  "account.clients.rotated": "Key rotated.",
+  "account.clients.revoked": "API client revoked.",
+  "account.clients.deleted": "API client deleted.",
+  "account.clients.deleteConfirm": "Delete {name}? Its key stops working and the client is removed permanently.",
+  "account.clients.keyTitle": "API key for {name}",
+  "account.clients.createdBy": "Created by",
+  "account.clients.copyFailed": "Could not copy automatically — select the key and copy it manually.",
+  "account.clients.done": "I have copied the key",
+
+  // Audit
+  "account.audit.refresh": "Refresh",
+  "account.audit.clear": "Clear filters",
+  "account.audit.userAgent": "User agent",
+  "account.audit.total": "{count} entries",
+  "account.audit.noDetails": "No additional details.",
+  "account.audit.system": "System",
+
+  // Platform settings
+  "account.platform.subtitle": "Sign-in protection, outgoing e-mail, base maps and security policy",
+  "account.platform.saved": "Settings saved.",
+  "account.platform.readOnly": "You can view these settings but not change them.",
+  "account.platform.getKeys": "Get keys from:",
+  "account.platform.secNone": "None (not recommended)",
+  "account.platform.typeRoadmap": "Road map",
+  "account.platform.typeSatellite": "Satellite",
+  "account.platform.typeTerrain": "Terrain",
+  "account.platform.testSent": "Test e-mail sent to {to}.",
+  "account.platform.googleOk": "The Google Maps key works.",
+  "account.platform.googlePartly": "The key works for the map, but not for every service: see the list.",
+  "account.platform.svcTitle": "Services available with this key",
+  "account.platform.svc.tiles": "Map",
+  "account.platform.svc.traffic": "Live traffic",
+  "account.platform.svc.satellite": "Satellite view",
+  "account.platform.svc.terrain": "Relief view",
+  "account.platform.svc.search": "Place search",
+  "account.platform.svc.names": "Place names",
+  "account.platform.svc.routes": "Routes with traffic",
+  "account.platform.svcApi.tiles": "Map Tiles API",
+  "account.platform.svcApi.traffic": "Map Tiles API",
+  "account.platform.svcApi.satellite": "Map Tiles API",
+  "account.platform.svcApi.terrain": "Map Tiles API",
+  "account.platform.svcApi.search": "Places API (New)",
+  "account.platform.svcApi.names": "Geocoding API",
+  "account.platform.svcApi.routes": "Routes API",
+  "account.platform.svcOff.not_enabled": "Enable {api} on the key's Google Cloud project.",
+  "account.platform.svcOff.quota": "{api}: quota reached.",
+  "account.platform.svcOff.other": "{api} did not answer.",
+  "account.platform.svcOn": "Google",
+  "account.platform.svcFallback.tiles": "OpenStreetMap",
+  "account.platform.svcFallback.traffic": "Not shown",
+  "account.platform.svcFallback.satellite": "Not shown",
+  "account.platform.svcFallback.terrain": "Not shown",
+  "account.platform.svcFallback.search": "OpenStreetMap",
+  "account.platform.svcFallback.names": "OpenStreetMap",
+  "account.platform.svcFallback.routes": "OpenStreetMap",
+  "account.platform.keySet": "Key stored",
+  "account.platform.keyUnset": "No key",
+  "account.platform.saveFirst": "Save your changes before testing.",
+  "account.platform.err.invalid_settings": "Some values are invalid. Check the highlighted fields.",
+  "account.platform.err.smtp_not_configured": "E-mail is not configured yet. Fill in and save the SMTP settings first.",
+  "account.platform.err.google_not_configured": "Enter and save a Google Maps Platform API key first.",
+}
+
+export default texts

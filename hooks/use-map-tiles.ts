@@ -3,8 +3,8 @@
 /**
  * Base-map tiles for the signed-in user (GET /map-config): OpenStreetMap by
  * default, Google Maps when the user's preference (or the platform default)
- * says so and an administrator has configured a key. Fetched once per page
- * load and shared by every map component.
+ * says so and an administrator has configured a key. Fetched once and shared by
+ * every map component; asked again after 10 minutes, or when the account or its preference changes.
  *
  *   const tiles = useMapTiles()
  *   L.tileLayer(tiles.url, { subdomains: tiles.subdomains, attribution: tiles.attribution, maxZoom: tiles.maxZoom })
@@ -76,21 +76,47 @@ export function toLeaflet(cfg: MapConfig): LeafletTiles {
   }
 }
 
+/** How long an answer is kept: an administrator may give an account the Google map while it is signed
+ *  in, and a Google outage at the first map must not leave the console on OpenStreetMap until a reload. */
+const KEEP_MS = 10 * 60_000
+const KEEP_FALLBACK_MS = 60_000
+let keepUntil = 0
+const mounted = new Set<() => void>()
+
+function current(): Promise<MapConfig> {
+  if (!cached || Date.now() > keepUntil) {
+    keepUntil = Date.now() + KEEP_MS
+    // the labels of the Google tiles are drawn in the console's language
+    const asked = getMapConfig(document.documentElement.lang.slice(0, 2) || undefined)
+    cached = asked
+    asked.then(
+      (cfg) => { if (cfg.fallback_reason && cached === asked) keepUntil = Date.now() + KEEP_FALLBACK_MS },
+      () => { if (cached === asked) cached = null },
+    )
+  }
+  return cached
+}
+
+const same = (a: LeafletTiles, b: LeafletTiles) => JSON.stringify(a) === JSON.stringify(b)
+
 export function useMapTiles(): LeafletTiles {
   const [tiles, setTiles] = useState<LeafletTiles>(OSM_FALLBACK)
   useEffect(() => {
     let alive = true
-    // the labels of the Google tiles are drawn in the console's language
-    cached = cached ?? getMapConfig(document.documentElement.lang.slice(0, 2) || undefined)
-    cached
-      .then((cfg) => alive && setTiles(toLeaflet(cfg)))
-      .catch(() => { cached = null; if (alive) setTiles({ ...OSM_FALLBACK, loaded: true }) })
-    return () => { alive = false }
+    const load = () => {
+      current()
+        .then((cfg) => { if (alive) setTiles((t) => { const n = toLeaflet(cfg); return same(t, n) ? t : n }) })
+        .catch(() => { if (alive) setTiles((t) => (t.loaded ? t : { ...OSM_FALLBACK, loaded: true })) })
+    }
+    load()
+    mounted.add(load)
+    return () => { alive = false; mounted.delete(load) }
   }, [])
   return tiles
 }
 
-/** Call after the user changes their map preference. */
+/** The account or its map preference changed: every map on the page asks again. */
 export function invalidateMapTiles() {
   cached = null
+  mounted.forEach((load) => load())
 }

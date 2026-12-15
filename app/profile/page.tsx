@@ -135,7 +135,7 @@ function PreferencesCard() {
 
   const changeLanguage = async (value: string) => {
     const next = value as Lang
-    setLang(next)
+    await setLang(next)
     setBusy("language")
     try {
       setUser(await updateMe({ language: next }))

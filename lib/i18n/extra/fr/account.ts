@@ -1,0 +1,82 @@
+/**
+ * Extra strings for the "account" area. Keys must be namespaced (e.g. "account.title")
+ * and present in all three languages; missing ones fall back to English.
+ */
+const texts: Record<string, string> = {
+  // Profile
+  "account.noRoles": "Aucun rôle attribué",
+  "account.mfaStatusOn": "Activée",
+  "account.mfaStatusOff": "Désactivée",
+  "account.mfaActivate": "Activer",
+  "account.mfaDisableTitle": "Désactiver la vérification en deux étapes",
+  "account.mfaDisableHint": "Confirmez avec votre mot de passe et un code actuel de votre application d'authentification.",
+  "account.mfaRequiredHint": "Votre rôle exige la vérification en deux étapes : vous ne pouvez pas la désactiver.",
+  "account.languageSaved": "Langue mise à jour.",
+  "account.mapSaved": "Fournisseur de carte mis à jour. Les cartes que vous ouvrirez désormais l'utiliseront.",
+
+  // API clients
+  "account.clients.created": "Client API créé.",
+  "account.clients.rotated": "Clé renouvelée.",
+  "account.clients.revoked": "Client API révoqué.",
+  "account.clients.deleted": "Client API supprimé.",
+  "account.clients.deleteConfirm": "Supprimer {name} ? Sa clé cessera de fonctionner et le client sera définitivement supprimé.",
+  "account.clients.keyTitle": "Clé API de {name}",
+  "account.clients.createdBy": "Créé par",
+  "account.clients.copyFailed": "Copie automatique impossible — sélectionnez la clé et copiez-la manuellement.",
+  "account.clients.done": "J'ai copié la clé",
+
+  // Audit
+  "account.audit.refresh": "Actualiser",
+  "account.audit.clear": "Effacer les filtres",
+  "account.audit.userAgent": "Agent utilisateur",
+  "account.audit.total": "{count} entrées",
+  "account.audit.noDetails": "Aucun détail supplémentaire.",
+  "account.audit.system": "Système",
+
+  // Platform settings
+  "account.platform.subtitle": "Protection de la connexion, e-mails sortants, fonds de carte et politique de sécurité",
+  "account.platform.saved": "Paramètres enregistrés.",
+  "account.platform.readOnly": "Vous pouvez consulter ces paramètres mais pas les modifier.",
+  "account.platform.getKeys": "Obtenez vos clés sur :",
+  "account.platform.secNone": "Aucun (déconseillé)",
+  "account.platform.typeRoadmap": "Plan",
+  "account.platform.typeSatellite": "Satellite",
+  "account.platform.typeTerrain": "Relief",
+  "account.platform.testSent": "E-mail de test envoyé à {to}.",
+  "account.platform.googleOk": "La clé Google Maps fonctionne.",
+  "account.platform.googlePartly": "La clé fonctionne pour la carte, mais pas pour tous les services : voir la liste.",
+  "account.platform.svcTitle": "Services disponibles avec cette clé",
+  "account.platform.svc.tiles": "Carte",
+  "account.platform.svc.traffic": "Trafic en temps réel",
+  "account.platform.svc.satellite": "Vue satellite",
+  "account.platform.svc.terrain": "Vue relief",
+  "account.platform.svc.search": "Recherche de lieux",
+  "account.platform.svc.names": "Noms de lieux",
+  "account.platform.svc.routes": "Itinéraires avec trafic",
+  "account.platform.svcApi.tiles": "Map Tiles API",
+  "account.platform.svcApi.traffic": "Map Tiles API",
+  "account.platform.svcApi.satellite": "Map Tiles API",
+  "account.platform.svcApi.terrain": "Map Tiles API",
+  "account.platform.svcApi.search": "Places API (New)",
+  "account.platform.svcApi.names": "Geocoding API",
+  "account.platform.svcApi.routes": "Routes API",
+  "account.platform.svcOff.not_enabled": "Activez {api} sur le projet Google Cloud de la clé.",
+  "account.platform.svcOff.quota": "{api} : quota atteint.",
+  "account.platform.svcOff.other": "{api} n'a pas répondu.",
+  "account.platform.svcOn": "Google",
+  "account.platform.svcFallback.tiles": "OpenStreetMap",
+  "account.platform.svcFallback.traffic": "Non affiché",
+  "account.platform.svcFallback.satellite": "Non affichée",
+  "account.platform.svcFallback.terrain": "Non affichée",
+  "account.platform.svcFallback.search": "OpenStreetMap",
+  "account.platform.svcFallback.names": "OpenStreetMap",
+  "account.platform.svcFallback.routes": "OpenStreetMap",
+  "account.platform.keySet": "Clé enregistrée",
+  "account.platform.keyUnset": "Aucune clé",
+  "account.platform.saveFirst": "Enregistrez vos modifications avant de tester.",
+  "account.platform.err.invalid_settings": "Certaines valeurs sont invalides. Vérifiez les champs signalés.",
+  "account.platform.err.smtp_not_configured": "L'e-mail n'est pas encore configuré. Renseignez et enregistrez d'abord les paramètres SMTP.",
+  "account.platform.err.google_not_configured": "Saisissez et enregistrez d'abord une clé API Google Maps Platform.",
+}
+
+export default texts

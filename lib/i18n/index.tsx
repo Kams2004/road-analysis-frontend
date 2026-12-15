@@ -5,60 +5,37 @@
  *
  * The active language comes from the signed-in user's profile (set by
  * AuthProvider); before sign-in it is the last language chosen on this
- * browser, else the browser language. Missing keys fall back to English.
+ * browser, else the browser language. The three languages hold the same keys (checked by
+ * scripts/check-texts.mjs); only the one in use is downloaded.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useLayoutEffect } from "react"
-import en, { type MessageKey } from "./en"
-import fr from "./fr"
-import es from "./es"
-// Per-area dictionaries, kept in separate files so screens can be translated
-// independently. They are merged over the core dictionaries below.
-import * as admin from "./extra/admin"
-import * as account from "./extra/account"
-import * as pagesOps from "./extra/pages-ops"
-import * as pagesMap from "./extra/pages-map"
-import * as module6 from "./extra/module6"
-import * as module7 from "./extra/module7"
-import * as dashboard from "./extra/dashboard"
-import * as community from "./extra/community"
-import * as historical from "./extra/historical"
-import * as routes from "./extra/routes"
-import * as ai from "./extra/ai"
-import * as trafficSigns from "./extra/traffic-signs"
-import * as parkedVehicle from "./extra/parked-vehicle"
-import * as hazardLifecycle from "./extra/hazard-lifecycle"
-import * as settingsModules from "./extra/settings-modules"
-import * as hazardTrack from "./extra/hazard-track"
-import * as clustering from "./extra/clustering"
-import * as cloudSources from "./extra/cloud-sources"
-import * as trainingData from "./extra/training-data"
-import * as rejectionReasons from "./extra/rejection-reasons"
-import * as clusters from "./extra/clusters"
-import * as exceptionPatterns from "./extra/exception-patterns"
-import * as reports from "./extra/reports"
-import * as roadRisk from "./extra/road-risk"
-import * as riskHistory from "./extra/risk-history"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react"
+import type { MessageKey } from "./en"
 
 export { signLabel, humanizeSign, subtypeText } from "./extra/traffic-signs"
 
 export type Lang = "en" | "fr" | "es"
 export const LANGS: Lang[] = ["en", "fr", "es"]
 
-const EXTRA = [admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk, riskHistory]
-const merge = (lang: Lang, core: Record<string, string>) =>
-  Object.assign({}, core, ...EXTRA.map((m) => m[lang]))
-
-const DICTS: Record<Lang, Record<string, string>> = {
-  en: merge("en", en),
-  fr: merge("fr", fr),
-  es: merge("es", es),
+// One file per language (./dict), and only the one in use is downloaded: the three together weigh more
+// than all the code of a page. Each is merged from the core texts and the per-area files of ./extra.
+const LOAD: Record<Lang, () => Promise<{ default: Record<string, string> }>> = {
+  en: () => import("./dict/en"),
+  fr: () => import("./dict/fr"),
+  es: () => import("./dict/es"),
 }
+const DICTS: Partial<Record<Lang, Record<string, string>>> = {}
+
+/** The texts of a language, downloaded the first time (again on the next call when the network failed). */
+export async function loadLang(lang: Lang): Promise<void> {
+  if (!DICTS[lang]) DICTS[lang] = (await LOAD[lang]()).default
+}
+
 const STORAGE_KEY = "rr_lang"
 
 type Vars = Record<string, string | number>
 
 export function translate(lang: Lang, key: MessageKey | string, vars?: Vars): string {
-  let text = DICTS[lang]?.[key] ?? DICTS.en[key] ?? key
+  let text = DICTS[lang]?.[key] ?? DICTS.en?.[key] ?? key
   if (vars) {
     for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, String(v))
   }
@@ -67,7 +44,8 @@ export function translate(lang: Lang, key: MessageKey | string, vars?: Vars): st
 
 interface I18nCtx {
   lang: Lang
-  setLang: (lang: Lang) => void
+  /** Resolves once the texts of that language are shown. */
+  setLang: (lang: Lang) => Promise<void>
   t: (key: MessageKey | string, vars?: Vars) => string
   /** Locale for dates/numbers (toLocaleString etc.). */
   locale: string
@@ -87,26 +65,46 @@ function initialLang(): Lang {
   return (LANGS as string[]).includes(nav) ? (nav as Lang) : "en"
 }
 
+// The texts start downloading as soon as this file runs, beside the rest of the page's code.
+if (typeof window !== "undefined") void loadLang(initialLang()).catch(() => {})
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en")
+  // null until the texts of the user's language are there: nothing is drawn before them, so the page
+  // never shows another language (or text keys) for an instant.
+  const [lang, setLangState] = useState<Lang | null>(null)
+  const wanted = useRef<Lang | null>(null)
 
-  // Before the first paint: the frame is drawn once, in the user's language, not in English first.
-  useBeforePaint(() => { setLangState(initialLang()) }, [])
-  useEffect(() => { document.documentElement.lang = lang }, [lang])
-
-  const setLang = useCallback((next: Lang) => {
+  const show = useCallback(async (next: Lang) => {
+    wanted.current = next
+    for (let attempt = 0; !DICTS[next] && attempt < 4; attempt++) {
+      if (attempt) await new Promise((done) => setTimeout(done, 800 * attempt))
+      await loadLang(next).catch(() => {})
+    }
+    if (wanted.current !== next) return                     // another language was asked for meanwhile
+    document.documentElement.lang = next
     setLangState(next)
-    try { localStorage.setItem(STORAGE_KEY, next) } catch { /* ignore */ }
   }, [])
 
-  const value = useMemo<I18nCtx>(() => ({
-    lang,
-    setLang,
-    t: (key, vars) => translate(lang, key, vars),
-    locale: lang === "fr" ? "fr-FR" : lang === "es" ? "es-ES" : "en-GB",
-  }), [lang, setLang])
+  useBeforePaint(() => {
+    const first = initialLang()
+    if (DICTS[first]) { document.documentElement.lang = first; wanted.current = first; setLangState(first) }     // already there: before the first paint
+    else void show(first)
+  }, [show])
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+  const setLang = useCallback((next: Lang) => {
+    try { localStorage.setItem(STORAGE_KEY, next) } catch { /* ignore */ }
+    return show(next)
+  }, [show])
+
+  const shown: Lang = lang ?? "en"
+  const value = useMemo<I18nCtx>(() => ({
+    lang: shown,
+    setLang,
+    t: (key, vars) => translate(shown, key, vars),
+    locale: shown === "fr" ? "fr-FR" : shown === "es" ? "es-ES" : "en-GB",
+  }), [shown, setLang])
+
+  return <Ctx.Provider value={value}>{lang ? children : null}</Ctx.Provider>
 }
 
 export function useI18n(): I18nCtx {

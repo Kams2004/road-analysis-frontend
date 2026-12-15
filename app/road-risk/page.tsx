@@ -367,7 +367,8 @@ function RoadRisk() {
                         picking={!!draft && draft.length < 2} pending={draft ?? []} onPick={pick}
                         editable={canEdit && !computing && !saving} onMoveEnd={moveEnd} onSpot={setSpotCard}
                         labels={{ stop: (l, label) => `${l} · ${label}`, segment: (s) => `${s.name} · ${s.length_km?.toFixed(1) ?? "?"} km`,
-                                  drag: t("arr.seg.dragHint") }} />
+                                  drag: t("arr.seg.dragHint"),
+                                  spotGroup: (n, a, b) => t("arr.map.spotGroup", { n, a: a.toFixed(1), b: b.toFixed(1) }) }} />
                 {cardSpot && (
                   <div className="absolute inset-x-2 bottom-2 z-[500] max-h-[70%] sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-3 sm:max-h-[calc(100%-1.5rem)] sm:w-80">
                     <SpotCard spot={cardSpot} number={cardSpot.hidden ? null : visibleSpots.findIndex((x) => x.id === cardSpot.id) + 1}

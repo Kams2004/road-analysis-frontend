@@ -1,12 +1,36 @@
+import { createHash } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { API_BASE, SESSION_COOKIE, backendHeaders } from "@/lib/session"
 
-// FastAPI routes are defined with trailing slashes — always append one
-// unless the last segment already contains a dot (file) or the path ends with /
+// The API serves an address with or without its last slash (app/core/slashes.py).
 function apiUrl(path: string[], search = ""): string {
   const joined = path.join("/")
   const withSlash = joined.endsWith("/") ? joined : `${joined}/`
   return `${API_BASE}/${withSlash}${search}`
+}
+
+// Answers the browser may keep and only ask whether they changed (no account, position of a person,
+// report or key among them). Everything else is never stored by the browser.
+const REVALIDATED = ["road-risk", "stats", "detections", "hazards", "clusters", "cluster-areas", "cluster-zones", "cluster-config",
+  "clustering", "models", "historical", "exception-patterns", "rejection-reasons"]
+
+/** A JSON answer passed on as it is — or 304 and nothing when the browser already has this very one. */
+async function relayJson(req: NextRequest, path: string[], res: Response): Promise<NextResponse> {
+  const body = await res.arrayBuffer()
+  const headers = new Headers({ "content-type": "application/json" })
+  if (!REVALIDATED.includes(path[0])) {
+    headers.set("cache-control", "no-store")
+    return new NextResponse(body, { status: res.status, headers })
+  }
+  const tag = createHash("sha1").update(Buffer.from(body)).digest("base64url")
+  headers.set("etag", `W/"${tag}"`)
+  headers.set("cache-control", "private, no-cache")
+  // per session: another account signing in on this browser never gets the previous one's answer
+  headers.set("vary", "Cookie")
+  // a compressing server in front may have added its own suffix to the tag
+  const had = (req.headers.get("if-none-match") ?? "").split(",").map((t) => t.trim().replace(/^W\//, "").replace(/"/g, "").replace(/-(gzip|zstd|br)$/, ""))
+  if (had.includes(tag)) return new NextResponse(null, { status: 304, headers })
+  return new NextResponse(body, { status: res.status, headers })
 }
 
 /** Relay the backend response; an expired session also clears the cookie so
@@ -66,7 +90,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
   if (bad) return bad
   try {
     const res = await fetch(apiUrl(path, req.nextUrl.search), { cache: "no-store", headers: backendHeaders(req) })
-    return relay(res)
+    const json = (res.headers.get("content-type") ?? "").includes("application/json") && !res.headers.get("content-disposition")
+    return res.status === 200 && json ? await relayJson(req, path, res) : await relay(res)
   } catch (e) {
     return unreachable(e)
   }

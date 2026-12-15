@@ -61,8 +61,10 @@ export default function NavigationMap({
   // ---------- Init map once ----------
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
+    let cancelled = false
 
     import("leaflet").then((L) => {
+      if (cancelled || !containerRef.current || mapRef.current) return
       // Suppress default icon URL resolution by webpack
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -89,6 +91,7 @@ export default function NavigationMap({
     })
 
     return () => {
+      cancelled = true
       mapRef.current?.remove()
       mapRef.current = null
       startMarkerRef.current = null

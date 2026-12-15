@@ -32,7 +32,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
     const contentType = MIME[ext] ?? res.headers.get("content-type") ?? "application/octet-stream"
     const responseHeaders: HeadersInit = {
       "Content-Type": contentType,
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "private, max-age=86400",
       "Accept-Ranges": "bytes",
     }
     const contentLength = res.headers.get("content-length")

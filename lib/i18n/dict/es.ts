@@ -1,0 +1,31 @@
+/** Every text of the console in one language (es): its own file for the browser, loaded by lib/i18n when it is the one in use. */
+import core from "../es"
+import admin from "../extra/es/admin"
+import account from "../extra/es/account"
+import pagesOps from "../extra/es/pages-ops"
+import pagesMap from "../extra/es/pages-map"
+import module6 from "../extra/es/module6"
+import module7 from "../extra/es/module7"
+import dashboard from "../extra/es/dashboard"
+import community from "../extra/es/community"
+import historical from "../extra/es/historical"
+import routes from "../extra/es/routes"
+import ai from "../extra/es/ai"
+import trafficSigns from "../extra/es/traffic-signs"
+import parkedVehicle from "../extra/es/parked-vehicle"
+import hazardLifecycle from "../extra/es/hazard-lifecycle"
+import settingsModules from "../extra/es/settings-modules"
+import hazardTrack from "../extra/es/hazard-track"
+import clustering from "../extra/es/clustering"
+import cloudSources from "../extra/es/cloud-sources"
+import trainingData from "../extra/es/training-data"
+import rejectionReasons from "../extra/es/rejection-reasons"
+import clusters from "../extra/es/clusters"
+import exceptionPatterns from "../extra/es/exception-patterns"
+import reports from "../extra/es/reports"
+import roadRisk from "../extra/es/road-risk"
+import riskHistory from "../extra/es/risk-history"
+
+// A new area: add its file here in the three languages. Later ones win over earlier ones.
+const dict: Record<string, string> = Object.assign({}, core, admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk, riskHistory)
+export default dict

@@ -456,6 +456,7 @@ function UserFormDialog({
   onShowUser: (email: string) => void
 }) {
   const { t, lang } = useI18n()
+  const { user: me, refresh } = useAuth()
   const [f, setF] = useState<FormState>(emptyForm(lang))
   const [busy, setBusy] = useState(false)
   const editing = !!user
@@ -490,6 +491,7 @@ function UserFormDialog({
     try {
       if (user) {
         await updateUser(user.id, body)
+        if (user.id === me?.id) void refresh()          // one's own name, language or map: applied at once
         toast.success(t("users.updated"))
         onSaved(null)
       } else {

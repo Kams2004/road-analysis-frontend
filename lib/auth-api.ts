@@ -58,7 +58,9 @@ export class ApiError extends Error {
 
 export async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(url, {
-    cache: "no-store",
+    // "no-cache": the browser asks the server every time, which answers "unchanged" (304) without
+    // sending the data again — for the answers the proxy allows it on; nothing else is ever kept
+    cache: !init.method || init.method === "GET" ? "no-cache" : "no-store",
     ...init,
     headers: init.body ? { "Content-Type": "application/json", ...(init.headers || {}) } : init.headers,
   })
