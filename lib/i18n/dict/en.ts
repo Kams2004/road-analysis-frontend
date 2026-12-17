@@ -25,7 +25,8 @@ import exceptionPatterns from "../extra/en/exception-patterns"
 import reports from "../extra/en/reports"
 import roadRisk from "../extra/en/road-risk"
 import riskHistory from "../extra/en/risk-history"
+import speedLimits from "../extra/en/speed-limits"
 
 // A new area: add its file here in the three languages. Later ones win over earlier ones.
-const dict: Record<string, string> = Object.assign({}, core, admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk, riskHistory)
+const dict: Record<string, string> = Object.assign({}, core, admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk, riskHistory, speedLimits)
 export default dict

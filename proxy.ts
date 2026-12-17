@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password"]
+const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password", "/parcours"]
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
@@ -32,11 +32,12 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next internals, the session/proxy API and static files.
+  // Everything except Next internals, the session/proxy API and static files (the map library in /vendor
+  // too: the page of a shared route needs its stylesheet without a session).
   // Media files are listed separately: their .jpg/.mp4 extensions would
   // otherwise be skipped by the static-file exclusion below.
   matcher: [
     "/api/media/:path*",
-    "/((?!_next/|api/|favicon|icon|apple-icon|.*\\.(?:png|svg|jpg|jpeg|gif|webp|ico|json|txt)$).*)",
+    "/((?!_next/|api/|vendor/|favicon|icon|apple-icon|.*\\.(?:png|svg|jpg|jpeg|gif|webp|ico|json|txt)$).*)",
   ],
 }

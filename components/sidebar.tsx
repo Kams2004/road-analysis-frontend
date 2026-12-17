@@ -29,6 +29,7 @@ import {
   Menu,
   Shapes,
   Database,
+  Gauge,
   X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -76,6 +77,8 @@ export const navigation: NavItem[] = [
   // Global Cluster Configuration (Module 6) — part of the platform settings.
   { key: "clustering", labelKey: "cl.nav", href: "/clustering", icon: Shapes, module: "settings", sub: true, group: "hazards" },
   { key: "validations", labelKey: "dash.nav.validations", href: "/validations", icon: BadgeCheck, module: "validations", badgeKey: "pending_validations", group: "hazards" },
+  // Limits registered by hand on road sections, next to our own signs.
+  { key: "speedLimits", labelKey: "sl.nav", href: "/speed-limits", icon: Gauge, module: "detections", sub: true, group: "hazards" },
   { key: "trainingData", labelKey: "td.nav", href: "/training-data", icon: Database, module: "datasets", sub: true, group: "hazards" },
   { key: "signalements", labelKey: "dash.nav.signalements", href: "/signalements", icon: MessagesSquare, module: "signalements", group: "hazards" },
   { key: "roadRisk", labelKey: "dash.nav.roadRisk", href: "/road-risk", icon: Route, module: "road_risk", group: "analysis" },

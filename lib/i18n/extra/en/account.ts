@@ -3,6 +3,17 @@
  * and present in all three languages; missing ones fall back to English.
  */
 const texts: Record<string, string> = {
+  // Shared route (public page)
+  "share.title": "Shared route",
+  "share.start": "Start",
+  "share.end": "End",
+  "share.map": "Map of the route",
+  "share.loading": "Loading the route",
+  "share.goneTitle": "This route is no longer shared",
+  "share.goneText": "The link has expired, or the person who sent it stopped sharing.",
+  "share.failedTitle": "Route unavailable",
+  "share.failedText": "Check your connection, then reload the page.",
+
   // Profile
   "account.noRoles": "No role assigned",
   "account.mfaStatusOn": "On",

@@ -3,6 +3,17 @@
  * and present in all three languages; missing ones fall back to English.
  */
 const texts: Record<string, string> = {
+  // Shared route (public page)
+  "share.title": "Recorrido compartido",
+  "share.start": "Salida",
+  "share.end": "Llegada",
+  "share.map": "Mapa del recorrido",
+  "share.loading": "Cargando el recorrido",
+  "share.goneTitle": "Este recorrido ya no se comparte",
+  "share.goneText": "El enlace ha caducado o la persona que lo envió dejó de compartirlo.",
+  "share.failedTitle": "Recorrido no disponible",
+  "share.failedText": "Compruebe su conexión y vuelva a cargar la página.",
+
   // Profile
   "account.noRoles": "Ningún rol asignado",
   "account.mfaStatusOn": "Activada",
