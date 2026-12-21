@@ -10,6 +10,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        /** The one main action of a sign-in page. */
+        brand: 'bg-brand font-bold text-brand-foreground hover:bg-brand/85',
         destructive:
           'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
         outline:
@@ -41,7 +43,7 @@ const VARIANT_HOVER_TEXT = /(^|\s)(dark:)?hover:text-\S+/g
 
 /** The variant's classes. A button that sets its own hover background (e.g. `hover:bg-destructive/10`,
  * a pale tint) but no hover text colour keeps its own text colour on hover: the variant's hover text
- * (white, made for the teal accent background) would make it invisible on the pale tint. */
+ * (white, made for the navy accent background) would make it invisible on the pale tint. */
 function variantClasses(variant: VariantProps<typeof buttonVariants>['variant'],
                         size: VariantProps<typeof buttonVariants>['size'], className?: string) {
   const base = buttonVariants({ variant, size })

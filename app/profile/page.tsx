@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { KeyRound, Loader2, Settings2, ShieldCheck, ShieldOff, UserCircle } from "lucide-react"
+import { FileCheck2, KeyRound, Loader2, Settings2, ShieldCheck, ShieldOff, UserCircle } from "lucide-react"
 import { Sidebar } from "@/components/sidebar"
 import { Topbar } from "@/components/topbar"
 import { PageHeader } from "@/components/page-header"
 import { SectionCard } from "@/components/section-card"
 import { StatusBadge } from "@/components/status-badge"
+import { LegalLinks } from "@/components/legal-status"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -20,6 +21,7 @@ import { PasswordInput } from "@/components/password-input"
 import { MfaEnrol } from "@/components/mfa-enrol"
 import { invalidateMapTiles } from "@/hooks/use-map-tiles"
 import { changePassword, disableMfa, errorText, updateMe, type MapProviderPref } from "@/lib/auth-api"
+import { getMyLegal, type LegalSummary } from "@/lib/legal-api"
 import { LANGS, translate, useI18n, type Lang } from "@/lib/i18n"
 
 export default function ProfilePage() {
@@ -32,7 +34,7 @@ export default function ProfilePage() {
       <main className="lg:pl-64">
         <Topbar />
         <div className="px-4 py-6 sm:px-6 lg:px-8">
-          <PageHeader title={t("profile.title")} description={t("profile.subtitle")} />
+          <PageHeader title={t("profile.title")} />
           {!user ? (
             <div className="flex min-h-[40vh] items-center justify-center text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -43,6 +45,7 @@ export default function ProfilePage() {
               <PreferencesCard />
               <PasswordCard />
               <MfaCard />
+              <LegalCard />
             </div>
           )}
         </div>
@@ -239,6 +242,25 @@ function PasswordCard() {
             </Button>
           </div>
         </form>
+    </SectionCard>
+  )
+}
+
+/** A copy of the legal texts of the mobile app, and what this account validated there. */
+function LegalCard() {
+  const { t, locale } = useI18n()
+  const [mine, setMine] = useState<LegalSummary | null>(null)
+  useEffect(() => { getMyLegal().then(setMine).catch(() => {}) }, [])
+  return (
+    <SectionCard icon={FileCheck2} tone="blue" title={t("lg.title")}>
+      <LegalLinks />
+      {mine && (
+        <p className="text-sm text-muted-foreground">
+          {mine.status === "accepted" && mine.at
+            ? t("lg.profile.on", { date: new Date(mine.at).toLocaleString(locale, { dateStyle: "long", timeStyle: "short" }) })
+            : mine.status === "none" ? t("lg.profile.none") : t(`lg.status.${mine.status}`)}
+        </p>
+      )}
     </SectionCard>
   )
 }

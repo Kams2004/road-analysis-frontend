@@ -45,7 +45,7 @@ const texts: Record<string, string> = {
   "set.page.community": "Signalements communautaires",
   "set.page.community.desc": "Comment les signalements communautaires sont confirmés ou masqués par les votes.",
   "set.page.mobile": "Application mobile",
-  "set.page.mobile.desc": "Distances et rayons utilisés par l'application Ym@ne IDA.",
+  "set.page.mobile.desc": "Distances et rayons utilisés par l'application Waka Fine.",
   "set.page.collisions": "Prévention des collisions",
   "set.page.collisions.desc": "Niveaux d'alerte et seuils par scénario.",
   "set.page.routes": "Tronçons",

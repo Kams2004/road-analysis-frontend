@@ -14,6 +14,7 @@ import { useAuth } from "@/components/auth-provider"
 import { PageHeader } from "@/components/page-header"
 import { StatCard } from "@/components/stat-card"
 import { StatusBadge } from "@/components/status-badge"
+import { LegalBadge } from "@/components/legal-status"
 import { DataCard, DataToolbar, TOOLBAR_SELECT } from "@/components/data-toolbar"
 import { TablePagination } from "@/components/table-pagination"
 import { Button } from "@/components/ui/button"
@@ -73,6 +74,7 @@ function UsersAdmin() {
   const [status, setStatus] = useState("all")
   const [roleId, setRoleId] = useState("all")
   const [accountType, setAccountType] = useState("all")
+  const [legal, setLegal] = useState("all")
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [items, setItems] = useState<UserRow[]>([])
@@ -94,6 +96,11 @@ function UsersAdmin() {
     return () => clearTimeout(h)
   }, [search])
 
+  // From the Legal texts page: the accounts that validated nothing.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("legal") === "none") { setLegal("none"); setAccountType("mobile") }
+  }, [])
+
   useEffect(() => {
     listRoles().then(setRoles).catch(() => setRoles([]))
   }, [])
@@ -103,19 +110,19 @@ function UsersAdmin() {
     setLoading(true)
     try {
       const res = await listUsers({
-        search: debounced, status, role_id: roleId, account_type: accountType, skip: page * pageSize, limit: pageSize,
+        search: debounced, status, role_id: roleId, account_type: accountType, legal, skip: page * pageSize, limit: pageSize,
       })
       if (id !== reqId.current) return
       setItems(res.items)
       setTotal(res.total)
       // Unfiltered list → remember the overall user count for the KPI card.
-      if (!debounced && status === "all" && roleId === "all" && accountType === "all") setAllTotal(res.total)
+      if (!debounced && status === "all" && roleId === "all" && accountType === "all" && legal === "all") setAllTotal(res.total)
     } catch (e) {
       if (id === reqId.current) toast.error(errorText(t, e, "users"))
     } finally {
       if (id === reqId.current) setLoading(false)
     }
-  }, [debounced, status, roleId, accountType, page, pageSize, t])
+  }, [debounced, status, roleId, accountType, legal, page, pageSize, t])
 
   useEffect(() => { load() }, [load])
 
@@ -150,7 +157,7 @@ function UsersAdmin() {
 
   return (
     <>
-      <PageHeader title={t("users.title")} description={t("users.subtitle")} />
+      <PageHeader title={t("users.title")} />
 
       {/* KPI cards */}
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -199,6 +206,15 @@ function UsersAdmin() {
               <SelectItem value="mobile">{t("admin.users.accountMobile")}</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={legal} onValueChange={(v) => { setLegal(v); setPage(0) }}>
+            <SelectTrigger className="h-9 w-full sm:w-48" aria-label={t("lg.users.column")}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("lg.filter.any")}</SelectItem>
+              {(["accepted", "outdated", "withdrawn", "none"] as const).map((s) => (
+                <SelectItem key={s} value={s}>{t(`lg.status.${s}`)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </DataToolbar>
 
         <Table>
@@ -206,10 +222,11 @@ function UsersAdmin() {
             <TableRow className="bg-muted/40 hover:bg-muted/40">
               <TableHead className="pl-4">{t("common.name")}</TableHead>
               <TableHead className="hidden md:table-cell">{t("common.email")}</TableHead>
-              <TableHead className="hidden xl:table-cell">{t("admin.users.contact")}</TableHead>
+              <TableHead className="hidden 2xl:table-cell">{t("admin.users.contact")}</TableHead>
               <TableHead className="hidden lg:table-cell">{t("users.roles")}</TableHead>
               <TableHead>{t("common.status")}</TableHead>
               <TableHead className="hidden md:table-cell">{t("users.mfa")}</TableHead>
+              <TableHead className="hidden lg:table-cell">{t("lg.users.column")}</TableHead>
               <TableHead className="hidden lg:table-cell">{t("users.lastLogin")}</TableHead>
               <TableHead className="w-12 pr-4 text-right"><span className="sr-only">{t("common.actions")}</span></TableHead>
             </TableRow>
@@ -217,13 +234,13 @@ function UsersAdmin() {
           <TableBody>
             {loading && items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="h-28 text-center text-muted-foreground">
+                <TableCell colSpan={9} className="h-28 text-center text-muted-foreground">
                   <Loader2 className="mx-auto h-5 w-5 animate-spin" />
                 </TableCell>
               </TableRow>
             ) : items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="h-28 text-center">
+                <TableCell colSpan={9} className="h-28 text-center">
                   <UsersIcon className="mx-auto h-7 w-7 text-muted-foreground/40" />
                   <p className="mt-2 text-sm text-muted-foreground">{t("users.empty")}</p>
                 </TableCell>
@@ -252,7 +269,7 @@ function UsersAdmin() {
                       <div className="text-xs text-muted-foreground md:hidden">{u.email}</div>
                     </TableCell>
                     <TableCell className="hidden py-1.5 md:table-cell">{u.email}</TableCell>
-                    <TableCell className="hidden py-1.5 text-muted-foreground xl:table-cell">
+                    <TableCell className="hidden py-1.5 text-muted-foreground 2xl:table-cell">
                       {u.phone || u.whatsapp ? (
                         <div className="space-y-0.5">
                           {u.phone && <div>{u.phone}</div>}
@@ -295,6 +312,15 @@ function UsersAdmin() {
                       ) : (
                         <StatusBadge tone="slate">{t("admin.users.mfaOff")}</StatusBadge>
                       )}
+                    </TableCell>
+                    <TableCell className="hidden whitespace-nowrap py-1.5 lg:table-cell">
+                      {/* A console account is not asked: the texts are those of the mobile app. */}
+                      {u.legal && (u.legal.status !== "none" || u.account_type === "mobile") ? (
+                        <>
+                          <LegalBadge status={u.legal.status} />
+                          {u.legal.at && <div className="mt-0.5 text-xs text-muted-foreground">{fmtDate(u.legal.at)}</div>}
+                        </>
+                      ) : "—"}
                     </TableCell>
                     <TableCell className="hidden whitespace-nowrap py-1.5 text-xs text-muted-foreground lg:table-cell">
                       {fmtDate(u.last_login_at)}
@@ -383,7 +409,7 @@ function UsersAdmin() {
           if (invite) setLink(invite)
           load()
         }}
-        onShowUser={(email) => { setAccountType("all"); setStatus("all"); setRoleId("all"); setSearch(email); setPage(0) }}
+        onShowUser={(email) => { setAccountType("all"); setLegal("all"); setStatus("all"); setRoleId("all"); setSearch(email); setPage(0) }}
       />
 
       <PasswordDialog

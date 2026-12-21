@@ -10,10 +10,11 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
 import {
-  AlertTriangle, CalendarDays, CheckCircle2, CircleDashed, FileSpreadsheet, Gauge, History, Loader2, RefreshCw, RotateCcw,
+  AlertTriangle, CalendarDays, CheckCircle2, ChevronDown, CircleDashed, FileSpreadsheet, Gauge, History, Loader2, RefreshCw, RotateCcw,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { TablePagination } from "@/components/table-pagination"
 import { EventAlertSettings, EventCalendar } from "./event-calendar"
@@ -99,15 +100,12 @@ export function EventFeedPanel({ connection, canEdit, onChanged }: {
   return (
     <div className="flex min-h-[520px] flex-col rounded-xl border border-border bg-card shadow-sm">
       <div className="space-y-3 border-b border-border px-4 py-3">
-        <div className="flex flex-wrap items-start gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600">
             <FileSpreadsheet className="h-5 w-5" />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[14rem] flex-1">
             <p className="text-sm font-semibold">{t(`${S}.events.title`)}</p>
-            <p className="text-xs text-muted-foreground">
-              {t(`${S}.events.subtitle`, { folder: connection.sftp?.base_path || t(`${S}.sftp.home`) })}
-            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm" className="gap-1.5">
@@ -137,11 +135,19 @@ export function EventFeedPanel({ connection, canEdit, onChanged }: {
             </div>
           ))}
         </dl>
-        <p className="text-[11px] text-muted-foreground">{t(`${S}.events.schedule`)}</p>
         {feed && ((feed.missing?.length ?? 0) > 0 || (feed.failed_days?.length ?? 0) > 0) && (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div className="space-y-0.5">
+          <Collapsible className="rounded-lg border border-amber-500/40 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300">
+            <CollapsibleTrigger className="group flex w-full items-center gap-2 px-3 py-2 text-left">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="font-semibold">{[
+                  feed.missing?.length ? t(`${S}.alerts.missingCount`, { n: feed.missing.length }) : null,
+                  feed.failed_days?.length ? t(`${S}.alerts.failedCount`, { n: feed.failed_days.length }) : null,
+                ].filter(Boolean).join(" · ")}</span>
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-1 border-t border-amber-500/30 px-3 py-2">
               {(feed.missing?.length ?? 0) > 0 && (
                 <p><span className="font-semibold">{t(`${S}.alerts.missing`)}</span> {feed.missing!.map((d) => {
                   const who = feed.missing_sources?.[d]
@@ -154,8 +160,8 @@ export function EventFeedPanel({ connection, canEdit, onChanged }: {
               <p className="opacity-80">
                 {feed.complete_until ? t(`${S}.alerts.completeUntil`, { day: day(feed.complete_until) }) : t(`${S}.alerts.notComplete`)}
               </p>
-            </div>
-          </div>
+            </CollapsibleContent>
+          </Collapsible>
         )}
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <EventCalendar connection={connection} canEdit={canEdit} onChanged={onChanged} />

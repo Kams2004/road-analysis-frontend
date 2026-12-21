@@ -3,10 +3,10 @@ import { SharedTrip } from "@/components/shared-trip"
 
 /** A route recorded with the mobile app and shared by a link: open to anyone who has the link. */
 export const metadata: Metadata = {
-  title: "Parcours partagé · Ym@ne IDA",
-  description: "Un parcours enregistré avec l’application Ym@ne IDA.",
+  title: "Parcours partagé · Waka Fine",
+  description: "Un parcours enregistré avec l’application Waka Fine.",
   robots: { index: false, follow: false },
-  openGraph: { title: "Parcours partagé · Ym@ne IDA", description: "Un parcours enregistré avec l’application Ym@ne IDA." },
+  openGraph: { title: "Parcours partagé · Waka Fine", description: "Un parcours enregistré avec l’application Waka Fine." },
 }
 
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {

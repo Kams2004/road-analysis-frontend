@@ -1,7 +1,6 @@
 /** Strings for the Reports page (app/reports) — keys "rep.*", all three languages. */
 const texts: Record<string, string> = {
   "rep.pv.title": "Aperçu de la carte",
-  "rep.pv.hint": "La carte suit le formulaire : elle montre ce que le PDF affichera.",
   "rep.pv.items": "{n} élément(s) dans le rapport",
   "rep.pv.shown": "{n} sur la carte",
   "rep.pv.path": "{name} · {km} km · ±{m} m",
@@ -14,7 +13,6 @@ const texts: Record<string, string> = {
   "rep.confirmClear.title": "Supprimer tous les rapports générés ?",
   "rep.confirmClear": "Les {n} rapport(s) généré(s) et leurs fichiers PDF seront supprimés. Les données dont ils sont issus ne sont pas touchées.",
   "rep.cleared": "{n} rapport(s) supprimé(s)",
-  "rep.subtitle": "Rapports PDF générés sur le serveur, filtrés par type, période, zone et itinéraire — conservés pour un nouveau téléchargement",
   "rep.type.hazards": "Dangers détectés par l'IA",
   "rep.type.hazards.desc": "Dangers confirmés (nids-de-poule, panneaux, véhicules stationnés…) avec localisation, statut, observations et images.",
   "rep.type.community": "Signalements communautaires",
@@ -52,7 +50,6 @@ const texts: Record<string, string> = {
   "rep.f.anyTown": "Toutes les villes",
   "rep.f.images": "Inclure les aperçus d'images",
   "rep.f.language": "Langue",
-  "rep.imagesNote": "Les images ne sont jamais rognées : chaque aperçu montre l'image entière réduite, et son lien ouvre l'image complète dans le navigateur, sans connexion à la plateforme.",
   "rep.err.section": "Choisissez un tronçon.",
   "rep.err.route": "Choisissez un départ et une destination parmi les suggestions.",
   "rep.err.dates": "Saisissez au moins une date.",

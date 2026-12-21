@@ -5,7 +5,6 @@
  * languages; French uses "vous", Spanish uses "usted".
  */
 const texts: Record<string, string> = {
-  "ht.subtitle": "Dangers routiers détectés par l'IA, regroupés automatiquement en clusters géographiques — avec leurs détections, preuves et cycle de vie",
   "ht.kpi.active": "Clusters actifs",
   "ht.kpi.resolved": "Clusters résolus",
   "ht.kpi.detections": "Détections",
@@ -13,11 +12,9 @@ const texts: Record<string, string> = {
   "ht.view.clusters": "Clusters",
   "ht.view.detections": "Toutes les détections",
   "ht.view.recurring": "Points récurrents",
-  "ht.view.clustersHint": "Sélectionnez un cluster pour voir les détections et preuves qui l'ont constitué.",
   "ht.status.active": "Actifs",
   "ht.status.resolved": "Résolus",
   "ht.clusters.title": "Clusters",
-  "ht.clusters.hint": "Les détections sont regroupées automatiquement en clusters par type et distance — aucun tracé à dessiner.",
   "ht.clusters.emptyHint": "Modifiez les filtres ou traitez de nouvelles vidéos : les détections acceptées forment des clusters automatiquement.",
   "ht.filter.search": "Code, rue, quartier, ville…",
   "ht.filter.searchDetections": "ID, rue, quartier, ville, texte GPS…",
@@ -46,9 +43,7 @@ const texts: Record<string, string> = {
   "ht.map.capped": "Carte : {n} clusters les plus récents",
   "ht.detail.back": "Retour aux clusters",
   "ht.detail.close": "Fermer le cluster",
-  "ht.detail.emptyText": "Sélectionnez un cluster dans la liste ou sur la carte pour ouvrir son détail, ses détections et ses preuves.",
   "ht.detail.detections": "Détections de ce cluster ({n})",
-  "ht.detail.detectionsHint": "Les observations individuelles qui ont constitué ce cluster, les plus récentes d'abord — numérotées comme les points de la carte. Ouvrez-en une pour voir sa preuve.",
   "ht.det.noTime": "Heure d'enregistrement inconnue",
   "ht.det.verifier": "Score du classifieur",
   "ht.ev.title": "Preuve",
@@ -72,7 +67,6 @@ const texts: Record<string, string> = {
   "ht.ev.speed": "Vitesse de l'unité",
   "ht.ev.videoTime": "Position dans la vidéo",
   "ht.flat.title": "Toutes les détections",
-  "ht.flat.hint": "Liste à plat de toutes les détections, quels que soient leur cluster et leur statut de revue — non regroupées.",
   "ht.flat.cluster": "Cluster",
   "ht.geo.pending": "{n} détection(s) localisée(s) n'ont pas encore d'adresse lisible (rue, quartier, ville).",
   "ht.geo.running": "Résolution des adresses… {n} faites, {pending} restantes (1 requête par seconde).",

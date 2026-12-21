@@ -339,7 +339,7 @@ export default function UploadPage() {
         <Topbar />
         <RequirePermission module="jobs" action="add">
         <div className="px-4 py-6 sm:px-6 lg:px-8">
-          <PageHeader title={t("ops.upload.title")} description={t("ops.upload.subtitle")}
+          <PageHeader title={t("ops.upload.title")}
             actions={
               <Button asChild variant="outline" size="sm" className="gap-1.5">
                 <Link href="/cloud-sources"><Cloud className="h-4 w-4" />{t("cs.importFromCloud")}</Link>
@@ -388,7 +388,6 @@ export default function UploadPage() {
               <DataCard>
                 <div className="border-b px-4 py-3">
                   <h2 className="text-sm font-semibold">{t("ops.upload.selectTitle")}</h2>
-                  <p className="text-xs text-muted-foreground">{t("ops.upload.selectDesc")}</p>
                 </div>
                 <div className="space-y-4 p-4">
                   <ModelSelector selectedModels={selectedModels} onSelectionChange={setSelectedModels} />
@@ -510,7 +509,6 @@ export default function UploadPage() {
               <DataCard>
                 <div className="border-b px-4 py-3">
                   <h2 className="text-sm font-semibold">{t("ops.upload.tab.queue")}</h2>
-                  <p className="text-xs text-muted-foreground">{t("ops.upload.queueDesc")}</p>
                 </div>
                 {queue.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-10 text-center">
@@ -534,7 +532,6 @@ export default function UploadPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
                   <div>
                     <h2 className="text-sm font-semibold">{t("ops.upload.liveTitle")}</h2>
-                    <p className="text-xs text-muted-foreground">{t("ops.upload.liveDesc")}</p>
                   </div>
                   {liveResults.length > 0 && (
                     <div className="flex items-center gap-2">

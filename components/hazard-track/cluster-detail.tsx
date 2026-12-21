@@ -202,13 +202,12 @@ export function ClusterDetail({ id, onBack, onChanged, onLoaded, onOpenDetection
 
       {/* Detections of this cluster — visually a level below the cluster */}
       <section aria-labelledby="ht-dets-title" className="px-4 py-4">
-        <div className="mb-1 flex items-center justify-between gap-2">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <h4 id="ht-dets-title" className="flex items-center gap-2 text-sm font-semibold">
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-muted"><ImageIcon className="h-3.5 w-3.5 text-muted-foreground" /></span>
             {t("ht.detail.detections", { n: members.length })}
           </h4>
         </div>
-        <p className="mb-3 pl-8 text-xs text-muted-foreground">{t("ht.detail.detectionsHint")}</p>
         {!members.length ? (
           <p className="pl-8 text-sm text-muted-foreground">{t("m6.hz.noMembers")}</p>
         ) : (

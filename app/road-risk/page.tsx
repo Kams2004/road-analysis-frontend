@@ -17,6 +17,7 @@ import {
   AlertTriangle, ArrowLeftRight, FileSpreadsheet, FileText, Loader2, Pencil, Play, Plus, RefreshCw, Route, Search, Trash2,
 } from "lucide-react"
 import { toast } from "sonner"
+import { InfoTip } from "@/components/info-tip"
 import { PageShell } from "@/components/dashboard/page-shell"
 import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
@@ -531,8 +532,7 @@ function RoadRisk() {
 
                   {/* observation */}
                   <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
-                    <h3 className="text-sm font-semibold">{t("arr.observation")}</h3>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{t("arr.observationHint")}</p>
+                    <h3 className="flex items-center gap-1 text-sm font-semibold">{t("arr.observation")}<InfoTip>{t("arr.observationHint")}</InfoTip></h3>
                     <Textarea className="mt-2" rows={4} disabled={!canEdit || saving}
                               value={observation ?? analysis?.observation ?? res.observation}
                               onChange={(e) => setObservation(e.target.value)} />

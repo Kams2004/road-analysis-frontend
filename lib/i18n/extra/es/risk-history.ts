@@ -1,7 +1,6 @@
 /** Strings of the joined Historical risk / Exception patterns screen (app/historical) — keys "rh.*". */
 const texts: Record<string, string> = {
   "rh.title": "Historial y tendencias",
-  "rh.subtitle": "Dónde la conducción ha sido peligrosa y cómo evolucionan las excepciones de la flota — estadísticas anónimas",
   "rh.tab.map": "Mapa",
   "rh.tab.trends": "Tendencias",
   "rh.tab.route": "Ruta",
@@ -54,7 +53,6 @@ const texts: Record<string, string> = {
   "rh.types.speed": "Vel. media",
   "rh.types.excess": "Exceso",
   "rh.types.peak": "Punta",
-  "rh.types.hint": "Haga clic en un tipo para ver solo ese; otra vez para ver todos.",
   "rh.sev.title": "Gravedad",
   "rh.split.title": "Desglose",
   "rh.split.source": "Proveedor",

@@ -1,7 +1,6 @@
 /** Strings of the Speed limits page (/speed-limits): limits registered by hand on road sections. Keys "sl.*". */
 const texts: Record<string, string> = {
   "sl.nav": "Speed limits",
-  "sl.subtitle": "Limits registered by hand on road sections. The mobile app uses them where no sign was detected.",
   "sl.sync": "Read the list again",
   "sl.synced": "List read: {added} added, {changed} changed, {removed} removed.",
   "sl.lastSync": "Last read: {date}",

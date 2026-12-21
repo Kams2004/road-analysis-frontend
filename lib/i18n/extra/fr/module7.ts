@@ -79,7 +79,6 @@ const texts: Record<string, string> = {
   "m7.upload.frameSkipInvalid": "Saisissez un nombre entier entre 1 et 60.",
   "m7.upload.viewJob": "Voir la tâche",
   "m7.upload.cancelled": "La tâche a été annulée.",
-  "m7.streams.subtitle": "Les flux des caméras sont capturés par segments ; chaque segment est analysé comme une tâche.",
   "m7.streams.add": "Ajouter un flux",
   "m7.streams.status.active": "Actif",
   "m7.streams.status.paused": "En pause",

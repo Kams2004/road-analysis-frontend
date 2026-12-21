@@ -177,7 +177,6 @@ export default function StreamsPage() {
         <div className="px-4 py-6 sm:px-6 lg:px-8">
           <PageHeader
             title={t("nav.streams")}
-            description={t(`${SCOPE}.subtitle`)}
             actions={
               <Button variant="outline" size="sm" onClick={() => load()} disabled={loading} className="h-9 gap-2">
                 <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />

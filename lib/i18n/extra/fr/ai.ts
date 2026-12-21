@@ -56,7 +56,6 @@ const texts: Record<string, string> = {
   "ai.singleStage": "Une étape",
 
   "ai.models.title": "Modèles IA",
-  "ai.models.subtitle": "Modèles installés, leurs fiches et le taux d'accord des personnes avec l'IA",
   "ai.models.auditRate": "Audit {pct} %",
   "ai.models.agreeOn": "Accord du vérificateur exigé",
   "ai.models.agreeOff": "Accord du vérificateur non exigé",

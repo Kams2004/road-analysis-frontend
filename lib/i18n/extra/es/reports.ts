@@ -1,7 +1,6 @@
 /** Strings for the Reports page (app/reports) — keys "rep.*", all three languages. */
 const texts: Record<string, string> = {
   "rep.pv.title": "Vista previa del mapa",
-  "rep.pv.hint": "El mapa sigue el formulario: muestra lo que mostrará el PDF.",
   "rep.pv.items": "{n} elemento(s) en el informe",
   "rep.pv.shown": "{n} en el mapa",
   "rep.pv.path": "{name} · {km} km · ±{m} m",
@@ -14,7 +13,6 @@ const texts: Record<string, string> = {
   "rep.confirmClear.title": "¿Eliminar todos los informes generados?",
   "rep.confirmClear": "Se eliminarán los {n} informe(s) generado(s) y sus archivos PDF. Los datos de origen no se ven afectados.",
   "rep.cleared": "{n} informe(s) eliminado(s)",
-  "rep.subtitle": "Informes PDF generados en el servidor, filtrados por tipo, periodo, zona y ruta — guardados para volver a descargarlos",
   "rep.type.hazards": "Peligros detectados por IA",
   "rep.type.hazards.desc": "Peligros confirmados (baches, señales, vehículos estacionados…) con ubicación, estado, observaciones e imágenes.",
   "rep.type.community": "Reportes comunitarios",
@@ -52,7 +50,6 @@ const texts: Record<string, string> = {
   "rep.f.anyTown": "Todas las ciudades",
   "rep.f.images": "Incluir vistas previas de imágenes",
   "rep.f.language": "Idioma",
-  "rep.imagesNote": "Las imágenes nunca se recortan: cada vista previa muestra la imagen entera reducida y su enlace abre la imagen completa en el navegador, sin iniciar sesión.",
   "rep.err.section": "Elija un tramo.",
   "rep.err.route": "Elija una salida y un destino de las sugerencias.",
   "rep.err.dates": "Introduzca al menos una fecha.",

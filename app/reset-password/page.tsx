@@ -87,7 +87,7 @@ function ResetForm() {
                          onChange={(e) => setConfirm(e.target.value)} required />
         </div>
         {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-        <Button type="submit" size="lg" className="w-full" disabled={busy}>
+        <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy}>
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t("auth.setPassword")}
         </Button>

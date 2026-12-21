@@ -5,7 +5,6 @@
 const texts: Record<string, string> = {
   "td.nav": "Données d'entraînement",
   "td.title": "Données d'entraînement",
-  "td.subtitle": "Chaque décision sur une détection (acceptation, correction y compris d'un cadre déplacé, rejet, humaine ou automatique) alimente le jeu d'entraînement ; une réouverture la retire.",
   "td.type": "Type",
   "td.type.pothole": "Nids-de-poule",
   "td.type.speed_bump": "Ralentisseurs",
@@ -39,7 +38,6 @@ const texts: Record<string, string> = {
   "td.syncDone": "{synced} image(s) écrite(s), {failed} en échec",
   "td.empty": "Aucune décision enregistrée. Acceptez, corrigez ou rejetez des détections dans Validations : chaque décision est ajoutée ici.",
   "td.loadFailed": "Impossible de charger les données d'entraînement",
-  "td.hint": "Organisation du bucket datasets : <type>/detector/images|labels/<image>.jpg|txt (YOLO, vide = fond) et <type>/classifier/<classe>/<détection>.jpg. Révision des cadres : boutons Label Studio ci-dessus (alternative hors ligne : le kit dataset, docs/TRAINING-DATA.md).",
   "td.ls.title": "Révision des cadres dans Label Studio",
   "td.ls.connected": "Connecté — connectez-vous avec le compte Label Studio du serveur (infra/secrets/labelstudio.env).",
   "td.ls.notConfigured": "Label Studio n'est pas installé sur ce serveur (infra/secrets/labelstudio.env, voir docs/TRAINING-DATA.md).",

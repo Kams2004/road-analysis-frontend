@@ -37,7 +37,7 @@ export default function ApiClientsPage() {
       <main className="lg:pl-64">
         <Topbar />
         <div className="px-4 py-6 sm:px-6 lg:px-8">
-          <PageHeader title={t("clients.title")} description={t("clients.subtitle")} />
+          <PageHeader title={t("clients.title")} />
           <RequirePermission module="api_clients">
             <ApiClients />
           </RequirePermission>

@@ -122,7 +122,7 @@ function RolesAdmin() {
 
   return (
     <>
-      <PageHeader title={t("roles.title")} description={t("roles.subtitle")} />
+      <PageHeader title={t("roles.title")} />
 
       {/* KPI cards */}
       <div className="mb-5 grid gap-3 sm:grid-cols-3">

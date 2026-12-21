@@ -80,7 +80,7 @@ const es: Messages = {
   "map.google": "Google Maps",
 
   // ── Login ─────────────────────────────────────────────────────────────
-  "auth.title": "Iniciar sesión en Ym@ne IDA",
+  "auth.title": "Iniciar sesión en Waka Fine",
   "auth.subtitle": "Plataforma de análisis de riesgos viales",
   "auth.heroTitle": "Carreteras más seguras, decisiones más inteligentes",
   "auth.heroText": "Análisis impulsados por IA para viajes más seguros y comunidades más fuertes.",
@@ -137,7 +137,6 @@ const es: Messages = {
 
   // ── Profile ───────────────────────────────────────────────────────────
   "profile.title": "Mi perfil",
-  "profile.subtitle": "Sus datos personales, preferencias y la seguridad de su cuenta",
   "profile.details": "Datos personales",
   "profile.fullName": "Nombre completo",
   "profile.phone": "Teléfono",
@@ -165,7 +164,6 @@ const es: Messages = {
 
   // ── Users ─────────────────────────────────────────────────────────────
   "users.title": "Usuarios",
-  "users.subtitle": "Cree cuentas, asigne roles y gestione el acceso",
   "users.new": "Nuevo usuario",
   "users.edit": "Editar usuario",
   "users.searchPlaceholder": "Buscar por nombre, correo electrónico, nombre de usuario, teléfono…",
@@ -200,7 +198,6 @@ const es: Messages = {
 
   // ── Roles ─────────────────────────────────────────────────────────────
   "roles.title": "Roles y permisos",
-  "roles.subtitle": "Defina lo que cada rol puede ver, añadir, editar y eliminar en cada módulo",
   "roles.new": "Nuevo rol",
   "roles.edit": "Editar rol",
   "roles.system": "Sistema",
@@ -225,7 +222,6 @@ const es: Messages = {
 
   // ── API clients ──────────────────────────────────────────────────────
   "clients.title": "Clientes de API",
-  "clients.subtitle": "Claves para la aplicación móvil Ym@ne IDA, los simuladores y las integraciones aprobadas",
   "clients.new": "Nuevo cliente de API",
   "clients.prefix": "Prefijo de la clave",
   "clients.lastUsed": "Último uso",
@@ -239,7 +235,6 @@ const es: Messages = {
 
   // ── Audit ─────────────────────────────────────────────────────────────
   "audit.title": "Registro de auditoría",
-  "audit.subtitle": "Quién hizo qué, cuándo y desde dónde",
   "audit.when": "Fecha",
   "audit.actor": "Autor",
   "audit.action": "Acción",

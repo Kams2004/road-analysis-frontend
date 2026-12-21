@@ -58,7 +58,6 @@ const texts: Record<string, string> = {
 
   // Administration → AI models
   "ai.models.title": "AI models",
-  "ai.models.subtitle": "Installed models, their model cards and how often people agree with the AI",
   "ai.models.auditRate": "Audit {pct}%",
   "ai.models.agreeOn": "Verifier must agree",
   "ai.models.agreeOff": "Verifier agreement not required",

@@ -335,7 +335,7 @@ function Reports() {
 
   return (
     <>
-      <PageHeader title={t("dash.nav.reports")} description={t("rep.subtitle")} />
+      <PageHeader title={t("dash.nav.reports")} />
       {loadErr && <p className="mb-3 text-sm text-destructive">{loadErr}</p>}
 
       {/* Report types the user may build — as many columns as fit, a single type lies flat */}
@@ -548,9 +548,6 @@ function Reports() {
                   </Select>
                 </div>
               </div>
-              {(kind === "hazards" || kind === "community") && (
-                <p className="text-xs text-muted-foreground">{t("rep.imagesNote")}</p>
-              )}
 
               {formErr && <p className="text-sm text-destructive">{formErr}</p>}
               <div className="flex justify-end">
@@ -607,9 +604,7 @@ function Reports() {
                   <p className="text-xs text-muted-foreground">{t("rep.pv.capped", { n: preview.shown, total: preview.located })}</p>
                 )}
               </div>
-            ) : (
-              <p className="mt-3 text-xs text-muted-foreground">{t("rep.pv.hint")}</p>
-            )}
+            ) : null}
         </Panel>}
       </div>
       )}

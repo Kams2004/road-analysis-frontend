@@ -123,7 +123,6 @@ function SpeedLimitsScreen() {
     <>
       <PageHeader
         title={t("sl.nav")}
-        description={t("sl.subtitle")}
         actions={canEdit && data?.configured && (
           <Button variant="outline" size="sm" onClick={sync} disabled={syncing}>
             {syncing ? <Loader2 className="animate-spin" /> : <RefreshCw />}
@@ -193,7 +192,7 @@ function SpeedLimitsScreen() {
 
 function LimitSign({ value, className }: { value: number; className?: string }) {
   return (
-    <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full border-4 border-[#E0182F] bg-white text-xs font-bold tabular-nums text-neutral-900", className)}>{value}</span>
+    <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full border-4 border-[#D81E2C] bg-white text-xs font-bold tabular-nums text-neutral-900", className)}>{value}</span>
   )
 }
 

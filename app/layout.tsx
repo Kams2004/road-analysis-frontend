@@ -12,8 +12,8 @@ const _inter = Inter({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Ym@ne IDA Admin — Road Risk & Collision Prevention Platform',
-  description: 'Admin console for the Ym@ne IDA road hazard detection and collision prevention platform',
+  title: 'Waka Fine Admin — Road Risk & Collision Prevention Platform',
+  description: 'Admin console for the Waka Fine road hazard detection and collision prevention platform',
   generator: 'v0.app',
   icons: {
     icon: [

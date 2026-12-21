@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
                            onToken={onCaptcha} lang={lang} />
           )}
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-          <Button type="submit" size="lg" className="w-full" disabled={busy || !config}>
+          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || !config}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t("auth.sendLink")}
           </Button>

@@ -9,7 +9,8 @@
  * as wide as the number of times it happened.
  */
 import { useEffect, useMemo, useState } from "react"
-import { AlertTriangle, ChevronDown, Info, Loader2, ShieldAlert, X } from "lucide-react"
+import { AlertTriangle, ChevronDown, Loader2, ShieldAlert, X } from "lucide-react"
+import { InfoTip } from "@/components/info-tip"
 import type { RouteRiskLayer } from "@/components/detection-map"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/lib/i18n"
@@ -139,6 +140,7 @@ export function PathRiskPanel({ risk, loading, error, show, onShow, onFocus, sel
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
           <ShieldAlert className="h-4 w-4 text-muted-foreground" />{t("rt.risk.title")}
+          <InfoTip className="-ml-1">{t("rt.risk.method")}</InfoTip>
         </span>
         <LevelBadge level={risk.level} score={risk.score} />
         <span className="text-muted-foreground" title={t("rt.risk.arrHint")}>
@@ -211,9 +213,6 @@ export function PathRiskPanel({ risk, loading, error, show, onShow, onFocus, sel
               ))}
             </div>
           )}
-          <p className="flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
-            <Info className="mt-px h-3.5 w-3.5 shrink-0" />{t("rt.risk.method")}
-          </p>
         </div>
       )}
     </div>

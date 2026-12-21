@@ -1,7 +1,6 @@
 /** Strings for the Reports page (app/reports) — keys "rep.*", all three languages. */
 const texts: Record<string, string> = {
   "rep.pv.title": "Map preview",
-  "rep.pv.hint": "The map follows the form: it shows what the PDF will display.",
   "rep.pv.items": "{n} item(s) in the report",
   "rep.pv.shown": "{n} on the map",
   "rep.pv.path": "{name} · {km} km · ±{m} m",
@@ -14,7 +13,6 @@ const texts: Record<string, string> = {
   "rep.confirmClear.title": "Delete all generated reports?",
   "rep.confirmClear": "The {n} generated report(s) and their PDF files will be deleted. The data they were built from is not affected.",
   "rep.cleared": "{n} report(s) deleted",
-  "rep.subtitle": "PDF reports generated on the server, filtered by type, period, area and path — kept for re-download",
   "rep.type.hazards": "AI hazards",
   "rep.type.hazards.desc": "Confirmed hazards (potholes, signs, parked vehicles…) with location, status, sightings and images.",
   "rep.type.community": "Community reports",
@@ -52,7 +50,6 @@ const texts: Record<string, string> = {
   "rep.f.anyTown": "Any town",
   "rep.f.images": "Include image previews",
   "rep.f.language": "Language",
-  "rep.imagesNote": "Images are never cropped: each preview shows the whole picture scaled down, and its link opens the full image in the browser, with no sign-in needed.",
   "rep.err.section": "Choose a road section.",
   "rep.err.route": "Choose a departure and a destination from the suggestions.",
   "rep.err.dates": "Enter at least one date.",

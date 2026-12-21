@@ -97,7 +97,7 @@ function Collisions() {
 
   return (
     <>
-      <PageHeader title={t("dash.nav.collisions")} description={t("dash.col.subtitle")} actions={<SettingsLinkButton anchor="collision" />} />
+      <PageHeader title={t("dash.nav.collisions")} actions={<SettingsLinkButton anchor="collision" />} />
       <Tabs defaultValue="live">
         <TabsList className="mb-4">
           <TabsTrigger value="live">{t("dash.col.tab.live")}</TabsTrigger>

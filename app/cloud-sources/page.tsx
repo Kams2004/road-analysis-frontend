@@ -123,7 +123,6 @@ function CloudSourcesInner() {
     <div className="px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader
         title={t(`${S}.title`)}
-        description={t(`${S}.subtitle`)}
         actions={<>
           <Button asChild variant="outline" size="sm" className="gap-1.5">
             <Link href="/upload"><UploadCloud className="h-4 w-4" />{t(`${S}.manualUpload`)}</Link>

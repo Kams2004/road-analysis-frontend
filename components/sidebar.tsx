@@ -17,6 +17,7 @@ import {
   Route,
   History,
   FileBarChart,
+  FileCheck2,
   Users,
   KeyRound,
   Plug,
@@ -91,6 +92,8 @@ export const navigation: NavItem[] = [
 
 export const adminNavigation: NavItem[] = [
   { key: "users", labelKey: "dash.nav.users", href: "/admin/users", icon: Users, module: "users", group: "overview" },
+  // Who validated the terms, the privacy policy and the data consent in the mobile app.
+  { key: "legal", labelKey: "lg.nav", href: "/admin/legal", icon: FileCheck2, module: "users", group: "overview" },
   { key: "roles", labelKey: "dash.nav.roles", href: "/admin/roles", icon: KeyRound, module: "roles", group: "overview" },
   { key: "apiClients", labelKey: "dash.nav.apiClients", href: "/admin/api-clients", icon: Plug, module: "api_clients", group: "overview" },
   { key: "audit", labelKey: "dash.nav.audit", href: "/admin/audit", icon: ScrollText, module: "audit", group: "overview" },
@@ -123,7 +126,7 @@ export function Sidebar() {
   function renderItem(item: NavItem) {
     const isActive = isActiveHref(pathname, item.href)
     const badgeValue = item.badgeKey ? stats?.[item.badgeKey] : undefined
-    // Red = needs review/action (pending validations); blue = purely
+    // Red = needs review/action (pending validations); yellow = purely
     // informational (jobs currently running) — never decorative.
     const isDanger = item.badgeKey === "pending_validations"
     return (
@@ -149,7 +152,7 @@ export function Sidebar() {
               isDanger
                 ? "bg-sidebar-danger text-white"
                 : isActive
-                  ? "bg-white/25 text-white"
+                  ? "bg-sidebar text-white"
                   : "bg-sidebar-primary text-sidebar-primary-foreground"
             )}
           >
@@ -182,7 +185,7 @@ export function Sidebar() {
         />
       )}
 
-      {/* Sidebar — always the brand indigo (see --sidebar* in globals.css),
+      {/* Sidebar — always the brand navy (see --sidebar* in globals.css),
           independent of the light/dark toggle, which only affects the
           content area to the right of it. */}
       <aside
@@ -196,7 +199,7 @@ export function Sidebar() {
           <div className="relative flex min-h-[4.75rem] shrink-0 items-center px-5 pb-4 pt-3">
             <BrandLockup tagline={t("auth.subtitle")} inverted />
             {/* The charter's double wave line closes the logo block instead of a straight rule. */}
-            <WaveLine onDark className="absolute inset-x-0 bottom-0 h-3" />
+            <WaveLine className="absolute inset-x-0 bottom-0 h-3" />
           </div>
 
           {/* Navigation */}

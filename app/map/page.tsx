@@ -1,5 +1,6 @@
 "use client"
 
+import { MapSkeleton } from "@/components/map-skeleton"
 import { kindFilter, kindOf, offered } from "@/lib/hazard-kind"
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from "react"
 import dynamic from "next/dynamic"
@@ -12,6 +13,7 @@ import { StatusBadge as Pill, type BadgeTone } from "@/components/status-badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { MapPin, RefreshCw, X, ImageIcon, ChevronDown, ChevronLeft, ChevronUp, CheckCircle2, Clock, Loader2, ZoomIn } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -181,7 +183,9 @@ export default function MapPage() {
           .catch(async () => triangleFromRouting())
       : triangleFromRouting()
     load.then((lines) => { if (alive) setNetwork(lines.filter((l) => l.length > 1)) })
-    return () => { alive = false }
+    // a slow answer must not hold the clusters back: all of them are shown until it comes
+    const late = setTimeout(() => setNetwork((n) => n ?? []), 8000)
+    return () => { alive = false; clearTimeout(late) }
   }, [canArr])
   const onNetwork = useMemo(() => (network?.length ? corridorIndex(network) : null), [network])
 
@@ -252,8 +256,9 @@ export default function MapPage() {
   const kmOnRoute = useMemo(() => (mainRoute ? routeKm(mainRoute) : null), [mainRoute])
   // A cluster is "along the route" when its centre or any of its detections
   // lies within the corridor (Settings → Mobile app → route corridor).
+  const waitingNetwork = !mainRoute && scope === "network" && network === null
   const viewData = useMemo<ClusteredDetectionsOut | null>(() => {
-    if (!clusterData) return clusterData
+    if (!clusterData || waitingNetwork) return null
     let keep: Set<number>
     if (mainRoute) {                                   // a route searched / a section chosen: along it
       const corridor = routeRes!.corridorM
@@ -281,7 +286,9 @@ export default function MapPage() {
       resolved_clusters: clusters.filter((c) => c.is_resolved).length,
       total_detections: clusters.reduce((n, c) => n + c.count, 0),
     }
-  }, [clusterData, mainRoute, routeRes, scope, onNetwork, riskSec, kmOnRoute])
+  }, [clusterData, mainRoute, routeRes, scope, onNetwork, riskSec, kmOnRoute, waitingNetwork])
+  /** Nothing to show yet: skeletons instead of an empty map and list. */
+  const pending = !viewData && (loading || waitingNetwork)
 
   const infos = useMemo(() => {
     const m = new Map<number, ClusterInfo>()
@@ -402,7 +409,6 @@ export default function MapPage() {
         <div className="px-4 pt-6 pb-3 sm:px-6 lg:px-8">
           <PageHeader
             title={t("pmap.map.title")}
-            description={t("pmap.map.subtitle")}
             actions={
               <Button variant="outline" size="sm" onClick={load} disabled={loading} className="h-9 gap-2">
                 <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
@@ -430,6 +436,11 @@ export default function MapPage() {
               </SelectContent>
             </Select>
 
+            {pending && (
+              <div className="ml-auto flex items-center gap-2" aria-hidden>
+                <Skeleton className="h-4 w-20" /><Skeleton className="h-5 w-16 rounded-full" /><Skeleton className="h-5 w-16 rounded-full" /><Skeleton className="h-4 w-24" />
+              </div>
+            )}
             {viewData && (
               <div className="ml-auto flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span>{t("pmap.map.nClusters", { count: viewData.total_clusters })}</span>
@@ -481,6 +492,8 @@ export default function MapPage() {
                 </p>
               </div>
             )}
+
+            {pending && <MapSkeleton className="z-[900]" label={t("pmap.map.loadingClusters")} />}
 
             <DetectionMap
               clusters={viewData?.clusters ?? []}
@@ -580,6 +593,7 @@ export default function MapPage() {
             />
           ) : (
             <ClusterListPanel
+              pending={pending}
               clusterData={viewData}
               infos={infos}
               onClusterClick={handleClusterClick}
@@ -674,13 +688,39 @@ function Thumb({ d, onOpen, className }: { d: ApiDetection; onOpen: (d: ApiDetec
 
 // ─── Cluster list panel ───────────────────────────────────────────────────────
 
+function ClusterListSkeleton() {
+  return (
+    <>
+      <div className="shrink-0 space-y-2 rounded-xl border border-border bg-card px-3 py-2.5 shadow-sm" aria-hidden>
+        <Skeleton className="h-4 w-24" />
+        {[0, 1, 2, 3, 4].map((i) => <div key={i} className="flex justify-between"><Skeleton className="h-3 w-28" /><Skeleton className="h-3 w-8" /></div>)}
+      </div>
+      <div className="space-y-1.5" aria-hidden>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="space-y-2 rounded-lg border border-border bg-card px-3 py-2">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
+              <div className="flex-1 space-y-1.5"><Skeleton className="h-3.5 w-28" /><Skeleton className="h-3 w-20" /></div>
+              <Skeleton className="h-5 w-8" />
+            </div>
+            <Skeleton className="h-3 w-4/5" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}
+
 function ClusterListPanel({
   clusterData,
+  pending,
   infos,
   onClusterClick,
   header,
 }: {
   clusterData: ClusteredDetectionsOut | null
+  pending: boolean
   infos: Map<number, ClusterInfo>
   onClusterClick: (c: ClusterOut) => void
   /** Above the summary (the risk section chosen). */
@@ -691,6 +731,7 @@ function ClusterListPanel({
   return (
     <div className="flex max-h-[70vh] w-full flex-col gap-2 overflow-y-auto lg:max-h-none lg:w-80 lg:shrink-0 xl:w-96">
       {header && <div className="shrink-0">{header}</div>}
+      {pending && <ClusterListSkeleton />}
       {clusterData && (
         <div className="shrink-0 rounded-xl border border-border bg-card px-3 py-2.5 shadow-sm">
           <p className="mb-1.5 text-sm font-semibold">{t("pmap.map.summary")}</p>
@@ -703,8 +744,6 @@ function ClusterListPanel({
           </div>
         </div>
       )}
-
-      <p className="text-xs text-muted-foreground px-1">{t("pmap.map.clickHint")}</p>
 
       <div className="space-y-1.5">
         {clusterData?.clusters.map((c) => {
@@ -871,7 +910,6 @@ function ClusterDetailPanel({
       {/* Detections, by type */}
       <div className="px-1">
         <p className="text-xs font-medium text-foreground">{t("pmap.map.inCluster")}</p>
-        <p className="text-xs text-muted-foreground">{t("pmap.map.splitHint")}</p>
       </div>
       {membersLoading && info.members.length === 0 && (
         <p className="flex items-center gap-2 px-1 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("pmap.map.loadingMembers")}</p>

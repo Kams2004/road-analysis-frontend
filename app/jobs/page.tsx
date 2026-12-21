@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/sidebar"
 import { Topbar } from "@/components/topbar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Progress } from "@/components/ui/progress"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui/table"
 import {
   Briefcase, RefreshCw, CheckCircle2, XCircle, Loader2, Clock, Cpu, Layers,
-  Trash2, Ban, RotateCcw, Upload, Cloud, Radio, Server, Gauge, ExternalLink, AlertTriangle, CircleDot,
+  Trash2, Ban, RotateCcw, Upload, Cloud, Radio, Server, Gauge, ExternalLink, AlertTriangle, CircleDot, ChevronDown, History,
   type LucideIcon,
 } from "lucide-react"
 import { PageHeader } from "@/components/page-header"
@@ -211,7 +212,6 @@ export default function JobsPage() {
         <div className="px-4 py-6 sm:px-6 lg:px-8">
           <PageHeader
             title={t("nav.jobs")}
-            description={t("ops.jobs.subtitle")}
             actions={<>
               <SettingsLinkButton anchor="processing" />
               <Button variant="outline" size="sm" onClick={() => load()} disabled={loading} className="h-9 gap-2">
@@ -678,8 +678,14 @@ function JobDetailBody({ job, fmtDate, sourceLabel, actions, onAction }: {
         })}
       </div>
 
-      <div>
-        <h3 className="mb-3 text-sm font-semibold">{t("m7.jobs.detail.events")}</h3>
+      <Collapsible className="rounded-lg border border-border">
+        <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-muted/50">
+          <History className="h-4 w-4 text-muted-foreground" />
+          {t("m7.jobs.detail.events")}
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">{job.events.length}</span>
+          <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="border-t border-border px-4 py-3">
         {job.events.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("m7.jobs.detail.noEvents")}</p>
         ) : (
@@ -708,7 +714,8 @@ function JobDetailBody({ job, fmtDate, sourceLabel, actions, onAction }: {
             })}
           </ol>
         )}
-      </div>
+        </CollapsibleContent>
+      </Collapsible>
     </>
   )
 }

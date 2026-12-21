@@ -22,7 +22,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 import {
-  ArrowLeft, CheckCircle2, Download, FileJson, FileSpreadsheet, Layers, List, Loader2, MapPinned, MousePointerClick, Repeat,
+  ArrowLeft, CheckCircle2, Download, FileJson, FileSpreadsheet, Layers, List, Loader2, MapPinned, Repeat,
   TriangleAlert,
 } from "lucide-react"
 import { Sidebar } from "@/components/sidebar"
@@ -264,8 +264,19 @@ function HazardTrack() {
           <div className="px-4 py-6 sm:px-6 lg:px-8">
             <PageHeader
               title={t("m6.hz.title")}
-              description={t("ht.subtitle")}
-              actions={canExport && (
+              actions={<>
+                {/* View switch: clusters explorer / flat detections / recurring spots */}
+                <div className="inline-flex max-w-full overflow-x-auto rounded-xl border bg-card p-1 shadow-sm" role="tablist" aria-label={t("ht.view.label")}>
+                  {views.map(({ key, label, Icon }) => (
+                    <button key={key} type="button" role="tab" aria-selected={view === key}
+                      onClick={() => switchTab(key === "clusters" ? (tab === "resolved" ? "resolved" : "active") : key)}
+                      className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                        view === key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                      <Icon className="h-4 w-4" />{label}
+                    </button>
+                  ))}
+                </div>
+                {canExport && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-9" disabled={!!exporting}>
@@ -279,7 +290,8 @@ function HazardTrack() {
                     <DropdownMenuItem onClick={() => doExport("json")}><FileJson className="h-4 w-4" />JSON</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              )}
+                )}
+              </>}
             />
 
             {/* KPI strip */}
@@ -292,21 +304,6 @@ function HazardTrack() {
             </div>
 
             <AddressBackfillBanner onDone={refresh} />
-
-            {/* View switch: clusters explorer / flat detections / recurring spots */}
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border bg-card p-1 shadow-sm" role="tablist" aria-label={t("ht.view.label")}>
-                {views.map(({ key, label, Icon }) => (
-                  <button key={key} type="button" role="tab" aria-selected={view === key}
-                    onClick={() => switchTab(key === "clusters" ? (tab === "resolved" ? "resolved" : "active") : key)}
-                    className={cn("inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                      view === key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-                    <Icon className="h-4 w-4" />{label}
-                  </button>
-                ))}
-              </div>
-              {view === "clusters" && <p className="text-xs text-muted-foreground">{t("ht.view.clustersHint")}</p>}
-            </div>
 
             {view === "recurring" && (
               <DataCard>
@@ -394,11 +391,6 @@ function HazardTrack() {
                         />
                       </DataCard>
                     ) : null}
-                    {!selectedId && !narrow && items.length > 0 && (
-                      <p className="-mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <MousePointerClick className="h-3.5 w-3.5" />{t("ht.detail.emptyText")}
-                      </p>
-                    )}
                   </div>
                 )}
               </div>

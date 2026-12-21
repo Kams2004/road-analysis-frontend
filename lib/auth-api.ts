@@ -174,6 +174,8 @@ export interface UserRow {
   last_login_at: string | null
   created_at: string
   roles: RoleRef[]
+  /** Legal texts validated in the mobile app (list and detail). */
+  legal?: import("@/lib/legal-api").LegalSummary | null
 }
 
 export interface UserInput {
@@ -191,7 +193,7 @@ export interface UserInput {
 }
 
 export const listUsers = (q: {
-  search?: string; status?: string; role_id?: string; account_type?: string; skip?: number; limit?: number
+  search?: string; status?: string; role_id?: string; account_type?: string; legal?: string; skip?: number; limit?: number
 }) => {
   const p = new URLSearchParams()
   Object.entries(q).forEach(([k, v]) => { if (v !== undefined && v !== "" && v !== "all") p.set(k, String(v)) })

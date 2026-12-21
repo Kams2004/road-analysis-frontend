@@ -83,7 +83,7 @@ const en = {
   "map.google": "Google Maps",
 
   // ── Login ─────────────────────────────────────────────────────────────
-  "auth.title": "Sign in to Ym@ne IDA",
+  "auth.title": "Sign in to Waka Fine",
   "auth.subtitle": "Road Risk Analysis Platform",
   "auth.heroTitle": "Safer Roads, Smarter Decisions",
   "auth.heroText": "AI-powered insights for safer journeys and stronger communities.",
@@ -140,7 +140,6 @@ const en = {
 
   // ── Profile ───────────────────────────────────────────────────────────
   "profile.title": "My Profile",
-  "profile.subtitle": "Your personal details, preferences and account security",
   "profile.details": "Personal details",
   "profile.fullName": "Full name",
   "profile.phone": "Telephone",
@@ -168,7 +167,6 @@ const en = {
 
   // ── Users ─────────────────────────────────────────────────────────────
   "users.title": "Users",
-  "users.subtitle": "Create accounts, assign roles and manage access",
   "users.new": "New user",
   "users.edit": "Edit user",
   "users.searchPlaceholder": "Search name, e-mail, username, phone…",
@@ -203,7 +201,6 @@ const en = {
 
   // ── Roles ─────────────────────────────────────────────────────────────
   "roles.title": "Roles & Permissions",
-  "roles.subtitle": "Define what each role can view, add, edit and delete in every module",
   "roles.new": "New role",
   "roles.edit": "Edit role",
   "roles.system": "System",
@@ -228,7 +225,6 @@ const en = {
 
   // ── API clients ──────────────────────────────────────────────────────
   "clients.title": "API Clients",
-  "clients.subtitle": "Keys for the Ym@ne IDA mobile app, simulators and approved integrations",
   "clients.new": "New API client",
   "clients.prefix": "Key prefix",
   "clients.lastUsed": "Last used",
@@ -242,7 +238,6 @@ const en = {
 
   // ── Audit ─────────────────────────────────────────────────────────────
   "audit.title": "Audit Trail",
-  "audit.subtitle": "Who did what, when and from where",
   "audit.when": "When",
   "audit.actor": "Actor",
   "audit.action": "Action",

@@ -37,7 +37,7 @@ export default function AuditPage() {
       <main className="lg:pl-64">
         <Topbar />
         <div className="px-4 py-6 sm:px-6 lg:px-8">
-          <PageHeader title={t("audit.title")} description={t("audit.subtitle")} />
+          <PageHeader title={t("audit.title")} />
           <RequirePermission module="audit">
             <AuditTrail />
           </RequirePermission>

@@ -129,7 +129,7 @@ export function RankBars({ rows, ordered = false, max = 8, className }: {
       {list.map((r) => (
         <li key={r.key} className="grid grid-cols-[minmax(5rem,9rem)_1fr_auto] items-center gap-3 text-sm">
           <span className="truncate text-foreground" title={r.label}>{r.label}</span>
-          <span className="h-2 rounded-r-full bg-primary" style={{ width: `${Math.max(r.value ? 1.5 : 0, (r.value / top) * 100)}%` }} />
+          <span className="h-2 rounded-r-full bg-chart-5" style={{ width: `${Math.max(r.value ? 1.5 : 0, (r.value / top) * 100)}%` }} />
           <span className="whitespace-nowrap text-right tabular-nums">
             <span className="font-medium text-foreground">{r.value.toLocaleString(locale)}</span>
             <span className="ml-2 inline-block w-10 text-xs text-muted-foreground">{total ? `${Math.round((r.value / total) * 100)} %` : ""}</span>
@@ -151,7 +151,7 @@ export function WeekGrid({ grid }: { grid: number[][] }) {
   if (!max) return null
   // 5 steps: an empty slot stays on the surface, the others take 18 % → 100 % of the hue
   const step = (n: number) => (n === 0 ? 0 : 1 + Math.min(3, Math.floor((n / max) * 4)))
-  const shade = (s: number) => (s === 0 ? "var(--muted)" : `color-mix(in oklab, var(--primary) ${[0, 22, 45, 70, 100][s]}%, var(--card))`)
+  const shade = (s: number) => (s === 0 ? "var(--muted)" : `color-mix(in oklab, var(--chart-5) ${[0, 22, 45, 70, 100][s]}%, var(--card))`)
   const slot = (d: number, h: number, n: number) =>
     t("rh.when.cell", { day: t(`rh.day.${d}`), from: h, to: (h + 1) % 24, n: n.toLocaleString(locale) })
   return (

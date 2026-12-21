@@ -9,6 +9,8 @@ import { useMemo, useState } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { ChevronRight, Loader2 } from "lucide-react"
+import { MapSkeleton } from "@/components/map-skeleton"
+import { InfoTip } from "@/components/info-tip"
 import { Panel, EmptyState } from "@/components/dashboard/panel"
 import { riskColor } from "@/components/historical-route-map"
 import type { LatLon, MapCell, MapCircle } from "@/components/analytics-cell-map"
@@ -17,6 +19,7 @@ import { EXCEPTION_TYPES, TYPE_COLORS } from "@/lib/exception-patterns-api"
 import { useI18n } from "@/lib/i18n"
 import type { RiskData, XpData } from "./data"
 import { RiskKpis, XpKpis } from "./kpis"
+import { RowsSkeleton } from "./skeletons"
 import { ScorePill, Segmented, Swatches, TypeDot } from "./parts"
 
 const CellMap = dynamic(() => import("@/components/analytics-cell-map"), {
@@ -31,7 +34,7 @@ const CellMap = dynamic(() => import("@/components/analytics-cell-map"), {
 export type Layer = "risk" | "xp"
 export interface PlaceTarget { lat: number; lon: number; r: number; name: string }
 
-export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, placeHref }: {
+export function MapTab({ layer, layers, onLayer, risk, xp, loading, pending, center, placeHref }: {
   layer: Layer
   /** The layers this user may see (one or two). */
   layers: Layer[]
@@ -39,6 +42,8 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
   risk: RiskData | null
   xp: XpData | null
   loading: boolean
+  /** The first figures of this layer are on their way. */
+  pending: boolean
   center: LatLon | null
   /** Address of the other view of a place: its exception trends, or its risk score. */
   placeHref: (to: "trends" | "risk", p: PlaceTarget) => string
@@ -89,7 +94,7 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
 
   return (
     <>
-      {layer === "risk" ? <RiskKpis overview={risk?.overview ?? null} /> : <XpKpis overview={xp?.overview ?? null} />}
+      {layer === "risk" ? <RiskKpis overview={risk?.overview ?? null} pending={pending} /> : <XpKpis overview={xp?.overview ?? null} pending={pending} />}
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Panel title={t(`rh.map.${layer}`)} className="xl:col-span-3" bodyClassName="p-0"
@@ -99,6 +104,7 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
           )}>
           <div className="relative h-[30rem] w-full overflow-hidden">
             <CellMap cells={cells} circles={circles} center={center} focus={focus} onSelect={select} />
+            {pending && <MapSkeleton square label={t("rh.updating")} />}
             {ready && cells.length === 0 && !loading && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 z-[500] flex justify-center px-4">
                 <span className="rounded-full bg-background/90 px-3 py-1 text-xs text-muted-foreground shadow">
@@ -116,9 +122,7 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
                   <span className="inline-block h-3 w-3 rounded-sm border border-dashed border-slate-500 bg-slate-500/20" />
                   {t("hist.m4.lowCoverageLegend")}
                 </span>
-                <p className="basis-full leading-snug">
-                  {t("rh.legend.scoreNote", { days: risk?.overview.half_life_days ?? 90, sat: risk?.overview.saturation_weight ?? 20 })}
-                </p>
+                <InfoTip>{t("rh.legend.scoreNote", { days: risk?.overview.half_life_days ?? 90, sat: risk?.overview.saturation_weight ?? 20 })}</InfoTip>
               </>
             ) : (
               <Swatches label={t("rh.legend.density")}
@@ -129,7 +133,7 @@ export function MapTab({ layer, layers, onLayer, risk, xp, loading, center, plac
 
         <Panel title={t(`rh.list.${layer}`)} className="xl:col-span-2" bodyClassName="pb-1"
           actions={listCount ? <span className="text-xs text-muted-foreground">{t("rh.list.count", { n: listCount.toLocaleString(locale) })}</span> : null}>
-          {layer === "risk" ? (
+          {pending ? <RowsSkeleton rows={8} className="border-t border-border" /> : layer === "risk" ? (
             !risk?.zones.length ? <EmptyState>{ready ? t("hist.m4.zonesEmpty") : ""}</EmptyState> : (
               <ul className="-mx-4 max-h-[31rem] divide-y divide-border overflow-auto border-t border-border">
                 {risk.zones.map((z) => {

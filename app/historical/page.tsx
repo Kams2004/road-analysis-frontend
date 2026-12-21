@@ -26,6 +26,7 @@ import { useRiskData, useXpData } from "@/components/risk-history/data"
 import { MapTab, type Layer, type PlaceTarget } from "@/components/risk-history/map-tab"
 import { TrendsTab } from "@/components/risk-history/trends-tab"
 import { RouteTab } from "@/components/risk-history/route-tab"
+import { RiskHistorySkeleton } from "@/components/risk-history/skeletons"
 import { typeColor } from "@/components/risk-history/parts"
 import { EXCEPTION_TYPES, type ExceptionType, type PatternFilters, type Period, type Severity } from "@/lib/exception-patterns-api"
 import { useI18n } from "@/lib/i18n"
@@ -36,7 +37,7 @@ type Tab = "map" | "trends" | "route"
 export default function HistoricalPage() {
   return (
     <PageShell module={["historical", "driver_behaviour"]}>
-      <Suspense fallback={null}>
+      <Suspense fallback={<RiskHistorySkeleton />}>
         <RiskHistory />
       </Suspense>
     </PageShell>
@@ -94,6 +95,9 @@ function RiskHistory() {
   const risk = useRiskData(riskFilters, riskView)
   const xp = useXpData(xpFilters, xpView)
 
+  /** The view on screen has no figures yet (later changes of filter keep the previous ones). */
+  const pending = (riskView && !risk.data && !risk.error) || (xpView && !xp.data && !xp.error)
+
   const filtered = tab === "map" || tab === "trends"
   const loading = (riskView && risk.loading) || (xpView && xp.loading)
   const error = (riskView && risk.error) || (xpView && xp.error) || null
@@ -122,7 +126,7 @@ function RiskHistory() {
 
   return (
     <>
-      <PageHeader title={t("rh.title")} description={t("rh.subtitle")} />
+      <PageHeader title={t("rh.title")} />
 
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: v === "map" ? null : v })} className="gap-4">
         <TabsList className="h-10 max-w-full justify-start overflow-x-auto">
@@ -191,10 +195,10 @@ function RiskHistory() {
 
         <TabsContent value="map">
           <MapTab layer={layer} layers={layers} onLayer={(l) => setParams({ layer: l === layers[0] ? null : l })}
-            risk={risk.data} xp={xp.data} loading={loading} center={center} placeHref={placeHref} />
+            risk={risk.data} xp={xp.data} loading={loading} pending={pending} center={center} placeHref={placeHref} />
         </TabsContent>
         <TabsContent value="trends">
-          <TrendsTab xp={xp.data} risk={risk.data} canXp={canXp} types={types} onOnlyType={onlyType} />
+          <TrendsTab xp={xp.data} risk={risk.data} canXp={canXp} pending={pending} types={types} onOnlyType={onlyType} />
         </TabsContent>
         {canRisk && <TabsContent value="route"><RouteTab /></TabsContent>}
       </Tabs>

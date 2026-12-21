@@ -11,12 +11,12 @@ import { cn } from "@/lib/utils"
 type L = typeof import("leaflet")
 
 export type SectionTone = "same" | "different" | "none" | "off"
-export const SECTION_COLORS: Record<SectionTone, string> = { same: "#1E8A4C", different: "#E0182F", none: "#2663E6", off: "#64748B" }
+export const SECTION_COLORS: Record<SectionTone, string> = { same: "#1A8444", different: "#D81E2C", none: "#0B7FDB", off: "#64748B" }
 export const toneOf = (s: SpeedSection): SectionTone => (s.enabled ? s.status : "off")
 
 /** A limit drawn as the road sign. */
 const signHtml = (v: number) =>
-  `<div style="width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #E0182F;display:flex;align-items:center;justify-content:center;font:700 ${v > 99 ? 9 : 11}px/1 Inter,sans-serif;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.4)">${v}</div>`
+  `<div style="width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #D81E2C;display:flex;align-items:center;justify-content:center;font:700 ${v > 99 ? 9 : 11}px/1 Inter,sans-serif;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.4)">${v}</div>`
 
 export function SpeedSectionsMap({ sections, selectedId, onSelect, label, className }: {
   sections: SpeedSection[]

@@ -128,7 +128,6 @@ export function RemoteEventFiles({ connection, canEdit, onProcessed }: {
         </Button>
       </div>
       {open && <>
-      {!data && !error && <p className="text-xs text-muted-foreground">{t(`${S}.remote.hint`)}</p>}
       {error && <Alert variant="destructive"><AlertDescription className="text-xs">{error}</AlertDescription></Alert>}
       {data && (data.items.length === 0 ? (
         <p className="py-4 text-center text-xs text-muted-foreground">{t(`${S}.remote.empty`)}</p>

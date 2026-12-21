@@ -40,7 +40,7 @@ export default function AiModelsPage() {
       <main className="lg:pl-64">
         <Topbar />
         <div className="px-4 py-6 sm:px-6 lg:px-8">
-          <PageHeader title={t("ai.models.title")} description={t("ai.models.subtitle")} />
+          <PageHeader title={t("ai.models.title")} />
           <RequirePermission module="settings">
             <AiModels />
           </RequirePermission>

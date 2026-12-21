@@ -295,7 +295,7 @@ export default function ValidationsPage() {
         <Topbar />
         <RequirePermission module="validations">
           <div className="px-4 py-6 sm:px-6 lg:px-8">
-            <PageHeader title={t("pmap.val.title")} description={t("m6.val.subtitle")} actions={<SettingsLinkButton anchor="validation" />} />
+            <PageHeader title={t("pmap.val.title")} actions={<SettingsLinkButton anchor="validation" />} />
 
             {/* Counters (also act as tab switches) */}
             <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -318,7 +318,6 @@ export default function ValidationsPage() {
                     ))}
                   </TabsList>
                 </Tabs>
-                <p className="text-xs text-muted-foreground">{t(`m6.tab.${tab}Hint`)}</p>
                 {(newCount > 0 || Object.keys(gone).length > 0) && (
                   <button type="button" onClick={refresh}
                     className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10">

@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { usePolling } from "@/hooks/use-polling"
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { AlertTriangle, Gauge, Layers, MessageSquareWarning, Siren, Timer } from "lucide-react"
+import { AlertTriangle, Layers, MessageSquareWarning, Siren, Timer } from "lucide-react"
 import { StatCard } from "@/components/stat-card"
 import { Panel, EmptyState } from "@/components/dashboard/panel"
 import { parseUtc } from "@/components/dashboard/types"
@@ -85,8 +85,7 @@ export function CollisionMetricsPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{t("dash.col.m.subtitle")}</p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <div className="inline-flex rounded-lg border border-border bg-card p-0.5" role="group" aria-label={t("dash.col.m.period")}>
           {PERIODS.map((p) => (
             <button
@@ -189,9 +188,6 @@ export function CollisionMetricsPanel() {
           )}
         </Panel>
       </div>
-      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <Gauge className="h-3.5 w-3.5" /> {t("dash.col.m.note")}
-      </p>
     </div>
   )
 }

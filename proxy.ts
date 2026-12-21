@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password", "/parcours"]
+const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password", "/parcours", "/legal"]
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl

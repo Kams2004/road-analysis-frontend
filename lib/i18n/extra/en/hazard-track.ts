@@ -5,7 +5,6 @@
  * languages; French uses "vous", Spanish uses "usted".
  */
 const texts: Record<string, string> = {
-  "ht.subtitle": "Road hazards detected by the AI, grouped automatically into geographic clusters — with their detections, evidence and lifecycle",
   "ht.kpi.active": "Active clusters",
   "ht.kpi.resolved": "Resolved clusters",
   "ht.kpi.detections": "Detections",
@@ -13,11 +12,9 @@ const texts: Record<string, string> = {
   "ht.view.clusters": "Clusters",
   "ht.view.detections": "All detections",
   "ht.view.recurring": "Recurring spots",
-  "ht.view.clustersHint": "Select a cluster to see the detections and evidence it was built from.",
   "ht.status.active": "Active",
   "ht.status.resolved": "Resolved",
   "ht.clusters.title": "Clusters",
-  "ht.clusters.hint": "Detections are grouped automatically into clusters by type and distance — no path to draw.",
   "ht.clusters.emptyHint": "Change the filters, or process new videos: accepted detections form clusters automatically.",
   "ht.filter.search": "Code, street, quartier, town…",
   "ht.filter.searchDetections": "ID, street, quartier, town, GPS text…",
@@ -46,9 +43,7 @@ const texts: Record<string, string> = {
   "ht.map.capped": "Map: {n} most recent clusters",
   "ht.detail.back": "Back to clusters",
   "ht.detail.close": "Close cluster",
-  "ht.detail.emptyText": "Select a cluster in the list or on the map to open its detail, detections and evidence.",
   "ht.detail.detections": "Detections of this cluster ({n})",
-  "ht.detail.detectionsHint": "The individual sightings that built this cluster, newest first — numbered like the points on the map. Open one to see its evidence.",
   "ht.det.noTime": "Recording time unknown",
   "ht.det.verifier": "Classifier score",
   "ht.ev.title": "Evidence",
@@ -72,7 +67,6 @@ const texts: Record<string, string> = {
   "ht.ev.speed": "Unit speed",
   "ht.ev.videoTime": "Position in video",
   "ht.flat.title": "All detections",
-  "ht.flat.hint": "Flat list of every detection, whatever its cluster or review status — not grouped.",
   "ht.flat.cluster": "Cluster",
   "ht.geo.pending": "{n} located detection(s) have no readable address yet (street, quartier, town).",
   "ht.geo.running": "Resolving addresses… {n} done, {pending} left (1 lookup per second).",

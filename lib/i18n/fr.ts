@@ -80,7 +80,7 @@ const fr: Messages = {
   "map.google": "Google Maps",
 
   // ── Login ─────────────────────────────────────────────────────────────
-  "auth.title": "Connexion à Ym@ne IDA",
+  "auth.title": "Connexion à Waka Fine",
   "auth.subtitle": "Plateforme d'analyse des risques routiers",
   "auth.heroTitle": "Des routes plus sûres, des décisions plus éclairées",
   "auth.heroText": "Des analyses fondées sur l'IA pour des trajets plus sûrs et des communautés plus fortes.",
@@ -137,7 +137,6 @@ const fr: Messages = {
 
   // ── Profile ───────────────────────────────────────────────────────────
   "profile.title": "Mon profil",
-  "profile.subtitle": "Vos informations personnelles, préférences et la sécurité de votre compte",
   "profile.details": "Informations personnelles",
   "profile.fullName": "Nom complet",
   "profile.phone": "Téléphone",
@@ -165,7 +164,6 @@ const fr: Messages = {
 
   // ── Users ─────────────────────────────────────────────────────────────
   "users.title": "Utilisateurs",
-  "users.subtitle": "Créez des comptes, attribuez des rôles et gérez les accès",
   "users.new": "Nouvel utilisateur",
   "users.edit": "Modifier l'utilisateur",
   "users.searchPlaceholder": "Rechercher par nom, e-mail, nom d'utilisateur, téléphone…",
@@ -200,7 +198,6 @@ const fr: Messages = {
 
   // ── Roles ─────────────────────────────────────────────────────────────
   "roles.title": "Rôles et autorisations",
-  "roles.subtitle": "Définissez ce que chaque rôle peut consulter, ajouter, modifier et supprimer dans chaque module",
   "roles.new": "Nouveau rôle",
   "roles.edit": "Modifier le rôle",
   "roles.system": "Système",
@@ -225,7 +222,6 @@ const fr: Messages = {
 
   // ── API clients ──────────────────────────────────────────────────────
   "clients.title": "Clients API",
-  "clients.subtitle": "Clés pour l'application mobile Ym@ne IDA, les simulateurs et les intégrations approuvées",
   "clients.new": "Nouveau client API",
   "clients.prefix": "Préfixe de la clé",
   "clients.lastUsed": "Dernière utilisation",
@@ -239,7 +235,6 @@ const fr: Messages = {
 
   // ── Audit ─────────────────────────────────────────────────────────────
   "audit.title": "Journal d'audit",
-  "audit.subtitle": "Qui a fait quoi, quand et d'où",
   "audit.when": "Date",
   "audit.actor": "Auteur",
   "audit.action": "Action",

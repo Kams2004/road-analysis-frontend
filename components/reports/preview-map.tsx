@@ -27,7 +27,7 @@ export interface ReportPreview {
 
 const PATH_CASING = "#93c5fd"       // the PDF's path: light-blue casing under a blue line
 const PATH_COLOUR = "#1d4ed8"
-const ZONE_COLOUR = "#2A2373"
+const ZONE_COLOUR = "#122A72"
 const NUMBERED_UP_TO = 80           // as in the PDF
 
 export default function ReportPreviewMap({ preview, labels }: {

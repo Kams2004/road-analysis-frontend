@@ -114,7 +114,6 @@ function Dashboard() {
     <div className="px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader
         title={t("dash.title")}
-        description={t("dash.subtitle")}
         actions={
           <Button variant="outline" size="sm" onClick={load} disabled={loading} className="h-9 gap-2">
             <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
@@ -162,9 +161,6 @@ function Dashboard() {
           onClick={go("jobs", "/jobs")}
         />
       </div>
-      {k && (
-        <p className="mt-1.5 text-[11px] text-muted-foreground">{t("dash.kpi.trendNote", { period: t(`dash.period.${period}`) })}</p>
-      )}
 
       {/* Row 2 — charts */}
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-4">
@@ -181,10 +177,7 @@ function Dashboard() {
         </Panel>
         <Panel title={t("dash.risk.title")} href={can("map") ? "/map" : undefined} linkLabel={t("dash.viewAll")}>
           {data ? (
-            <>
-              <Donut slices={riskSlices} emptyLabel={t("dash.map.empty")} centerLabel={t("dash.risk.center")} />
-              <p className="mt-3 text-[11px] leading-snug text-muted-foreground">{t("dash.risk.note")}</p>
-            </>
+            <Donut slices={riskSlices} emptyLabel={t("dash.map.empty")} centerLabel={t("dash.risk.center")} />
           ) : <Skeleton />}
         </Panel>
       </div>

@@ -79,7 +79,7 @@ const registry = new Map<LMap, Extras>()
 function paint(row: HTMLButtonElement | undefined, on: boolean) {
   if (!row) return
   row.setAttribute("aria-checked", String(on))
-  row.style.color = on ? "var(--primary, #2663E6)" : ""
+  row.style.color = on ? "var(--primary, #0A7A35)" : ""
   row.style.fontWeight = on ? "600" : "400"
   const tick = row.lastElementChild as HTMLElement | null
   if (tick) tick.style.visibility = on ? "visible" : "hidden"
@@ -123,7 +123,7 @@ function apply(L: LNS, map: LMap, x: Extras) {
   }
   paint(x.rows.traffic, traffic)
   // the button itself says when something else than the plain plan is shown
-  if (x.button) x.button.style.color = traffic || view !== "roadmap" ? "var(--primary, #2663E6)" : ""
+  if (x.button) x.button.style.color = traffic || view !== "roadmap" ? "var(--primary, #0A7A35)" : ""
 }
 
 function attach(L: LNS, map: LMap, layer: LTile, tiles: LeafletTiles) {

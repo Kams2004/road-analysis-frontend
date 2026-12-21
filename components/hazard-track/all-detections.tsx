@@ -73,7 +73,6 @@ export function AllDetectionsView({ jobId, onClearJob, onOpenDetection, onOpenCl
             {t("ht.flat.title")}
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{loading ? "…" : total.toLocaleString(locale)}</span>
           </h2>
-          <p className="mt-1 text-xs text-muted-foreground">{t("ht.flat.hint")}</p>
         </div>
       </div>
       <DataToolbar

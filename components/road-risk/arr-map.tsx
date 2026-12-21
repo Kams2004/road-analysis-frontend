@@ -370,7 +370,7 @@ function groupSpots(spots: Spot[], gap: number, alone: string | null): Spot[][] 
 /** A black spot, numbered as in the road-book: a dark pill as wide as its number (1 … 131 …). */
 function spotPill(n: number, on = false): string {
   return `<div style="transform:translate(-50%,-50%);display:inline-block;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;cursor:pointer;`
-    + `border-radius:10px;background:#111827;border:2px solid #fff;box-shadow:${on ? "0 0 0 3px #2663E6," : ""}0 1px 3px rgba(0,0,0,.4);`
+    + `border-radius:10px;background:#111827;border:2px solid #fff;box-shadow:${on ? "0 0 0 3px #FFC400," : ""}0 1px 3px rgba(0,0,0,.4);`
     + `color:#fff;font:700 11px/16px system-ui;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums">${n}</div>`
 }
 

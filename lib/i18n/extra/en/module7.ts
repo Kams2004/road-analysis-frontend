@@ -79,7 +79,6 @@ const texts: Record<string, string> = {
   "m7.upload.frameSkipInvalid": "Enter a whole number between 1 and 60.",
   "m7.upload.viewJob": "View job",
   "m7.upload.cancelled": "The job was cancelled.",
-  "m7.streams.subtitle": "Live camera feeds are captured in segments and each segment is analysed as a job.",
   "m7.streams.add": "Add stream",
   "m7.streams.status.active": "Active",
   "m7.streams.status.paused": "Paused",

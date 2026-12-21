@@ -5,7 +5,6 @@
 const texts: Record<string, string> = {
   "td.nav": "Datos de entrenamiento",
   "td.title": "Datos de entrenamiento",
-  "td.subtitle": "Cada decisión sobre una detección (aceptar, corregir incluso un recuadro movido, rechazar, humana o automática) alimenta el conjunto de entrenamiento; reabrirla la retira.",
   "td.type": "Tipo",
   "td.type.pothole": "Baches",
   "td.type.speed_bump": "Reductores",
@@ -39,7 +38,6 @@ const texts: Record<string, string> = {
   "td.syncDone": "{synced} imagen(es) escrita(s), {failed} con error",
   "td.empty": "Aún no hay decisiones. Acepte, corrija o rechace detecciones en Validaciones: cada decisión se añade aquí.",
   "td.loadFailed": "No se pudieron cargar los datos de entrenamiento",
-  "td.hint": "Organización del bucket datasets: <tipo>/detector/images|labels/<imagen>.jpg|txt (YOLO, vacío = fondo) y <tipo>/classifier/<clase>/<detección>.jpg. Revisión de recuadros: botones de Label Studio arriba (alternativa sin conexión: el kit de datos, docs/TRAINING-DATA.md).",
   "td.ls.title": "Revisión de recuadros en Label Studio",
   "td.ls.connected": "Conectado — inicie sesión con la cuenta Label Studio del servidor (infra/secrets/labelstudio.env).",
   "td.ls.notConfigured": "Label Studio no está instalado en este servidor (infra/secrets/labelstudio.env, ver docs/TRAINING-DATA.md).",

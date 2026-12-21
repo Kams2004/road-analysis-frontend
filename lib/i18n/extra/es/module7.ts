@@ -79,7 +79,6 @@ const texts: Record<string, string> = {
   "m7.upload.frameSkipInvalid": "Introduzca un número entero entre 1 y 60.",
   "m7.upload.viewJob": "Ver tarea",
   "m7.upload.cancelled": "La tarea fue cancelada.",
-  "m7.streams.subtitle": "Las transmisiones de cámaras se capturan por segmentos y cada segmento se analiza como una tarea.",
   "m7.streams.add": "Añadir transmisión",
   "m7.streams.status.active": "Activa",
   "m7.streams.status.paused": "En pausa",

@@ -331,7 +331,6 @@ export default function SignalementsPage() {
 
           <PageHeader
             title={t("pmap.sig.title")}
-            description={<>{t("pmap.sig.subtitle")}<span className="block text-xs">{t("cm.sig.validatedByVotes")}</span></>}
             actions={<SettingsLinkButton anchor="community" />}
           />
 

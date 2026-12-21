@@ -10,6 +10,7 @@ import { PassesSkeleton, PlaceCardsSkeleton } from "./skeletons"
 import { useCallback, useEffect, useState } from "react"
 import { Check, ChevronDown, ChevronUp, Loader2, Map as MapIcon, MapPin, Play, RefreshCw, Settings2, X } from "lucide-react"
 import { toast } from "sonner"
+import { InfoTip } from "@/components/info-tip"
 import { Button } from "@/components/ui/button"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -209,8 +210,7 @@ export function Observed({ canEdit, canSettings }: { canEdit: boolean; canSettin
       <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-3xl">
-            <h2 className="text-sm font-semibold">{t("arr.obs.title")}</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{t("arr.obs.intro")}</p>
+            <h2 className="flex items-center gap-1 text-sm font-semibold">{t("arr.obs.title")}<InfoTip>{t("arr.obs.intro")}</InfoTip></h2>
           </div>
           <div className="flex flex-wrap gap-2">
             {canEdit && (

@@ -45,7 +45,7 @@ const texts: Record<string, string> = {
   "set.page.community": "Reportes de la comunidad",
   "set.page.community.desc": "Cómo los votos confirman u ocultan los reportes comunitarios.",
   "set.page.mobile": "App móvil",
-  "set.page.mobile.desc": "Distancias y radios usados por la app Ym@ne IDA.",
+  "set.page.mobile.desc": "Distancias y radios usados por la app Waka Fine.",
   "set.page.collisions": "Prevención de colisiones",
   "set.page.collisions.desc": "Niveles de alerta y umbrales por escenario.",
   "set.page.routes": "Tramos",

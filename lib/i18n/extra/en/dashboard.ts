@@ -40,7 +40,6 @@ const texts: Record<string, string> = {
 
   // dashboard
   "dash.title": "Dashboard",
-  "dash.subtitle": "Overview of road safety, hazards and platform activity",
   "dash.loadFailed": "Could not load the dashboard",
   "dash.empty": "No data for this period",
   "dash.viewAll": "View all",
@@ -48,7 +47,6 @@ const texts: Record<string, string> = {
   "dash.kpi.validated": "Validated Hazards",
   "dash.kpi.vehicles": "Active Units",
   "dash.kpi.jobs": "Processing Jobs",
-  "dash.kpi.trendNote": "Detected and validated hazards: {period}, change vs the previous period. Units and jobs: right now.",
   "dash.trends.title": "Hazard Trends",
   "dash.trends.detected": "Detected",
   "dash.trends.validated": "Validated",
@@ -62,7 +60,6 @@ const texts: Record<string, string> = {
   "dash.risk.high": "High",
   "dash.risk.medium": "Medium",
   "dash.risk.low": "Low",
-  "dash.risk.note": "Active hazards, rated by how many drives confirmed them and the model's confidence.",
   "dash.jobs.title": "Recent Jobs",
   "dash.jobs.empty": "No jobs yet",
   "dash.jobs.col.id": "ID",
@@ -80,7 +77,6 @@ const texts: Record<string, string> = {
   "dash.map.empty": "No active hazards",
 
   // collision prevention
-  "dash.col.subtitle": "Connected units and active conflict alerts",
   "dash.col.loadFailed": "Live data is unavailable right now.",
   "dash.col.vehicles": "Live Units",
   "dash.col.alerts": "Active Alerts",
@@ -136,7 +132,6 @@ const texts: Record<string, string> = {
   "dash.planned.reports": "Reports will produce periodic and on-demand summaries — hazards, validations, risk zones, collision alerts and exception patterns — exportable as PDF or spreadsheets and filterable by period and area.",
   "dash.col.tab.live": "Live",
   "dash.col.tab.stats": "Statistics",
-  "dash.col.m.subtitle": "Alerts raised, the effect of the risk context, delivery speed and the units' feedback.",
   "dash.col.m.period": "Period",
   "dash.col.m.p.1h": "1 h",
   "dash.col.m.p.6h": "6 h",
@@ -161,7 +156,6 @@ const texts: Record<string, string> = {
   "dash.col.m.falseAlerts": "Marked \"false alert\"",
   "dash.col.m.useful": "Marked useful",
   "dash.col.m.falseByLevel": "False alerts per level",
-  "dash.col.m.note": "Detection time = newest GPS fix of the two units → alert. Hourly counters are kept 8 days; refreshed every minute.",
 }
 
 export default texts

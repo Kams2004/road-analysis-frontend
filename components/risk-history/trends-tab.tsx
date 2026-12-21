@@ -15,24 +15,28 @@ import { useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { RiskData, XpData } from "./data"
 import { RiskKpis, XpKpis } from "./kpis"
+import { BarsSkeleton, ChartSkeleton, GridSkeleton, RowsSkeleton } from "./skeletons"
 import { MiniShare, RankBars, Segmented, ShareBar, TypeDot, WeekGrid, typeColor, type Part } from "./parts"
 
 const SEV_ORDER = ["high", "medium", "low", "unknown"] as const
 type Split = "source" | "country" | "excess"
 
-export function TrendsTab({ xp, risk, canXp, types, onOnlyType }: {
+export function TrendsTab({ xp, risk, canXp, pending, types, onOnlyType }: {
   xp: XpData | null
   risk: RiskData | null
   canXp: boolean
+  /** The first figures are on their way. */
+  pending: boolean
   /** The types kept by the filter. */
   types: ExceptionType[]
   onOnlyType: (tp: ExceptionType) => void
 }) {
-  return canXp ? <Exceptions xp={xp} types={types} onOnlyType={onOnlyType} /> : <RiskTrend risk={risk} />
+  return canXp ? <Exceptions xp={xp} pending={pending} types={types} onOnlyType={onOnlyType} /> : <RiskTrend risk={risk} pending={pending} />
 }
 
-function Exceptions({ xp, types, onOnlyType }: {
+function Exceptions({ xp, pending, types, onOnlyType }: {
   xp: XpData | null
+  pending: boolean
   types: ExceptionType[]
   onOnlyType: (tp: ExceptionType) => void
 }) {
@@ -67,14 +71,11 @@ function Exceptions({ xp, types, onOnlyType }: {
 
   return (
     <>
-      <XpKpis overview={o} />
-      {o?.change_pct != null && (
-        <p className="mt-1.5 text-xs text-muted-foreground">{t("xp.kpi.vsPrevious", { n: (o.previous_total_events ?? 0).toLocaleString(locale) })}</p>
-      )}
+      <XpKpis overview={o} pending={pending} />
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Panel title={t("rh.trend.xp", { unit: t(`xp.unit.${xp?.trends.unit ?? "month"}`) })} className="xl:col-span-3">
-          {!xp ? <div className="h-72" /> : none || series.every((b) => !b.total) ? <EmptyState>{t("xp.noData")}</EmptyState> : (
+          {pending ? <ChartSkeleton /> : !xp ? <div className="h-72" /> : none || series.every((b) => !b.total) ? <EmptyState>{t("xp.noData")}</EmptyState> : (
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={series} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
@@ -97,7 +98,7 @@ function Exceptions({ xp, types, onOnlyType }: {
         </Panel>
 
         <Panel title={t("rh.when.title")} className="xl:col-span-2">
-          {!xp ? <div className="h-72" /> : !xp.trends.by_weekday_hour?.some((r) => r.some(Boolean))
+          {pending ? <GridSkeleton /> : !xp ? <div className="h-72" /> : !xp.trends.by_weekday_hour?.some((r) => r.some(Boolean))
             ? <EmptyState>{t("xp.noData")}</EmptyState>
             : <WeekGrid grid={xp.trends.by_weekday_hour} />}
         </Panel>
@@ -105,7 +106,7 @@ function Exceptions({ xp, types, onOnlyType }: {
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Panel title={t("rh.types.title")} className="xl:col-span-3" bodyClassName="pb-2">
-          {rows.length === 0 ? <EmptyState>{xp ? t("xp.noData") : ""}</EmptyState> : (
+          {pending ? <RowsSkeleton rows={4} /> : rows.length === 0 ? <EmptyState>{xp ? t("xp.noData") : ""}</EmptyState> : (
             <>
               <div className="-mx-4 overflow-x-auto">
                 <table className="w-full min-w-[40rem] text-sm">
@@ -140,14 +141,13 @@ function Exceptions({ xp, types, onOnlyType }: {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">{t("rh.types.hint")}</p>
             </>
           )}
         </Panel>
 
         <div className="flex flex-col gap-4 xl:col-span-2">
           <Panel title={t("rh.sev.title")}>
-            {Object.values(sevTotals).some(Boolean)
+            {pending ? <BarsSkeleton rows={2} /> : Object.values(sevTotals).some(Boolean)
               ? <ShareBar parts={sevParts(sevTotals)} />
               : <EmptyState>{xp ? t("xp.noData") : ""}</EmptyState>}
           </Panel>
@@ -156,7 +156,7 @@ function Exceptions({ xp, types, onOnlyType }: {
               <Segmented label={t("rh.split.title")} value={split} onChange={setSplit}
                 options={(["source", "country", "excess"] as const).map((k) => ({ value: k, label: t(`rh.split.${k}`) }))} />
             )}>
-            {splitRows.every((r) => !r.value) ? <EmptyState>{xp ? t("xp.noData") : ""}</EmptyState> : (
+            {pending ? <BarsSkeleton /> : splitRows.every((r) => !r.value) ? <EmptyState>{xp ? t("xp.noData") : ""}</EmptyState> : (
               <>
                 <RankBars rows={splitRows} ordered={split === "excess"} className="pt-1" />
                 {split === "excess" && <p className="mt-3 text-xs text-muted-foreground">{t("rh.split.excessNote")}</p>}
@@ -170,16 +170,16 @@ function Exceptions({ xp, types, onOnlyType }: {
 }
 
 /** Without the exception statistics: the events of the risk history over time — one series, one axis. */
-function RiskTrend({ risk }: { risk: RiskData | null }) {
+function RiskTrend({ risk, pending }: { risk: RiskData | null; pending: boolean }) {
   const { t } = useI18n()
   const { bucket } = useDates()
   const trend = risk?.trend
   const series = useMemo(() => (trend?.series ?? []).map((p) => ({ ...p, label: bucket(p.bucket, trend!.unit) })), [trend, bucket])
   return (
     <>
-      <RiskKpis overview={risk?.overview ?? null} />
+      <RiskKpis overview={risk?.overview ?? null} pending={pending} />
       <Panel title={t("rh.trend.risk", { unit: t(`xp.unit.${trend?.unit ?? "month"}`) })} className="mt-4">
-        {!risk ? <div className="h-72" /> : series.every((p) => !p.events) ? <EmptyState>{t("hist.m4.trendEmpty")}</EmptyState> : (
+        {pending ? <ChartSkeleton /> : !risk ? <div className="h-72" /> : series.every((p) => !p.events) ? <EmptyState>{t("hist.m4.trendEmpty")}</EmptyState> : (
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>

@@ -7,7 +7,7 @@
  * Filter state is owned by the page (shared with the overview map).
  */
 import { useEffect, useRef, useState } from "react"
-import { AlertTriangle, ArrowDownUp, ChevronLeft, ChevronRight, CheckCircle2, Filter, Loader2, MapPin, RotateCcw, Search, Sparkles, TriangleAlert } from "lucide-react"
+import { AlertTriangle, ArrowDownUp, ChevronLeft, ChevronRight, CheckCircle2, Filter, Loader2, MapPin, RotateCcw, Search, TriangleAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -110,9 +110,6 @@ export function ClusterList(props: {
             ))}
           </div>
         </div>
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />{t("ht.clusters.hint")}
-        </p>
 
         {/* Search + filters */}
         <div className="relative">

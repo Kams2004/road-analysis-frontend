@@ -13,9 +13,9 @@ import { decodePolyline } from "@/lib/polyline"
 
 type Trip = { name: string; polyline: string; distance_m: number; duration_s: number; started_at: string; expires_at: string }
 
-const ROUTE = "#2663E6"
-const START = "#1E8A4C"
-const END = "#E0182F"
+const ROUTE = "#0B7FDB"
+const START = "#1A8444"
+const END = "#D81E2C"
 
 function duration(s: number): string {
   const min = Math.max(1, Math.round(s / 60))
@@ -65,7 +65,7 @@ export function SharedTrip({ token }: { token: string }) {
       <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <BrandLockup tagline={t("share.title")} />
-        <LanguageSelect compact className="w-[120px] shrink-0" />
+        <LanguageSelect compact className="shrink-0" />
       </header>
       {trip ? (
         <>

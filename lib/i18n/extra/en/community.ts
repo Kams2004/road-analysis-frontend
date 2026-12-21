@@ -127,7 +127,6 @@ const texts: Record<string, string> = {
   "cm.collision.sc.crossing": "Crossing",
   "cm.collision.sc.same_direction": "Same direction",
 
-  "cm.sig.validatedByVotes": "Community reports are validated by the units' votes cast near the report. AI detections are reviewed separately in Validations.",
   "cm.sig.thVotes": "Votes",
   "cm.sig.present": "Still there",
   "cm.sig.absent": "Not there",

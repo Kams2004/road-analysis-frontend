@@ -37,7 +37,6 @@ const texts: Record<string, string> = {
   "dash.period.12m": "Últimos 12 meses",
 
   "dash.title": "Panel",
-  "dash.subtitle": "Resumen de la seguridad vial, los peligros y la actividad de la plataforma",
   "dash.loadFailed": "No se pudo cargar el panel",
   "dash.empty": "No hay datos para este periodo",
   "dash.viewAll": "Ver todo",
@@ -45,7 +44,6 @@ const texts: Record<string, string> = {
   "dash.kpi.validated": "Peligros validados",
   "dash.kpi.vehicles": "Unidades activas",
   "dash.kpi.jobs": "Trabajos en curso",
-  "dash.kpi.trendNote": "Peligros detectados y validados: {period}, variación respecto al periodo anterior. Unidades y trabajos: en este momento.",
   "dash.trends.title": "Evolución de los peligros",
   "dash.trends.detected": "Detectados",
   "dash.trends.validated": "Validados",
@@ -59,7 +57,6 @@ const texts: Record<string, string> = {
   "dash.risk.high": "Alto",
   "dash.risk.medium": "Medio",
   "dash.risk.low": "Bajo",
-  "dash.risk.note": "Peligros activos, clasificados según cuántos recorridos los confirmaron y la confianza del modelo.",
   "dash.jobs.title": "Trabajos recientes",
   "dash.jobs.empty": "Aún no hay trabajos",
   "dash.jobs.col.id": "ID",
@@ -76,7 +73,6 @@ const texts: Record<string, string> = {
   "dash.map.viewFull": "Ver el mapa completo",
   "dash.map.empty": "No hay peligros activos",
 
-  "dash.col.subtitle": "Unidades conectadas y alertas de conflicto activas",
   "dash.col.loadFailed": "Los datos en vivo no están disponibles en este momento.",
   "dash.col.vehicles": "Unidades en vivo",
   "dash.col.alerts": "Alertas activas",
@@ -130,7 +126,6 @@ const texts: Record<string, string> = {
   "dash.planned.reports": "El módulo de informes generará resúmenes periódicos y bajo demanda —peligros, validaciones, zonas de riesgo, alertas de colisión y tendencias de excepciones— exportables en PDF u hoja de cálculo y filtrables por periodo y zona.",
   "dash.col.tab.live": "En directo",
   "dash.col.tab.stats": "Estadísticas",
-  "dash.col.m.subtitle": "Alertas emitidas, efecto del contexto de riesgo, rapidez de detección y opiniones de las unidades.",
   "dash.col.m.period": "Periodo",
   "dash.col.m.p.1h": "1 h",
   "dash.col.m.p.6h": "6 h",
@@ -155,7 +150,6 @@ const texts: Record<string, string> = {
   "dash.col.m.falseAlerts": "Marcadas «falsa alerta»",
   "dash.col.m.useful": "Marcadas útiles",
   "dash.col.m.falseByLevel": "Falsas alertas por nivel",
-  "dash.col.m.note": "Tiempo de detección = último punto GPS de las dos unidades → alerta. Contadores horarios conservados 8 días; actualizado cada minuto.",
 }
 
 export default texts

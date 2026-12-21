@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { ChevronLeft, ChevronRight, Loader2, Mail, RotateCcw } from "lucide-react"
+import { InfoTip } from "@/components/info-tip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -168,9 +169,8 @@ export function EventAlertSettings({ connection, onSaved }: {
 
   return (
     <div className="space-y-2 rounded-lg border border-border bg-background p-3">
-      <p className="flex items-center gap-1.5 text-sm font-medium"><Mail className="h-4 w-4 text-muted-foreground" />{t(`${S}.alerts.title`)}</p>
-      <p className="text-xs text-muted-foreground">{t(`${S}.alerts.hint`)}</p>
-      <div className="grid gap-2 sm:grid-cols-[150px_150px_minmax(0,1fr)_auto] sm:items-end">
+      <p className="flex items-center gap-1.5 text-sm font-medium"><Mail className="h-4 w-4 text-muted-foreground" />{t(`${S}.alerts.title`)}<InfoTip className="-ml-0.5">{t(`${S}.alerts.hint`)}</InfoTip></p>
+      <div className="grid gap-2 sm:grid-cols-2">
         <div className="space-y-1">
           <Label className="text-xs" title={t(`${S}.alerts.processHourHint`)}>{t(`${S}.alerts.processHour`)}</Label>
           <Select value={processHour} onValueChange={setProcessHour}>
@@ -189,12 +189,12 @@ export function EventAlertSettings({ connection, onSaved }: {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1 sm:col-span-2">
           <Label className="text-xs" htmlFor="ev-alert-emails">{t(`${S}.alerts.emails`)}</Label>
           <Input id="ev-alert-emails" className="h-9" value={emails} onChange={(e) => setEmails(e.target.value)}
             placeholder="ops@camtrack.net, …" />
         </div>
-        <Button size="sm" className="h-9" onClick={save} disabled={saving}>
+        <Button size="sm" className="h-9 justify-self-start" onClick={save} disabled={saving}>
           {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}{t("common.save")}
         </Button>
       </div>

@@ -5,7 +5,6 @@
 const texts: Record<string, string> = {
   "td.nav": "Training data",
   "td.title": "Training data",
-  "td.subtitle": "Every decision on a detection (accept, correct incl. a moved box, reject, human or automatic) feeds the training dataset; reopening removes it.",
   "td.type": "Type",
   "td.type.pothole": "Potholes",
   "td.type.speed_bump": "Speed bumps",
@@ -39,7 +38,6 @@ const texts: Record<string, string> = {
   "td.syncDone": "{synced} frame(s) written, {failed} failed",
   "td.empty": "No decision recorded yet. Accept, correct or reject detections in Validations: each decision is added here.",
   "td.loadFailed": "Could not load the training data",
-  "td.hint": "Layout in the datasets bucket: <type>/detector/images|labels/<frame>.jpg|txt (YOLO, empty = background) and <type>/classifier/<class>/<detection>.jpg. Box review: use the Label Studio buttons above (offline alternative: the dataset kit, docs/TRAINING-DATA.md).",
   "td.ls.title": "Box review in Label Studio",
   "td.ls.connected": "Connected — log in with the Label Studio account of the server (infra/secrets/labelstudio.env).",
   "td.ls.notConfigured": "Label Studio is not set up on this server (infra/secrets/labelstudio.env, see docs/TRAINING-DATA.md).",

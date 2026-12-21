@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
-import { Info, Loader2, RefreshCw, SlidersHorizontal, Shapes, Crosshair } from "lucide-react"
+import { Loader2, RefreshCw, SlidersHorizontal, Shapes, Crosshair } from "lucide-react"
 import { Sidebar } from "@/components/sidebar"
 import { Topbar } from "@/components/topbar"
 import { RequirePermission } from "@/components/require-permission"
@@ -122,7 +122,7 @@ function ClusteringScreen() {
 
   return (
     <>
-      <PageHeader title={t("cl.title")} description={t("cl.subtitle")}
+      <PageHeader title={t("cl.title")}
         actions={!readOnly && (
           <Button size="sm" variant="outline" onClick={() => setRebuildOpen(true)} disabled={rebuilding}>
             {rebuilding ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1 h-3.5 w-3.5" />}
@@ -136,10 +136,6 @@ function ClusteringScreen() {
         <div className="order-2 min-w-0 rounded-xl border bg-card shadow-sm lg:order-1 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto">
           <div className="space-y-3 p-4">
             {readOnly && <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">{t("cl.readOnly")}</p>}
-            <div className="flex gap-2 rounded-md border border-blue-500/20 bg-blue-500/5 px-2.5 py-2 text-xs text-muted-foreground">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
-              <span>{t("cl.historyNote")}</span>
-            </div>
             <Tabs value={tab} onValueChange={onTab}>
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="profiles" className="gap-1 text-xs"><SlidersHorizontal className="h-3.5 w-3.5" />{t("cl.tab.profiles")}</TabsTrigger>
@@ -151,7 +147,6 @@ function ClusteringScreen() {
                   : <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin text-muted-foreground" />}
               </TabsContent>
               <TabsContent value="zones" className="mt-3">
-                <p className="mb-2 text-xs text-muted-foreground">{t("cl.zonesDesc")}</p>
                 {config && (
                   <ZonesPanel zones={zones} config={config} readOnly={readOnly} selectedId={selectedId}
                     hoveredId={hoveredId} onSelect={setSelectedId} onHover={setHoveredId} ctl={ctl}

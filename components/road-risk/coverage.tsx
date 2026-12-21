@@ -8,6 +8,7 @@
 import { useState } from "react"
 import { CheckCircle2, Clock, Hammer, Loader2, Map as MapIcon, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
+import { InfoTip } from "@/components/info-tip"
 import { Button } from "@/components/ui/button"
 import { errorText } from "@/lib/auth-api"
 import { useI18n } from "@/lib/i18n"
@@ -43,8 +44,7 @@ export function Coverage({ catalogue, canRefresh, onOsm }: {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <section className="rounded-xl border border-border bg-card shadow-sm">
         <div className="border-b border-border px-4 py-3">
-          <h2 className="text-sm font-semibold">{t("arr.cov.title")}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">{t("arr.cov.intro")}</p>
+          <h2 className="flex items-center gap-1 text-sm font-semibold">{t("arr.cov.title")}<InfoTip>{t("arr.cov.intro")}</InfoTip></h2>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {ORDER.map((s) => (
               <span key={s} className={cn("rounded px-2 py-0.5 text-xs font-medium", STATUS_STYLE[s])}>

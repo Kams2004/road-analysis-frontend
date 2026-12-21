@@ -153,7 +153,7 @@ function LoginFlow() {
             )}
           </div>
           {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" size="lg" className="w-full" disabled={busy || !captchaToken}>
+          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || !captchaToken}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {busy ? t("auth.signingIn") : t("auth.continue")}
           </Button>
@@ -169,7 +169,7 @@ function LoginFlow() {
         <form onSubmit={(e) => { e.preventDefault(); verifyCode() }} className="space-y-5">
           <OtpBoxes value={code} onChange={setCode} autoFocus onComplete={(v) => verifyCode(v)} />
           {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" size="lg" className="w-full" disabled={busy || code.length !== 6}>
+          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || code.length !== 6}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t("auth.mfa.verify")}
           </Button>
@@ -225,7 +225,7 @@ function LoginFlow() {
           </Link>
         </div>
         {error && <ErrorText>{error}</ErrorText>}
-        <Button type="submit" size="lg" className="w-full" disabled={busy || !config}>
+        <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || !config}>
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {busy ? t("auth.signingIn") : t("auth.signIn")}
         </Button>

@@ -4,61 +4,64 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Light mode — Ym@ne IDA charter (mobile/design-ref/ymane-ida-design-system.md):
-     blue for actions, indigo for navigation, red for danger / "report", ink text,
-     white surfaces framed by a 1 px line. */
+  /* Light mode — Waka Fine charter (mobile/design-ref/waka-fine-charte.md), taken from the logo:
+     green for actions, navy for navigation, yellow (always with navy on it) for the entry in front and the
+     one main action of a sign-in page, red for danger only, navy ink, white surfaces framed by a 1 px line. */
   --background: #F6F7FA;
-  --foreground: #17153F;
+  --foreground: #0A1540;
   --card: #FFFFFF;
-  --card-foreground: #17153F;
+  --card-foreground: #0A1540;
   --popover: #FFFFFF;
-  --popover-foreground: #17153F;
-  --primary: #2663E6;
+  --popover-foreground: #0A1540;
+  --primary: #0A7A35;
   --primary-foreground: #FFFFFF;
   --secondary: #F3F5F9;
-  --secondary-foreground: #434568;
+  --secondary-foreground: #3A4366;
   --muted: #F3F5F9;
-  --muted-foreground: #62668A;
-  /* Hover / "today" highlight: the brand's second colour (indigo), white text on it. */
-  --accent: #2A2373;
+  --muted-foreground: #59617F;
+  /* Hover / "today" highlight: the brand's navy, white text on it. */
+  --accent: #122A72;
   --accent-foreground: #FFFFFF;
-  --destructive: #E0182F;
+  --destructive: #D81E2C;
   --destructive-foreground: #FFFFFF;
-  --border: #E3E7F0;
+  --border: #E1E6EF;
   --input: #D5D9E4;
-  --ring: #2663E6;
-  --chart-1: #2663E6;
+  --ring: #0A7A35;
+  --chart-1: #0A7A35;
   --chart-2: #8CBCEB;
   --chart-3: #E5671A;
-  --chart-4: #E0182F;
-  --chart-5: #2A2373;
+  --chart-4: #D81E2C;
+  --chart-5: #122A72;
   --radius: 0.625rem;
 
-  /* Brand rail — the charter's indigo with a blue active item, same in light and
+  /* The logo's yellow: a fill with navy on it, never text on white. */
+  --brand: #FFC400;
+  --brand-foreground: #021041;
+
+  /* Brand rail — the logo's navy with a yellow active item, same in light and
      dark mode (declared once here, not repeated under .dark) so the rail always
-     reads as Ym@ne IDA regardless of the content theme. */
-  --sidebar: #2A2373;
-  --sidebar-foreground: #F4F5FB;
-  --sidebar-primary: #2663E6;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #3A3390;
+     reads as Waka Fine regardless of the content theme. */
+  --sidebar: #021041;
+  --sidebar-foreground: #F4F6FC;
+  --sidebar-primary: #FFC400;
+  --sidebar-primary-foreground: #021041;
+  --sidebar-accent: #12235C;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #3F3896;
-  --sidebar-ring: #8CBCEB;
-  /* The brand red on the indigo rail — used only for genuine "needs attention"
+  --sidebar-border: #1B2D69;
+  --sidebar-ring: #FFC400;
+  /* Red on the navy rail — used only for genuine "needs attention"
      counts (e.g. pending validations), never as pure decoration. */
-  --sidebar-danger: #E0182F;
-  /* The two strokes of the wave line (components/wave-line.tsx). On the rail the
-     upper one is the logo's sky blue: indigo would not show on indigo. */
-  --wave-1: #2A2373;
-  --wave-2: #E0182F;
+  --sidebar-danger: #D81E2C;
+  /* The two strokes of the wave line (components/wave-line.tsx): the waves under the logo's car. */
+  --wave-1: #12CF4E;
+  --wave-2: #FFC400;
 
   /* Custom colors for risk levels */
   --warning: #E0A000;
-  --warning-foreground: #17153F;
-  --success: #1E8A4C;
+  --warning-foreground: #0A1540;
+  --success: #1A8444;
   --success-foreground: #FFFFFF;
-  --info: #2663E6;
+  --info: #0B7FDB;
   --info-foreground: #FFFFFF;
   /* Risk scale — the console's one strong colour system (ARR levels 1–4, hazard / exception risk).
      fill: markers, bars, level chips (with -fg text, all ≥ 4.5:1); text: risk words on white / soft
@@ -75,43 +78,41 @@
 }
 
 .dark {
-  /* Dark mode — the same charter on ink-indigo surfaces (the charter itself only
-     draws light screens): lighter blue for actions so it stays readable. */
-  --background: #0F0E26;
-  --foreground: #ECEEF8;
-  --card: #181735;
-  --card-foreground: #ECEEF8;
-  --popover: #181735;
-  --popover-foreground: #ECEEF8;
-  --primary: #6C98F3;
-  --primary-foreground: #0B0A24;
-  --secondary: #23224A;
-  --secondary-foreground: #DADDF0;
-  --muted: #201F45;
-  --muted-foreground: #A0A4C6;
-  --accent: #3F3AA3;
+  /* Dark mode — the same charter on navy surfaces (the charter itself only
+     draws light screens): lighter green for actions so it stays readable. */
+  --background: #050B22;
+  --foreground: #ECEFF8;
+  --card: #0D1738;
+  --card-foreground: #ECEFF8;
+  --popover: #0D1738;
+  --popover-foreground: #ECEFF8;
+  --primary: #3CC46E;
+  --primary-foreground: #04130A;
+  --secondary: #172449;
+  --secondary-foreground: #D8DEF0;
+  --muted: #142042;
+  --muted-foreground: #9AA5C8;
+  --accent: #22397F;
   --accent-foreground: #FFFFFF;
   --destructive: #EF4257;
   --destructive-foreground: #FFFFFF;
-  --border: #2D2C58;
-  --input: #34336A;
-  --ring: #6C98F3;
-  --chart-1: #6C98F3;
+  --border: #22305C;
+  --input: #2B3A6B;
+  --ring: #3CC46E;
+  --chart-1: #3CC46E;
   --chart-2: #8CBCEB;
   --chart-3: #F08A45;
   --chart-4: #EF4257;
-  --chart-5: #8D86E0;
-  --wave-1: #8CBCEB;
-  --wave-2: #EF4257;
-  /* --sidebar* intentionally NOT redefined here — the brand navy rail from
-     :root stays constant in dark mode too; only the content area retheme. */
+  --chart-5: #8FA3E8;
+  /* --sidebar*, --brand* and --wave* are NOT redefined here: the navy rail, the yellow and the waves
+     stay the same in dark mode; only the content area changes. */
 
   --warning: #EBB32E;
-  --warning-foreground: #0B0A24;
+  --warning-foreground: #0B1020;
   --success: #3DB272;
-  --success-foreground: #0B0A24;
-  --info: #6C98F3;
-  --info-foreground: #0B0A24;
+  --success-foreground: #04130A;
+  --info: #5AB0F2;
+  --info-foreground: #0B1020;
   --risk-1: oklch(0.62 0.13 155);       --risk-1-fg: oklch(0.15 0.02 155);
   --risk-1-text: oklch(0.78 0.12 155);  --risk-1-soft: oklch(0.28 0.05 155);
   --risk-2: oklch(0.78 0.15 75);        --risk-2-fg: oklch(0.18 0.04 60);
@@ -163,6 +164,8 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-danger: var(--sidebar-danger);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-wave-1: var(--wave-1);
   --color-wave-2: var(--wave-2);
   --color-risk-1: var(--risk-1); --color-risk-1-fg: var(--risk-1-fg); --color-risk-1-text: var(--risk-1-text); --color-risk-1-soft: var(--risk-1-soft);
@@ -219,7 +222,7 @@
    are darkened; what the console draws over them (markers, routes, zones, labels) is not a tile and
    keeps its colours. The map controls follow the theme. */
 .dark .leaflet-container {
-  background: #181735;
+  background: #0D1738;
 }
 .dark .leaflet-tile[src*="tile.openstreetmap.org"] {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.7);
@@ -234,7 +237,7 @@
   color: var(--muted-foreground);
 }
 .dark .leaflet-control-attribution {
-  background: rgb(24 23 53 / 0.8);
+  background: rgb(13 23 56 / 0.8);
   color: var(--muted-foreground);
 }
 .dark .leaflet-control-attribution a {

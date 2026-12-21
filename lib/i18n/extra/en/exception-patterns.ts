@@ -38,7 +38,6 @@ const texts: Record<string, string> = {
   "xp.col.source": "Source",
   "xp.col.events": "Exceptions",
   "xp.kpi.events": "Exceptions",
-  "xp.kpi.vsPrevious": "Change compared with the previous period of the same length ({n} exceptions).",
   "xp.kpi.high": "High severity · {pct}% of exceptions",
   "xp.kpi.highShort": "High severity",
   "xp.kpi.speed": "Average recorded speed · max {max} km/h",

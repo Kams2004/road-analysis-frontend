@@ -28,7 +28,7 @@ export default function TrainingDataPage() {
       <main className="lg:pl-64">
         <Topbar />
         <div className="px-4 py-6 sm:px-6 lg:px-8">
-          <PageHeader title={t("td.title")} description={t("td.subtitle")} />
+          <PageHeader title={t("td.title")} />
           <RequirePermission module="datasets">
             <TrainingData />
           </RequirePermission>
@@ -293,7 +293,6 @@ function TrainingData() {
           </Table>
         </div>
       </DataCard>
-      <p className="text-xs text-muted-foreground">{t("td.hint")}</p>
     </div>
   )
 }

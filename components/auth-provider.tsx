@@ -19,7 +19,7 @@ import { invalidateMapTiles } from "@/hooks/use-map-tiles"
 // Runs before the browser paints (a plain effect on the server, where there is nothing to paint).
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect
 
-const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password", "/parcours"]
+const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password", "/parcours", "/legal"]
 const CACHE_KEY = "viasafe.me"
 
 function readCachedUser(): Me | null {

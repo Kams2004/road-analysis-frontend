@@ -11,6 +11,7 @@
  */
 import { useState } from "react"
 import { Check, ChevronDown, ChevronUp, MapPin, Pencil, Plus, Trash2, X } from "lucide-react"
+import { InfoTip } from "@/components/info-tip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -168,8 +169,8 @@ export function Segments({
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <span className="h-2.5 w-5 rounded-sm" style={{ background: SEGMENT_COLOUR, opacity: 0.6 }} />
             {t("arr.seg.title")} ({segments.length})
+            <InfoTip className="-ml-1">{t("arr.seg.intro")}</InfoTip>
           </h3>
-          <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">{t("arr.seg.intro")}</p>
         </div>
         {canEdit && !draft && (
           <Button size="sm" variant="outline" className="gap-1" onClick={onStartDraft} disabled={saving}>
