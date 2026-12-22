@@ -176,6 +176,10 @@ export interface UserRow {
   roles: RoleRef[]
   /** Legal texts validated in the mobile app (list and detail). */
   legal?: import("@/lib/legal-api").LegalSummary | null
+  /** Free trial of the mobile app (list and detail). */
+  trial?: import("@/lib/trial-api").AccountTrial | null
+  /** Paid access to the mobile app, when the account ever paid (list and detail). */
+  subscription?: import("@/lib/billing-api").AccountSubscription | null
 }
 
 export interface UserInput {
@@ -312,6 +316,8 @@ export interface PlatformSettings {
                    configured: boolean }
   community: CommunitySettings
   mobile: MobileSettings
+  trial: import("@/lib/trial-api").TrialSettings
+  billing: import("@/lib/billing-api").BillingSettings
   collision: CollisionSettings
   /** Predefined road sections (tronçons) for the console's route searches. */
   routes: { sections: RouteSection[] }

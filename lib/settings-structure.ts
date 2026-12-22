@@ -80,7 +80,7 @@ export const SETTINGS_MODULES: SettingsModule[] = [
       { id: "community", href: "/settings/community", labelKey: "set.page.community", descKey: "set.page.community.desc", icon: Users, tone: "green",
         anchors: ["community", "community-reports"] },
       { id: "mobile", href: "/settings/community/mobile", labelKey: "set.page.mobile", descKey: "set.page.mobile.desc", icon: Smartphone, tone: "blue",
-        anchors: ["mobile"] },
+        anchors: ["mobile", "trial", "billing"] },
       { id: "collisions", href: "/settings/collisions", labelKey: "set.page.collisions", descKey: "set.page.collisions.desc", icon: Siren, tone: "red",
         anchors: ["collision"] },
       { id: "routes", href: "/settings/routes", labelKey: "set.page.routes", descKey: "set.page.routes.desc", icon: Route, tone: "teal",

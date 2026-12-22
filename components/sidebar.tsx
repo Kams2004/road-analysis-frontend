@@ -31,6 +31,7 @@ import {
   Shapes,
   Database,
   Gauge,
+  Wallet,
   X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -94,6 +95,8 @@ export const adminNavigation: NavItem[] = [
   { key: "users", labelKey: "dash.nav.users", href: "/admin/users", icon: Users, module: "users", group: "overview" },
   // Who validated the terms, the privacy policy and the data consent in the mobile app.
   { key: "legal", labelKey: "lg.nav", href: "/admin/legal", icon: FileCheck2, module: "users", group: "overview" },
+  // Paid access to the mobile app: figures and Mobile Money payments.
+  { key: "payments", labelKey: "bl.nav", href: "/admin/payments", icon: Wallet, module: "billing", group: "overview" },
   { key: "roles", labelKey: "dash.nav.roles", href: "/admin/roles", icon: KeyRound, module: "roles", group: "overview" },
   { key: "apiClients", labelKey: "dash.nav.apiClients", href: "/admin/api-clients", icon: Plug, module: "api_clients", group: "overview" },
   { key: "audit", labelKey: "dash.nav.audit", href: "/admin/audit", icon: ScrollText, module: "audit", group: "overview" },

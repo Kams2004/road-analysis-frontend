@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
-  Ban, CheckCircle2, Copy, KeyRound, Loader2, Lock, MoreHorizontal,
+  Ban, CheckCircle2, Copy, Hourglass, KeyRound, Loader2, Lock, MoreHorizontal,
   Briefcase, Pencil, Plus, ShieldCheck, ShieldOff, Smartphone, Trash2, Unlock, Users as UsersIcon,
 } from "lucide-react"
 import { Sidebar } from "@/components/sidebar"
@@ -15,6 +15,8 @@ import { PageHeader } from "@/components/page-header"
 import { StatCard } from "@/components/stat-card"
 import { StatusBadge } from "@/components/status-badge"
 import { LegalBadge } from "@/components/legal-status"
+import { TrialBadge, TrialDialog } from "@/components/trial-status"
+import { SubscriptionBadge } from "@/components/billing-status"
 import { DataCard, DataToolbar, TOOLBAR_SELECT } from "@/components/data-toolbar"
 import { TablePagination } from "@/components/table-pagination"
 import { Button } from "@/components/ui/button"
@@ -88,6 +90,7 @@ function UsersAdmin() {
   const [form, setForm] = useState<{ open: boolean; user: UserRow | null }>({ open: false, user: null })
   const [link, setLink] = useState<{ title: string; hint: string; url: string } | null>(null)
   const [pwdUser, setPwdUser] = useState<UserRow | null>(null)
+  const [trialUser, setTrialUser] = useState<UserRow | null>(null)
   const [confirm, setConfirm] = useState<{ kind: "delete" | "mfa"; user: UserRow } | null>(null)
   const [confirmBusy, setConfirmBusy] = useState(false)
 
@@ -227,6 +230,7 @@ function UsersAdmin() {
               <TableHead>{t("common.status")}</TableHead>
               <TableHead className="hidden md:table-cell">{t("users.mfa")}</TableHead>
               <TableHead className="hidden lg:table-cell">{t("lg.users.column")}</TableHead>
+              <TableHead className="hidden xl:table-cell">{t("bl.accessColumn")}</TableHead>
               <TableHead className="hidden lg:table-cell">{t("users.lastLogin")}</TableHead>
               <TableHead className="w-12 pr-4 text-right"><span className="sr-only">{t("common.actions")}</span></TableHead>
             </TableRow>
@@ -234,13 +238,13 @@ function UsersAdmin() {
           <TableBody>
             {loading && items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="h-28 text-center text-muted-foreground">
+                <TableCell colSpan={10} className="h-28 text-center text-muted-foreground">
                   <Loader2 className="mx-auto h-5 w-5 animate-spin" />
                 </TableCell>
               </TableRow>
             ) : items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="h-28 text-center">
+                <TableCell colSpan={10} className="h-28 text-center">
                   <UsersIcon className="mx-auto h-7 w-7 text-muted-foreground/40" />
                   <p className="mt-2 text-sm text-muted-foreground">{t("users.empty")}</p>
                 </TableCell>
@@ -322,6 +326,11 @@ function UsersAdmin() {
                         </>
                       ) : "—"}
                     </TableCell>
+                    <TableCell className="hidden whitespace-nowrap py-1.5 xl:table-cell">
+                      {/* the trial and the subscription are those of the mobile app: a console account is never blocked */}
+                      {u.account_type === "mobile" && u.subscription?.active ? <SubscriptionBadge sub={u.subscription} stacked />
+                        : u.trial && u.account_type === "mobile" && u.trial.state !== "off" ? <TrialBadge trial={u.trial} /> : "—"}
+                    </TableCell>
                     <TableCell className="hidden whitespace-nowrap py-1.5 text-xs text-muted-foreground lg:table-cell">
                       {fmtDate(u.last_login_at)}
                     </TableCell>
@@ -355,6 +364,11 @@ function UsersAdmin() {
                                 <DropdownMenuItem onSelect={() => setPwdUser(u)}>
                                   <KeyRound className="mr-2 h-4 w-4" />{t("users.resetPassword")}
                                 </DropdownMenuItem>
+                                {u.account_type === "mobile" && u.trial && u.trial.state !== "off" && (
+                                  <DropdownMenuItem onSelect={() => setTrialUser(u)}>
+                                    <Hourglass className="mr-2 h-4 w-4" />{t("trial.menu")}
+                                  </DropdownMenuItem>
+                                )}
                                 {locked && (
                                   <DropdownMenuItem onSelect={() => run(() => unlockUser(u.id), t("admin.users.unlocked"))}>
                                     <Unlock className="mr-2 h-4 w-4" />{t("users.unlock")}
@@ -417,6 +431,9 @@ function UsersAdmin() {
         onClose={() => setPwdUser(null)}
         onLink={(url) => setLink({ title: t("admin.users.resetTitle"), hint: t("admin.users.resetLinkHint"), url })}
       />
+
+      <TrialDialog user={trialUser} onClose={() => setTrialUser(null)}
+        onSaved={(trial) => setItems((list) => list.map((x) => (x.id === trialUser?.id ? { ...x, trial } : x)))} />
 
       <LinkDialog link={link} onClose={() => setLink(null)} />
 

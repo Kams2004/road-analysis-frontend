@@ -1,0 +1,27 @@
+/** Strings of the free trial of the mobile app (Settings, Users). Keys "trial.*". */
+const texts: Record<string, string> = {
+  "trial.column": "Essai",
+  "trial.state.off": "Sans essai",
+  "trial.state.unused": "Pas encore utilisé",
+  "trial.state.open": "En essai",
+  "trial.state.ended": "Essai terminé",
+  "trial.state.unlimited": "Sans limite",
+  "trial.staff": "Compte interne",
+  "trial.daysLeft": "{n} jour(s) restant(s)",
+  "trial.lastDay": "Dernier jour",
+  "trial.menu": "Période d’essai…",
+  "trial.dialogTitle": "Période d’essai",
+  "trial.endsOn": "Fin le {date}",
+  "trial.extraDays": "Jours ajoutés",
+  "trial.unlimited": "Sans limite pour ce compte",
+  "trial.saved": "Période d’essai enregistrée.",
+  "trial.settings.title": "Période d’essai de l’application",
+  "trial.settings.desc": "En attendant l’offre payante, chaque téléphone, puis chaque compte connecté, utilise l’application pendant cette durée ; ensuite, l’application affiche la page de fin d’essai. Les comptes internes ne sont jamais bloqués.",
+  "trial.settings.enabled": "Activer la période d’essai",
+  "trial.settings.firstStart": "À la première activation, chacun reçoit la durée complète à partir de ce jour.",
+  "trial.settings.since": "En place depuis le {date} ; personne ne commence avant cette date.",
+  "trial.settings.days": "Durée (jours)",
+  "trial.settings.contact_email": "Adresse de contact",
+  "trial.settings.contact_emailHint": "Affichée sur la page de fin d’essai (facultatif).",
+}
+export default texts

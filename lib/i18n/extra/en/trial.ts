@@ -1,0 +1,27 @@
+/** Strings of the free trial of the mobile app (Settings, Users). Keys "trial.*". */
+const texts: Record<string, string> = {
+  "trial.column": "Trial",
+  "trial.state.off": "No trial",
+  "trial.state.unused": "Not used yet",
+  "trial.state.open": "In trial",
+  "trial.state.ended": "Trial over",
+  "trial.state.unlimited": "No limit",
+  "trial.staff": "Staff account",
+  "trial.daysLeft": "{n} day(s) left",
+  "trial.lastDay": "Last day",
+  "trial.menu": "Trial period…",
+  "trial.dialogTitle": "Trial period",
+  "trial.endsOn": "Ends on {date}",
+  "trial.extraDays": "Extra days",
+  "trial.unlimited": "No limit for this account",
+  "trial.saved": "Trial period saved.",
+  "trial.settings.title": "App trial period",
+  "trial.settings.desc": "Until the paid offer is ready, each phone, then each signed-in account, uses the app for this long; after that, the app shows its end-of-trial page. Staff accounts are never blocked.",
+  "trial.settings.enabled": "Turn on the trial period",
+  "trial.settings.firstStart": "When first turned on, everyone gets the full length counted from that day.",
+  "trial.settings.since": "In place since {date}; nobody starts before that date.",
+  "trial.settings.days": "Length (days)",
+  "trial.settings.contact_email": "Contact address",
+  "trial.settings.contact_emailHint": "Shown on the end-of-trial page (optional).",
+}
+export default texts

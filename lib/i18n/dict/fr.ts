@@ -27,7 +27,9 @@ import roadRisk from "../extra/fr/road-risk"
 import riskHistory from "../extra/fr/risk-history"
 import speedLimits from "../extra/fr/speed-limits"
 import legal from "../extra/fr/legal"
+import trial from "../extra/fr/trial"
+import billing from "../extra/fr/billing"
 
 // A new area: add its file here in the three languages. Later ones win over earlier ones.
-const dict: Record<string, string> = Object.assign({}, core, admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk, riskHistory, speedLimits, legal)
+const dict: Record<string, string> = Object.assign({}, core, admin, account, pagesOps, pagesMap, module6, module7, dashboard, community, historical, routes, ai, trafficSigns, parkedVehicle, hazardLifecycle, settingsModules, hazardTrack, clustering, cloudSources, trainingData, rejectionReasons, clusters, exceptionPatterns, reports, roadRisk, riskHistory, speedLimits, legal, trial, billing)
 export default dict

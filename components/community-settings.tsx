@@ -10,7 +10,7 @@
  * changed fields (PUT /platform-settings/{section}).
  */
 import { useEffect, useState } from "react"
-import { Car, Layers, Loader2, Lock, RotateCcw, Smartphone, Users } from "lucide-react"
+import { Car, Hourglass, Layers, Loader2, Lock, RotateCcw, Smartphone, Users, Wallet } from "lucide-react"
 import { SectionCard, SectionHeading } from "@/components/section-card"
 import { Field, SaveBar, TextField, useSectionForm, type Form } from "@/components/platform-settings"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -23,7 +23,11 @@ import {
   errorText, getPlatformSettings,
   type CollisionContextSettings, type CollisionLevel, type CollisionLevelName, type CollisionSettings, type CommunitySettings, type MobileSettings,
 } from "@/lib/auth-api"
-import { useT } from "@/lib/i18n"
+import { useI18n, useT } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
+import type { TrialSettings } from "@/lib/trial-api"
+import { MethodLogo, MethodStateBadge } from "@/components/billing-status"
+import { getBillingSummary, METHOD_KEYS, PLAN_KEYS, type BillingSettings, type MethodState, type PlanSettings } from "@/lib/billing-api"
 
 const REPORT_TYPES = [
   "police", "embouteillage", "accident", "voie_bloquee", "vehicule_panne", "animaux", "mauvais_temps",
@@ -138,6 +142,103 @@ function MobileCard({ data, onSaved, readOnly }: {
           <NumField key={n} form={form} scope={S} name={n} readOnly={readOnly} />
         ))}
         <NumField form={form} scope={S} name="eta_factor" step="0.05" readOnly={readOnly} />
+      </div>
+      <SaveBar form={form} readOnly={readOnly} t={t} />
+    </SectionCard>
+  )
+}
+
+// ── Free trial of the mobile app ────────────────────────────────────────────
+
+function TrialCard({ data, onSaved, readOnly }: {
+  data: TrialSettings; onSaved: (v: TrialSettings) => void; readOnly: boolean
+}) {
+  const { t, locale } = useI18n()
+  const S = "trial.settings"
+  const form = useSectionForm("trial", data, [], onSaved) as unknown as Form
+  const since = data.started_at
+    ? new Date(`${data.started_at}Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : null
+  return (
+    <SectionCard id="trial" icon={Hourglass} tone="orange" title={t(`${S}.title`)} description={t(`${S}.desc`)}>
+      <SwitchRow form={form} name="enabled" label={t(`${S}.enabled`)}
+                 hint={since ? t(`${S}.since`, { date: since }) : t(`${S}.firstStart`)} readOnly={readOnly} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <NumField form={form} scope={S} name="days" readOnly={readOnly} />
+        <TextField form={form} name="contact_email" label={t(`${S}.contact_email`)} type="email" readOnly={readOnly}
+                   hint={t(`${S}.contact_emailHint`)} />
+      </div>
+      <SaveBar form={form} readOnly={readOnly} t={t} />
+    </SectionCard>
+  )
+}
+
+// ── Paid access to the mobile app ───────────────────────────────────────────
+
+function BillingCard({ data, onSaved, readOnly }: {
+  data: BillingSettings; onSaved: (v: BillingSettings) => void; readOnly: boolean
+}) {
+  const t = useT()
+  const { can } = useAuth()
+  const S = "bl.settings"
+  const form = useSectionForm("billing", data, [], onSaved) as unknown as Form
+  const [methods, setMethods] = useState<MethodState[] | null>(null)
+  const canView = can("billing")
+  useEffect(() => {
+    if (canView) getBillingSummary().then((s) => setMethods(s.methods)).catch(() => setMethods([]))
+  }, [canView])
+  const plan = (k: string) => (form.values[k] ?? {}) as PlanSettings
+  const setPlan = (k: string, patch: Partial<PlanSettings>) => form.set(k, { ...plan(k), ...patch })
+  const num = (raw: string) => (raw === "" ? ("" as unknown as number) : Number(raw))
+  const COLS = "grid grid-cols-[3.25rem_minmax(0,1fr)_4.5rem_auto] items-center gap-2"
+  return (
+    <SectionCard id="billing" className="xl:col-span-2" icon={Wallet} tone="green" title={t(`${S}.title`)} description={t(`${S}.desc`)}>
+      <SwitchRow form={form} name="enabled" label={t(`${S}.enabled`)} readOnly={readOnly} />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-2">
+          <p className="text-xs font-medium">{t(`${S}.plans`)}</p>
+          <div className={cn(COLS, "px-3 text-[11px] text-muted-foreground")}>
+            <span />
+            <span className="truncate text-right">{t(`${S}.price`)}</span>
+            <span className="truncate text-right">{t(`${S}.days`)}</span>
+            <span className="sr-only">{t(`${S}.offered`)}</span>
+          </div>
+          {PLAN_KEYS.map((k) => {
+            const p = plan(k)
+            const badPrice = !(Number.isInteger(p.price) && p.price >= 0)
+            const badDays = !(Number.isInteger(p.days) && p.days >= 1)
+            return (
+              <div key={k} className={cn(COLS, "rounded-lg border border-border px-3 py-1.5", !p.enabled && "bg-muted/40")}>
+                <span className="truncate text-sm font-medium">{t(`bl.plan.${k}`)}</span>
+                <Input type="number" min={0} step={1} inputMode="numeric" value={p.price ?? ""} disabled={readOnly}
+                       aria-label={`${t(`bl.plan.${k}`)} · ${t(`${S}.price`)}`} aria-invalid={badPrice}
+                       className="h-8 text-right tabular-nums" onChange={(e) => setPlan(k, { price: num(e.target.value) })} />
+                <Input type="number" min={1} step={1} inputMode="numeric" value={p.days ?? ""} disabled={readOnly}
+                       aria-label={`${t(`bl.plan.${k}`)} · ${t(`${S}.days`)}`} aria-invalid={badDays}
+                       className="h-8 text-right tabular-nums" onChange={(e) => setPlan(k, { days: num(e.target.value) })} />
+                <Switch checked={!!p.enabled} onCheckedChange={(v) => setPlan(k, { enabled: v })} disabled={readOnly}
+                        aria-label={`${t(`bl.plan.${k}`)} · ${t(`${S}.offered`)}`} />
+              </div>
+            )
+          })}
+        </div>
+        <div className="space-y-2">
+          <p className="text-xs font-medium">{t(`${S}.methods`)}</p>
+          {METHOD_KEYS.map((m) => {
+            const name = `${m}_enabled`
+            const state = methods?.find((x) => x.key === m)
+            return (
+              <div key={m} className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
+                <MethodLogo method={m} className="h-8 w-8" />
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                  <Label htmlFor={`cs-${name}`} className="leading-snug">{t(`bl.method.${m}`)}</Label>
+                  {state ? <MethodStateBadge state={state} />
+                    : canView && methods === null ? <span className="h-5 w-20 animate-pulse rounded-full bg-muted" /> : null}
+                </div>
+                <Switch id={`cs-${name}`} checked={!!form.values[name]} onCheckedChange={(v) => form.set(name, v)} disabled={readOnly} />
+              </div>
+            )
+          })}
+        </div>
       </div>
       <SaveBar form={form} readOnly={readOnly} t={t} />
     </SectionCard>
@@ -361,7 +462,7 @@ function ContextCard({ data, onSaved, readOnly }: {
 
 // ── Public blocks ───────────────────────────────────────────────────────────
 
-type Data = { community: CommunitySettings; mobile: MobileSettings; collision: CollisionSettings }
+type Data = { community: CommunitySettings; mobile: MobileSettings; trial: TrialSettings; billing: BillingSettings; collision: CollisionSettings }
 
 function useCommunityData() {
   const t = useT()
@@ -369,7 +470,7 @@ function useCommunityData() {
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     getPlatformSettings()
-      .then((d) => setData({ community: d.community, mobile: d.mobile, collision: d.collision }))
+      .then((d) => setData({ community: d.community, mobile: d.mobile, trial: d.trial, billing: d.billing, collision: d.collision }))
       .catch((err) => setError(errorText(t, err, "account.platform")))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const update = <K extends keyof Data>(k: K) => (v: Data[K]) => setData((d) => (d ? { ...d, [k]: v } : d))
@@ -399,6 +500,8 @@ export function CommunitySettingsSection({ only, heading = true }: { only?: (key
         <div className="grid gap-5 xl:grid-cols-2">
           {show("community") && data.community && <CommunityCard data={data.community} onSaved={update("community")} readOnly={readOnly} />}
           {show("mobile") && data.mobile && <MobileCard data={data.mobile} onSaved={update("mobile")} readOnly={readOnly} />}
+          {show("trial") && data.trial && <TrialCard data={data.trial} onSaved={update("trial")} readOnly={readOnly} />}
+          {show("billing") && data.billing && <BillingCard data={data.billing} onSaved={update("billing")} readOnly={readOnly} />}
           {show("collision") && data.collision && <CollisionCard data={data.collision} onSaved={update("collision")} readOnly={readOnly} />}
           {show("collision") && data.collision?.context && <ContextCard data={data.collision} onSaved={update("collision")} readOnly={readOnly} />}
         </div>
