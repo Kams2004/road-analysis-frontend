@@ -3,17 +3,12 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Loader2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Lock, Mail } from "lucide-react"
 import { useAuth } from "@/components/auth-provider"
-import { AuthShell, BackToSignIn } from "@/components/auth-shell"
+import { AuthAlert, AuthButton, AuthField, AuthRow, AuthShell, AuthStack, authStyles } from "@/components/auth-shell"
 import { CaptchaWidget, type CaptchaHandle } from "@/components/captcha-widget"
 import { MfaEnrol } from "@/components/mfa-enrol"
 import { OtpBoxes } from "@/components/otp-boxes"
-import { PasswordInput } from "@/components/password-input"
 import { ApiError, errorText, getAuthConfig, login, mfaVerify, type AuthConfig, type LoginResult } from "@/lib/auth-api"
 import { useI18n } from "@/lib/i18n"
 
@@ -28,10 +23,6 @@ type Step =
   | { kind: "mfa"; token: string }
   | { kind: "mfa_setup"; token: string }
 
-function ErrorText({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{children}</p>
-}
-
 function LoginFlow() {
   const { t, lang } = useI18n()
   const params = useSearchParams()
@@ -45,6 +36,8 @@ function LoginFlow() {
   const [code, setCode] = useState("")
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // the server refused the e-mail / password pair: both fields are framed in red until one is typed in again
+  const [refused, setRefused] = useState(false)
   const [busy, setBusy] = useState(false)
   // signed in and on the way to the console: the button keeps turning until the page has changed
   const leaving = useRef(false)
@@ -86,6 +79,7 @@ function LoginFlow() {
   const signIn = async (token: string | null) => {
     setBusy(true)
     setError(null)
+    setRefused(false)
     try {
       await finish(await login(identifier.trim(), password, token, remember))
     } catch (err) {
@@ -96,7 +90,7 @@ function LoginFlow() {
         setError(message)
         captcha.current?.reset()
       } else {
-        if (code === "invalid_credentials") setPassword("")
+        if (code === "invalid_credentials") { setPassword(""); setRefused(true) }
         backToCredentials(message)
       }
     } finally {
@@ -139,9 +133,9 @@ function LoginFlow() {
 
   if (step.kind === "captcha") {
     return (
-      <AuthShell title={t("auth.captchaTitle")} subtitle={t("auth.captchaPrompt")}>
+      <AuthShell title={t("auth.captchaTitle")} subtitle={t("auth.captchaPrompt")} back={() => backToCredentials()}>
         <form onSubmit={submitCaptcha} className="space-y-5">
-          <div className="flex justify-center rounded-xl border border-border bg-muted/30 p-4">
+          <div className="flex justify-center rounded-[4px] border border-border bg-muted/30 p-4">
             {config && captchaEnabled && (
               <CaptchaWidget
                 ref={captcha}
@@ -152,83 +146,69 @@ function LoginFlow() {
               />
             )}
           </div>
-          {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || !captchaToken}>
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {busy ? t("auth.signingIn") : t("auth.continue")}
-          </Button>
+          {error && <AuthAlert>{error}</AuthAlert>}
+          <AuthButton busy={busy} disabled={!captchaToken}>{busy ? t("auth.signingIn") : t("auth.continue")}</AuthButton>
         </form>
-        <BackToSignIn onClick={() => backToCredentials()} />
       </AuthShell>
     )
   }
 
   if (step.kind === "mfa") {
     return (
-      <AuthShell title={t("auth.mfa.title")} subtitle={t("auth.mfa.prompt")}>
+      <AuthShell title={t("auth.mfa.title")} subtitle={t("auth.mfa.prompt")} back={() => backToCredentials()}>
         <form onSubmit={(e) => { e.preventDefault(); verifyCode() }} className="space-y-5">
           <OtpBoxes value={code} onChange={setCode} autoFocus onComplete={(v) => verifyCode(v)} />
-          {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || code.length !== 6}>
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {t("auth.mfa.verify")}
-          </Button>
+          {error && <AuthAlert>{error}</AuthAlert>}
+          <AuthButton busy={busy} disabled={code.length !== 6}>{t("auth.mfa.verify")}</AuthButton>
         </form>
-        <BackToSignIn onClick={() => backToCredentials()} />
       </AuthShell>
     )
   }
 
   if (step.kind === "mfa_setup") {
     return (
-      <AuthShell title={t("auth.mfa.setupTitle")} subtitle={t("auth.mfa.setupPrompt")}>
+      <AuthShell title={t("auth.mfa.setupTitle")} subtitle={t("auth.mfa.setupPrompt")} back={() => backToCredentials()}>
         <MfaEnrol challengeToken={step.token} remember={remember} submitLabel={t("auth.mfa.activate")} onDone={finish} />
-        <BackToSignIn onClick={() => backToCredentials()} />
       </AuthShell>
     )
   }
 
   return (
-    <AuthShell split title={t("auth.welcomeBack")} subtitle={t("auth.welcomeSub")}>
-      <form onSubmit={submitCredentials} className="space-y-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="identifier">{t("auth.identifier")}</Label>
-          <Input
-            id="identifier"
+    <AuthShell title={t("auth.welcomeBack")} subtitle={t("auth.welcomeSub")}>
+      <form onSubmit={submitCredentials}>
+        <AuthStack>
+          {error && <AuthAlert>{error}</AuthAlert>}
+          <AuthField
+            label={t("auth.identifier")}
+            icon={<Mail size={17} strokeWidth={1.8} aria-hidden />}
+            invalid={refused}
             autoFocus
             autoComplete="username"
-            placeholder="you@example.com"
-            className="h-11"
+            placeholder={t("auth.emailPlaceholder")}
             value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
+            onChange={(e) => { setIdentifier(e.target.value); setRefused(false) }}
             required
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="password">{t("auth.password")}</Label>
-          <PasswordInput
-            id="password"
+          <AuthField
+            label={t("auth.password")}
+            icon={<Lock size={17} strokeWidth={1.8} aria-hidden />}
+            invalid={refused}
+            type="password"
             autoComplete="current-password"
-            className="h-11"
+            placeholder="••••••••"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => { setPassword(e.target.value); setRefused(false) }}
             required
           />
-        </div>
-        <div className="flex items-center justify-between">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-            <Checkbox checked={remember} onCheckedChange={(v) => setRemember(v === true)} />
+        </AuthStack>
+        <AuthRow>
+          <label className={authStyles.check}>
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
             {t("auth.rememberMe")}
           </label>
-          <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
-            {t("auth.forgot")}
-          </Link>
-        </div>
-        {error && <ErrorText>{error}</ErrorText>}
-        <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || !config}>
-          {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {busy ? t("auth.signingIn") : t("auth.signIn")}
-        </Button>
+          <Link href="/forgot-password" className={authStyles.link}>{t("auth.forgot")}</Link>
+        </AuthRow>
+        <AuthButton busy={busy} disabled={!config}>{busy ? t("auth.signingIn") : t("auth.signIn")}</AuthButton>
       </form>
     </AuthShell>
   )

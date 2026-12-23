@@ -401,7 +401,7 @@ export default function MapPage() {
     <div className="min-h-screen bg-background">
       <Sidebar />
       {/* phones: the page scrolls (map, then its panel); from lg: one screen, map beside the panel */}
-      <main className="lg:pl-64 flex flex-col lg:h-screen">
+      <main className="rail-pad flex flex-col lg:h-screen">
         <Topbar />
         <RequirePermission module="map">
 

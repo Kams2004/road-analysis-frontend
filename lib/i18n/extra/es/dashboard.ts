@@ -21,6 +21,8 @@ const texts: Record<string, string> = {
   "dash.nav.reports": "Informes",
   "dash.nav.navigate": "Navegación",
   "dash.nav.administration": "Administración",
+  "dash.nav.collapse": "Plegar el menú",
+  "dash.nav.expand": "Desplegar el menú",
   "dash.nav.users": "Usuarios",
   "dash.nav.roles": "Roles y permisos",
   "dash.nav.apiClients": "Clientes API",

@@ -1,11 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Loader2, MailCheck } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { AuthShell, BackToSignIn } from "@/components/auth-shell"
+import { Mail } from "lucide-react"
+import { AuthAlert, AuthButton, AuthField, AuthShell, AuthStack } from "@/components/auth-shell"
 import { CaptchaWidget, type CaptchaHandle } from "@/components/captcha-widget"
 import { errorText, forgotPassword, getAuthConfig, type AuthConfig } from "@/lib/auth-api"
 import { useI18n } from "@/lib/i18n"
@@ -45,34 +42,32 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell title={t("auth.forgotTitle")} subtitle={sent ? undefined : t("auth.forgotSub")}>
+    <AuthShell title={t("auth.forgot")} subtitle={sent ? undefined : t("auth.forgotSub")} back>
       {sent ? (
-        <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/40 p-4 text-sm">
-            <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-            <p>{t("auth.linkSent")}</p>
-          </div>
-          <BackToSignIn />
-        </div>
+        <AuthAlert tone="ok">{t("auth.linkSent")}</AuthAlert>
       ) : (
-        <form onSubmit={submit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">{t("common.email")}</Label>
-            <Input id="email" type="email" placeholder="you@example.com" className="h-11" autoComplete="email" autoFocus value={email}
-                   onChange={(e) => setEmail(e.target.value)} required />
-          </div>
-          {config && config.captcha.provider !== "disabled" && (
-            <CaptchaWidget ref={captcha} provider={config.captcha.provider} siteKey={config.captcha.site_key}
-                           onToken={onCaptcha} lang={lang} />
-          )}
-          {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={busy || !config}>
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {t("auth.sendLink")}
-          </Button>
+        <form onSubmit={submit}>
+          <AuthStack>
+            {error && <AuthAlert>{error}</AuthAlert>}
+            <AuthField
+              label={t("common.email")}
+              icon={<Mail size={17} strokeWidth={1.8} aria-hidden />}
+              type="email"
+              placeholder={t("auth.emailPlaceholder")}
+              autoComplete="email"
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            {config && config.captcha.provider !== "disabled" && (
+              <CaptchaWidget ref={captcha} provider={config.captcha.provider} siteKey={config.captcha.site_key}
+                             onToken={onCaptcha} lang={lang} />
+            )}
+          </AuthStack>
+          <AuthButton busy={busy} disabled={!config} style={{ marginTop: 22 }}>{t("auth.sendLink")}</AuthButton>
         </form>
       )}
-      {!sent && <BackToSignIn />}
     </AuthShell>
   )
 }

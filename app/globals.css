@@ -2,6 +2,8 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+/* The side menu folded to its icons (components/sidebar.tsx sets data-rail on <html>). */
+@custom-variant rail-collapsed (&:is([data-rail="collapsed"] *));
 
 :root {
   /* Light mode — Waka Fine charter (mobile/design-ref/waka-fine-charte.md), taken from the logo:
@@ -49,6 +51,9 @@
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: #1B2D69;
   --sidebar-ring: #FFC400;
+  /* Room the side menu takes on a wide screen: a 20 px gutter (the entry in front sits in a notch cut
+     in the rail's left edge) and the rail itself, 272 px open or 76 px folded. */
+  --rail: 18.25rem;
   /* Red on the navy rail — used only for genuine "needs attention"
      counts (e.g. pending validations), never as pure decoration. */
   --sidebar-danger: #D81E2C;
@@ -125,7 +130,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Inter', 'Inter Fallback';
+  --font-sans: 'Montserrat', 'Montserrat Fallback';
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -247,5 +252,16 @@
 /* Placeholders drawn while the profile loads stay invisible for half a second: on a normal load the real
    menu and page replace them before they would show, so nothing flashes; they appear only when loading
    is slow (first sign-in on a slow link). */
+html[data-rail="collapsed"] { --rail: 6rem; }
+/* Pages leave the side menu's room on their left (every <main>). */
+@media (min-width: 1024px) {
+  .rail-pad { padding-left: var(--rail); transition: padding-left 0.2s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-pad { transition: none; }
+}
+/* The notch of the entry in front arrives with its yellow disc. */
+@keyframes rail-notch { from { opacity: 0; transform: translateY(-50%) scale(0.6); } }
+
 @keyframes rr-late { from { opacity: 0; } to { opacity: 1; } }
 .late-placeholder { animation: rr-late 0.2s ease-out 0.5s both; }

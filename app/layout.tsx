@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Geist_Mono } from 'next/font/google'
+import { Montserrat, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
 import { I18nProvider } from '@/lib/i18n'
 import { AuthProvider } from '@/components/auth-provider'
@@ -7,8 +7,8 @@ import { Toaster } from '@/components/ui/sonner'
 import { ImageLightboxProvider } from '@/components/image-lightbox'
 import './globals.css'
 
-// Inter is the charter's typeface (globals.css: --font-sans).
-const _inter = Inter({ subsets: ["latin"] });
+// Montserrat is the charter's typeface, in the console as in the mobile app (globals.css: --font-sans).
+const _montserrat = Montserrat({ subsets: ["latin"], style: ["normal", "italic"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -38,6 +38,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased bg-background">
+        {/* The menu's folded state is applied before the first paint (components/sidebar.tsx). */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('wf.rail')==='1')document.documentElement.dataset.rail='collapsed'}catch(e){}" }} />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

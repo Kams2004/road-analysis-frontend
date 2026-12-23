@@ -40,7 +40,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="lg:pl-64">
+      <main className="rail-pad">
         <Topbar />
         <RequirePermission module="dashboard">
           <Dashboard />

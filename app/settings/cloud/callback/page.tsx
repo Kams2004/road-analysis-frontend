@@ -116,7 +116,7 @@ export default function CloudCallbackPage() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="lg:pl-64">
+      <main className="rail-pad">
         <Topbar />
         <div className="px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-8 flex items-center gap-3">

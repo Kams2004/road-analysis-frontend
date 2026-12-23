@@ -216,7 +216,7 @@ export default function CloudSourcesPage() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="lg:pl-64">
+      <main className="rail-pad">
         <Topbar />
         <RequirePermission module="jobs" action="view">
           <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" /></div>}>

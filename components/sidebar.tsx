@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -26,6 +26,7 @@ import {
   BrainCircuit,
   ShieldCheck,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Menu,
   Shapes,
@@ -36,7 +37,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { BrandLockup } from "@/components/brand"
+import { BRAND_NAME } from "@/components/brand"
 import { WaveLine } from "@/components/wave-line"
 import { useAuth } from "@/components/auth-provider"
 import { useLiveStats } from "@/hooks/use-live-stats"
@@ -111,6 +112,16 @@ export const canSee = (item: NavItem, can: (module: string) => boolean) =>
 const isActiveHref = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
 
+/** The notch cut in the rail's left edge for the entry in front: a bell 34 px deep, 92 px tall. */
+const NOTCH = "M0 0C0 18 33 22 33 46C33 70 0 74 0 92Z"
+const RAIL_KEY = "wf.rail"
+
+/**
+ * The side menu: a navy rail set 20 px off the left edge. The entry in front is written in yellow and its
+ * icon sits in a yellow disc inside a notch cut in the rail's left edge. A round button on the rail's right
+ * edge folds it to its icons on a wide screen (kept from one visit to the next; the first paint already
+ * follows it, see app/layout.tsx and the `rail-collapsed` variant).
+ */
 export function Sidebar() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -126,6 +137,42 @@ export function Sidebar() {
     if (adminActive) setAdminOpen(true)
   }, [adminActive])
 
+  const [collapsed, setCollapsed] = useState(false)
+  useLayoutEffect(() => { setCollapsed(document.documentElement.dataset.rail === "collapsed") }, [])
+  const toggleRail = () => {
+    const next = !collapsed
+    setCollapsed(next)
+    if (next) document.documentElement.dataset.rail = "collapsed"
+    else delete document.documentElement.dataset.rail
+    try { localStorage.setItem(RAIL_KEY, next ? "1" : "0") } catch { /* private mode: not remembered */ }
+  }
+
+  // Where the entry in front stands in the rail: the notch and its disc are drawn outside the list (a
+  // scrolling box would cut the disc) and follow the entry when the list scrolls or changes.
+  const railRef = useRef<HTMLElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const activeRef = useRef<HTMLAnchorElement>(null)
+  const [notchY, setNotchY] = useState<number | null>(null)
+  const active = [...visibleNav, ...visibleAdmin].find((item) => isActiveHref(pathname, item.href))
+  const place = useCallback(() => {
+    const rail = railRef.current, nav = navRef.current, el = activeRef.current
+    if (!rail || !nav || !el) { setNotchY(null); return }
+    const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect()
+    const mid = r.top + r.height / 2
+    // hidden as soon as the entry leaves the list's window
+    setNotchY(mid < n.top + 8 || mid > n.bottom - 8 ? null : Math.round(mid - rail.getBoundingClientRect().top))
+  }, [])
+  useLayoutEffect(() => {
+    place()
+    const nav = navRef.current
+    if (!nav) return
+    const ro = new ResizeObserver(place)
+    ro.observe(nav)
+    nav.addEventListener("scroll", place, { passive: true })
+    window.addEventListener("resize", place)
+    return () => { ro.disconnect(); nav.removeEventListener("scroll", place); window.removeEventListener("resize", place) }
+  }, [place, pathname, adminOpen, collapsed, mobileOpen, visibleNav.length, visibleAdmin.length])
+
   function renderItem(item: NavItem) {
     const isActive = isActiveHref(pathname, item.href)
     const badgeValue = item.badgeKey ? stats?.[item.badgeKey] : undefined
@@ -135,28 +182,29 @@ export function Sidebar() {
     return (
       <Link
         key={item.href}
+        ref={isActive ? activeRef : undefined}
         href={item.href}
         title={t(item.labelKey)}
+        aria-current={isActive ? "page" : undefined}
         onClick={() => setMobileOpen(false)}
         className={cn(
-          "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
-          item.sub ? "ml-5 px-3 py-1.5 text-[13px]" : "px-3 py-2",
+          "group/item relative flex h-[39px] items-center gap-[9px] pl-[41px] pr-3 text-[13px] outline-none lg:rail-collapsed:pl-[29px] lg:rail-collapsed:pr-0",
+          "before:absolute before:inset-y-[3px] before:left-[30px] before:right-2 before:rounded-md before:transition-colors lg:rail-collapsed:before:left-[18px] lg:rail-collapsed:before:right-[18px]",
+          "focus-visible:before:outline-2 focus-visible:before:outline-sidebar-ring",
           isActive
-            ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
-            : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            ? "font-bold text-sidebar-primary"
+            : "font-semibold text-sidebar-foreground/90 hover:text-white hover:before:bg-white/[0.07]"
         )}
       >
-        <item.icon className={cn("shrink-0", item.sub ? "h-4 w-4" : "h-[18px] w-[18px]")} strokeWidth={1.75} />
-        <span className="flex-1 truncate">{t(item.labelKey)}</span>
+        {/* the icon of the entry in front is the one in the yellow disc */}
+        <item.icon className={cn("relative h-[18px] w-[18px] shrink-0", isActive && "invisible")} strokeWidth={1.75} />
+        <span className={cn("relative flex-1 truncate lg:rail-collapsed:hidden", item.sub && "pl-2.5")}>{t(item.labelKey)}</span>
         {!!badgeValue && (
           <span
             className={cn(
-              "min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold leading-none",
-              isDanger
-                ? "bg-sidebar-danger text-white"
-                : isActive
-                  ? "bg-sidebar text-white"
-                  : "bg-sidebar-primary text-sidebar-primary-foreground"
+              "relative min-w-[1.25rem] rounded-full px-1.5 py-[3px] text-center text-[10.5px] font-bold leading-none",
+              "lg:rail-collapsed:absolute lg:rail-collapsed:right-[14px] lg:rail-collapsed:top-[3px] lg:rail-collapsed:min-w-4 lg:rail-collapsed:px-1 lg:rail-collapsed:text-[9px]",
+              isDanger ? "bg-sidebar-danger text-white" : "bg-sidebar-primary text-sidebar-primary-foreground"
             )}
           >
             {badgeValue > 99 ? "99+" : badgeValue}
@@ -169,7 +217,8 @@ export function Sidebar() {
   return (
     <>
       {/* Mobile menu button */}
-      <div className="fixed top-3.5 left-4 z-50 lg:hidden">
+      {/* open, the button stands beside the drawer instead of over its logo */}
+      <div className={cn("fixed top-3.5 z-50 transition-[left] duration-200 motion-reduce:transition-none lg:hidden", mobileOpen ? "left-[min(calc(18.25rem+8px),calc(100vw-44px))]" : "left-4")}>
         <Button
           variant="outline"
           size="icon"
@@ -192,37 +241,50 @@ export function Sidebar() {
           independent of the light/dark toggle, which only affects the
           content area to the right of it. */}
       <aside
+        ref={railRef}
         className={cn(
-          "fixed inset-y-0 left-0 z-40 w-64 bg-sidebar border-r border-sidebar-border transform transition-transform duration-200 ease-in-out lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 w-[18.25rem] transform transition-[transform,width] duration-200 ease-in-out motion-reduce:transition-none lg:translate-x-0 lg:rail-collapsed:w-24",
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex h-full flex-col">
+        {/* the gutter the yellow disc stands in */}
+        <div className="absolute inset-y-0 left-0 w-5 bg-background" />
+
+        <div className="absolute inset-y-0 left-5 right-0 flex flex-col bg-sidebar">
           {/* Logo */}
-          <div className="relative flex min-h-[4.75rem] shrink-0 items-center px-5 pb-4 pt-3">
-            <BrandLockup tagline={t("auth.subtitle")} inverted />
+          <div className="relative flex min-h-[4.75rem] shrink-0 items-center gap-2.5 px-5 pb-4 pt-3 lg:rail-collapsed:px-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.png" alt="" className="h-11 w-11 shrink-0 object-contain" />
+            <div className="min-w-0 leading-tight lg:rail-collapsed:hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-wordmark.png" alt={BRAND_NAME} width={360} height={57} className="mb-1 h-[17px] w-auto" />
+              <p className="text-balance text-[11px] leading-snug text-white/75">{t("auth.subtitle")}</p>
+            </div>
             {/* The charter's double wave line closes the logo block instead of a straight rule. */}
             <WaveLine className="absolute inset-x-0 bottom-0 h-3" />
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3 [scrollbar-color:var(--sidebar-accent)_transparent] [scrollbar-width:thin]" aria-busy={!user}>
+          <nav ref={navRef} className="flex-1 overflow-y-auto pb-3 pt-5 [scrollbar-color:var(--sidebar-accent)_transparent] [scrollbar-width:thin]" aria-busy={!user}>
             {/* Which entries show depends on the user's rights, so nothing can be listed before the profile is
                 known. It is remembered from the last visit and applied before the first paint; these rows
                 only appear (after half a second) when it really has to be fetched. */}
             {!user && Array.from({ length: 9 }, (_, i) => (
-              <div key={i} className="late-placeholder flex items-center gap-3 px-3 py-2">
+              <div key={i} className="late-placeholder flex h-[39px] items-center gap-[9px] pl-[41px] pr-4 lg:rail-collapsed:pl-[29px]">
                 <span className="h-[18px] w-[18px] shrink-0 animate-pulse rounded bg-sidebar-foreground/15" />
-                <span className="h-3 animate-pulse rounded bg-sidebar-foreground/15" style={{ width: `${55 + ((i * 37) % 35)}%` }} />
+                <span className="h-3 animate-pulse rounded bg-sidebar-foreground/15 lg:rail-collapsed:hidden" style={{ width: `${55 + ((i * 37) % 35)}%` }} />
               </div>
             ))}
             {NAV_GROUPS.map((g) => {
               const items = visibleNav.filter((item) => item.group === g.key)
               if (!items.length) return null
               return (
-                <div key={g.key} className={cn("space-y-0.5", g.labelKey && "pt-2.5")} role="group" aria-label={g.labelKey ? t(g.labelKey) : undefined}>
+                <div key={g.key} role="group" aria-label={g.labelKey ? t(g.labelKey) : undefined}>
                   {g.labelKey && (
-                    <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/45">{t(g.labelKey)}</p>
+                    <>
+                      <p className="truncate pb-1 pl-[41px] pr-3 pt-3 text-[10.5px] font-bold uppercase tracking-[0.08em] text-sidebar-foreground/45 lg:rail-collapsed:hidden">{t(g.labelKey)}</p>
+                      <div className="mx-5 my-2 hidden h-px bg-sidebar-border lg:rail-collapsed:block" />
+                    </>
                   )}
                   {items.map(renderItem)}
                 </div>
@@ -234,52 +296,78 @@ export function Sidebar() {
                   type="button"
                   onClick={() => setAdminOpen((o) => !o)}
                   aria-expanded={adminOpen}
+                  title={t("dash.nav.administration")}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                    adminActive && !adminOpen
-                      ? "text-sidebar-foreground"
-                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    "relative flex h-[39px] w-full items-center gap-[9px] pl-[41px] pr-4 text-[13px] font-semibold outline-none lg:rail-collapsed:pl-[29px] lg:rail-collapsed:pr-0",
+                    "before:absolute before:inset-y-[3px] before:left-[30px] before:right-2 before:rounded-md before:transition-colors hover:before:bg-white/[0.07] lg:rail-collapsed:before:left-[18px] lg:rail-collapsed:before:right-[18px]",
+                    "focus-visible:before:outline-2 focus-visible:before:outline-sidebar-ring",
+                    adminActive && !adminOpen ? "text-sidebar-primary" : "text-sidebar-foreground/90 hover:text-white"
                   )}
                 >
-                  <ShieldCheck className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
-                  <span className="flex-1 text-left">{t("dash.nav.administration")}</span>
-                  {adminOpen ? <ChevronDown className="h-4 w-4 opacity-60" /> : <ChevronRight className="h-4 w-4 opacity-60" />}
+                  <ShieldCheck className="relative h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                  <span className="relative flex-1 truncate text-left lg:rail-collapsed:hidden">{t("dash.nav.administration")}</span>
+                  {adminOpen
+                    ? <ChevronDown className="relative h-4 w-4 opacity-60 lg:rail-collapsed:hidden" />
+                    : <ChevronRight className="relative h-4 w-4 opacity-60 lg:rail-collapsed:hidden" />}
                 </button>
-                {adminOpen && (
-                  <div className="mt-0.5 space-y-0.5">
-                    {visibleAdmin.map((item) => renderItem({ ...item, sub: true }))}
-                  </div>
-                )}
+                {adminOpen && visibleAdmin.map((item) => renderItem({ ...item, sub: true }))}
               </div>
             )}
           </nav>
 
           {/* Footer — signed-in user (language & sign-out live in the top bar) */}
           {user && (
-            <div className="border-t border-sidebar-border p-3">
+            <div className="shrink-0 border-t border-sidebar-border px-3 pb-1 pt-3 lg:rail-collapsed:px-2">
               <Link
                 href="/profile"
                 onClick={() => setMobileOpen(false)}
                 title={t("nav.profile")}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-sidebar-accent/60",
-                  pathname === "/profile" && "bg-sidebar-accent"
+                  "flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-white/[0.07] lg:rail-collapsed:justify-center lg:rail-collapsed:px-0",
+                  pathname === "/profile" && "bg-white/[0.07]"
                 )}
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
                   {initials(user.full_name)}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-sidebar-foreground">{user.full_name}</p>
+                <div className="min-w-0 flex-1 lg:rail-collapsed:hidden">
+                  <p className="truncate text-sm font-bold text-sidebar-foreground">{user.full_name}</p>
                   <p className="truncate text-xs text-sidebar-foreground/60">
                     {user.roles.map((r) => r.name).join(", ") || user.email}
                   </p>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-sidebar-foreground/40" />
               </Link>
             </div>
           )}
+          {/* "Powered by" stays in English in every language; folded, the logo alone. */}
+          <p className="flex shrink-0 items-center justify-center gap-2 px-2 pb-3 pt-1 text-[11px] font-medium text-white/70">
+            <span className="lg:rail-collapsed:hidden">Powered by</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/camtrack-logo.png" alt="Camtrack" width={480} height={238} className="h-8 w-auto lg:rail-collapsed:h-7" />
+          </p>
         </div>
+
+        {/* The entry in front: the notch in the rail's edge and the yellow disc with its icon. */}
+        {active && notchY !== null && (
+          <div aria-hidden className="pointer-events-none absolute left-5 z-10 -translate-y-1/2 motion-safe:animate-[rail-notch_0.22s_ease-out]" style={{ top: notchY }}>
+            <svg width="34" height="92" viewBox="0 0 34 92" className="block text-background"><path d={NOTCH} fill="currentColor" /></svg>
+            <span className="absolute -left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_3px_8px_rgba(2,16,65,0.22)]">
+              <active.icon className="h-[18px] w-[18px]" strokeWidth={2} />
+            </span>
+          </div>
+        )}
+
+        {/* Fold / unfold, on the rail's right edge (wide screens) */}
+        <button
+          type="button"
+          onClick={toggleRail}
+          aria-label={t(collapsed ? "dash.nav.expand" : "dash.nav.collapse")}
+          title={t(collapsed ? "dash.nav.expand" : "dash.nav.collapse")}
+          aria-pressed={collapsed}
+          className="absolute -right-3 top-[26px] z-20 hidden h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-sidebar text-white outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:flex"
+        >
+          <ChevronLeft className="h-3.5 w-3.5 lg:rail-collapsed:rotate-180" strokeWidth={2.5} />
+        </button>
       </aside>
     </>
   )
